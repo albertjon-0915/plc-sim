@@ -1,10 +1,10 @@
 """
-PickettPLC ESP32 Bridge — Desktop App
-A native desktop application for the PickettPLC ladder logic simulator.
+PLC Sim ESP32 Bridge — Desktop App
+A native desktop application for the PLC Sim ladder logic simulator.
 
 Usage:
-  python app/main.py             # Run directly (development)
-  dist\PickettPLC_ESP32_Bridge.exe   # Standalone app (no dependencies needed)
+  python client/main.py             # Run directly (development)
+  dist\PLC Sim.exe   # Standalone app (no dependencies needed)
 
 No terminal needed after building. Double-click to run.
 """
@@ -19,7 +19,7 @@ from socketserver import ThreadingMixIn
 
 
 # ── App Configuration ───────────────────────────────────────────────
-APP_NAME = "PickettPLC ESP32 Bridge"
+APP_NAME = "PLC Sim ESP32 Bridge"
 PORT = 8080
 WINDOW_TITLE = APP_NAME
 
@@ -30,10 +30,8 @@ def get_base_dir():
         # Running as PyInstaller bundle
         return os.path.dirname(os.path.abspath(sys.executable))
     else:
-        # Running from source
-        return os.path.normpath(
-            os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-        )
+        # Running from source (python client/main.py)
+        return os.path.dirname(os.path.abspath(__file__))
 
 
 def get_local_ip():

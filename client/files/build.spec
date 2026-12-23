@@ -1,8 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
 """
-PyInstaller spec for PickettPLC ESP32 Bridge Desktop App
+PyInstaller spec for PLC Sim ESP32 Bridge Desktop App
 Build with: pyinstaller app\build.spec  (from project root)
-Output: dist/PickettPLC_ESP32_Bridge/
+Output: dist/PLC Sim_ESP32_Bridge/
 """
 
 import os
@@ -11,19 +11,19 @@ block_cipher = None
 
 # When running from project root:
 #   pyinstaller app\build.spec
-# os.getcwd() = project root (e.g., C:\...\PickettPLC_ESP32_Bridge)
+# os.getcwd() = project root (e.g., C:\...\PLC Sim_ESP32_Bridge)
 project_root = os.getcwd()
 
-index_html = os.path.join(project_root, 'index.html')
+index_html = os.path.join(project_root, 'client', 'index.html')
 assets_src = os.path.join(project_root, 'client', 'assets')
 
 a = Analysis(
-    ['main.py'],
-    pathex=[],
+    ['client/main.py'],
+    pathex=[os.path.join(project_root, 'client')],
     binaries=[],
     datas=[
         (index_html, '.'),
-        (assets_src, 'client/assets'),
+        (os.path.join(project_root, 'client', 'assets'), 'assets'),
     ],
     hiddenimports=['webview'],
     hookspath=[],
@@ -43,7 +43,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='PickettPLC_ESP32_Bridge',
+    name='PLC Sim_ESP32_Bridge',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

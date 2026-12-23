@@ -1,4 +1,4 @@
-# Changelog — PickettPLC ESP32 I/O Bridge
+# Changelog — PLC Sim ESP32 Bridge
 
 ## v3.0 (2026-12-23)
 
@@ -9,7 +9,7 @@
 ### Added
 - **WiFiManager** captive portal for on-the-fly WiFi configuration
   - Auto-detects saved networks at boot
-  - Creates AP `PickettPLC-Setup` for initial setup or reconfiguration
+  - Creates AP `PLC-SIM-Setup` for initial setup or reconfiguration
   - Phone/browser accessible at `http://192.168.4.1`
 - **Static IP support** — toggle `USE_STATIC_IP` to enable fixed addressing
 - **DNS / hostname resolution** — set `DOMAIN_NAME` to access by name (`plc.local`, etc.)
@@ -39,5 +39,5 @@
 ## v2.1 (2026-??-??)
 
 ### Initial release
-- USB serial bridge between PickettPLC and ESP32 I/O
+- USB serial bridge between PLC Sim and ESP32 I/O
 - Optional WiFi/WebSockets mode with hardcoded credentials
