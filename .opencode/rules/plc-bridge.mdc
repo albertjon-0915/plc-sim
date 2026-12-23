@@ -1,0 +1,49 @@
+# Rules: PickettPLC ESP32 I/O Bridge (WiFi-Only)
+
+## Project Scope
+This project is a WiFi-only ESP32 firmware that bridges a browser-based ladder logic simulator
+(PickettPLC) to physical hardware via WebSocket. No USB/serial bridge.
+
+## Critical Rules
+
+### 1. NEVER restore USB serial bridge mode
+The migration from v2.x to v3.0 removed ALL Serial port communication with the browser.
+Do NOT re-add `Serial.read()`, `Serial.println()` for PLC data, or any Arduino Serial bridge pattern.
+If someone mentions "Serial" in this project, they mean debug logging only — never I/O data.
+
+### 2. WiFiManager is mandatory
+All WiFi configuration MUST go through WiFiManager's captive portal.
+Never hardcode SSID or password as compile-time constants in production builds.
+Allow optional default credentials at compile-time ONLY for first-time setup flow.
+
+### 3. Safety timeout stays at 1.5 seconds
+The link safety timeout (`LINK_TIMEOUT_MS = 1500`) protects hardware. Never increase it.
+Outputs MUST go low when connection drops.
+
+### 4. Pin maps must respect board-specific constraints
+- ESP32-C3: GPIO 12–17 are flash pins (never use), GPIO 2/8/9 are strapping (inputs OK only)
+- ESP32-S3: GPIO 26–32 are flash pins (never use), GPIO 19/20 are USB
+- Classic ESP32: GPIO 6–11 are flash pins (never use)
+
+### 5. Static IP / DNS config is compile-time only
+`USE_STATIC_IP`, `STATIC_IP`, `DOMAIN_NAME` etc. are C++ `#define` / `const` values.
+They are NOT stored in EEPROM/Flash. Changing them requires recompilation.
+
+### 6. Protocol is JSON over WebSocket
+All PLC data flows as single-line JSON via WebSocket on port 81.
+Keep message format compatible with PickettPLC browser side:
+- Input reports: `{"inputs":{"I0.0":0,...,"I0.7":0}}`
+- Output commands: `{"outputs":{"Q0.0":1,...,"Q0.7":0}}`
+- Hello: `{"hello":"PickettPLC-ESP32","fw":"x.y",...}`
+
+### 7. No external HTTP servers
+The ESP32 is ONLY a WebSocket server. Do NOT add SPIFFS, LittleFS web serving,
+or mDNS unless explicitly requested. The captive portal is provided by WiFiManager alone.
+
+## File Layout
+```
+src/PickettPLC_ESP32_Bridge.ino   -- Main Arduino sketch
+platformio.ini                     -- PlatformIO alternative build config
+docs/CHANGELOG.md                  -- Version history
+README.md                          -- User documentation
+```

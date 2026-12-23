@@ -1,0 +1,33 @@
+# Skill: PickettPLC ESP32 Bridge
+
+## Description
+Full-stack engineering support for the PickettPLC ESP32 I/O Bridge — a WiFi-only hardware interface between browser-based ladder logic simulation and physical I/O.
+
+## When to Use
+- Modifying ESP32 firmware code (Arduino C++)
+- Adding new pin mappings or board support
+- Configuring WiFiManager behavior
+- Troubleshooting connection issues
+- Updating platformio.ini or build configuration
+- Working on static IP / DNS features
+
+## Capabilities
+1. **Firmware development** — Read, modify, and write Arduino .ino files with correct ESP32 pin safety checks per variant (C3/S3/Classic)
+2. **WiFi configuration** — Manage WiFiManager captive portal settings, timeouts, callbacks, and reset behavior
+3. **Build system** — Configure PlatformIO environments or Arduino IDE library dependencies
+4. **Protocol compliance** — Ensure JSON message format matches PickettPLC expectations
+5. **Documentation** — Update README, changelog, and troubleshooting guides
+6. **Safety verification** — Verify that safety timeout logic is never modified or removed
+
+## Key Files
+- `src/PickettPLC_ESP32_Bridge.ino` — Main firmware sketch
+- `platformio.ini` — PlatformIO build configuration
+- `README.md` — User-facing documentation
+- `.opencode/rules/plc-bridge.mdc` — Project rules to follow
+
+## Constraints
+- Never restore USB serial bridge mode
+- Always use WiFiManager for network config
+- Keep output safety timeout at 1500 ms minimum
+- Respect board-specific GPIO constraints
+- Maintain backward-compatible JSON protocol

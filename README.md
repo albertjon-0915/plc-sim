@@ -1,115 +1,164 @@
-# PickettPLC ESP32 I/O Bridge
+# PickettPLC ESP32 I/O Bridge (Wi-Fi Only)
 
-Turn an ESP32 into real inputs and outputs for **[PickettPLC](https://pickettech.com/PickettPLC)**, the free browser-based ladder logic simulator from PICKETTECH.
+## Quick Start — Run Everything With One Command
 
-Your ladder program runs in the browser. The ESP32 reads 8 real inputs (push-buttons, switches, sensor contacts) and drives 8 real outputs (LEDs, relay modules), so the program you build on screen controls real hardware.
+```powershell
+# Open PowerShell in this folder, then:
+node scripts/wrapper.js
+```
 
-**Firmware version:** 2.1 · **Board:** classic ESP32 DevKit (ESP32-WROOM-32)
+That's it. A local web server starts, your browser opens automatically, and you're ready to connect your ESP32 board over Wi-Fi.
+
+To stop: press **Ctrl+C** or close the terminal window.
 
 ---
 
-## Quick start (USB)
+## What You Need
 
-1. **Install the Arduino IDE 2** from [arduino.cc/en/software](https://www.arduino.cc/en/software).
-2. **Add ESP32 support.** File → Preferences → *Additional boards manager URLs*:
+| Item | Details |
+|------|---------|
+| **ESP32 Board** | DevKit (WROOM-32), C3 SuperMini, or S3 DevKit |
+| **Power Supply** | USB 5V ≥1A or any 5V source |
+| **Computer** | Windows, Mac, or Linux (same Wi-Fi network as ESP32) |
+
+---
+
+## Firmware Upload
+
+1. Install the Arduino IDE from [arduino.cc/en/software](https://www.arduino.cc/en/software)
+2. Add ESP32 boards support: *File → Preferences → Additional Boards Manager URLs*:
    ```
    https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
    ```
-   Then Tools → Board → Boards Manager → search **esp32** (by Espressif Systems) → Install.
-3. **Open the sketch.** Download this repo (green **Code** button → *Download ZIP*, or grab the latest [release](../../releases/latest)) and open `PickettPLC_ESP32_Bridge/PickettPLC_ESP32_Bridge.ino`.
-4. **Upload.** Tools → Board → **ESP32 Dev Module**, choose your port, press **Upload**. If it sticks on "Connecting…", hold the **BOOT** button until it starts.
-5. **Close the Serial Monitor.** Only one program can use the USB port at a time.
-6. **Connect.** Open [pickettech.com/PickettPLC](https://pickettech.com/PickettPLC) in **Chrome or Edge** on a computer. In the ESP32 bar, leave **USB** selected and press **⚡ CONNECT**, then pick your board (often *CP210x* or *USB-SERIAL CH340*).
-7. **Test it.** Press **💡 BLINK TEST**, then **▶ RUN**. The on-board LED flashes once a second.
+3. Install libraries via Sketch → Include Library → Manage Libraries:
+   - **WiFiManager** by Tom Igoe
+   - **WebSockets** by Markus Sattler
+4. Open `src/PickettPLC_ESP32_Bridge.ino`
+5. Select your board (*Tools → Board*)
+6. Upload with **Upload** button
+7. Close Arduino IDE
 
-USB mode needs **no extra libraries**.
+### Supported Boards
 
-> Phones, Safari and Firefox don't support Web Serial, so USB mode needs Chrome or Edge on Windows, macOS, Linux or ChromeOS.
+| Board | Tools → Board Selection | Inputs | Outputs |
+|-------|------------------------|--------|---------|
+| Classic ESP32 DevKit | ESP32 Dev Module | 8 | 8 |
+| ESP32-C3 SuperMini | ESP32C3 Dev Module | 4 | 8 |
+| ESP32-S3 DevKit | ESP32-S3 Dev Module | 8 | 8 |
 
 ---
 
-## Pin map
+## Configure Your ESP32's Wi-Fi
 
-| Address | ESP32 pin | Suggested use |
-|---|---|---|
-| I0.0 | GPIO 13 | Start button |
-| I0.1 | GPIO 14 | Stop button |
-| I0.2 | GPIO 27 | Sensor |
-| I0.3 | GPIO 26 | Sensor 2 |
-| I0.4 | GPIO 25 | Spare / Jog |
-| I0.5 | GPIO 33 | Spare |
-| I0.6 | GPIO 32 | Spare |
-| I0.7 | GPIO 4 | Spare |
-| Q0.0 | GPIO 23 | Motor / LED (also mirrored on the on-board LED, GPIO 2) |
-| Q0.1 | GPIO 22 | Lamp |
-| Q0.2 | GPIO 21 | Lamp |
-| Q0.3 | GPIO 19 | Spare |
-| Q0.4 | GPIO 18 | Spare |
-| Q0.5 | GPIO 17 | Spare (not available on WROVER boards) |
-| Q0.6 | GPIO 16 | Spare (not available on WROVER boards) |
-| Q0.7 | GPIO 15 | Spare |
+After uploading firmware:
 
-For other boards (ESP32-S3, C3, WROVER), edit `IN_PINS` and `OUT_PINS` at the top of the sketch.
+1. Power on the ESP32
+2. Scan for Wi-Fi — you'll see **`PickettPLC-Setup`**
+3. Connect to that network
+4. Browser auto-opens captive portal at `http://192.168.4.1`
+5. Enter your home router's SSID and password → Save
+6. ESP32 reboots, prints its IP address
+
+> **To change Wi-Fi later:** Hold BOOT button for 5 seconds during boot to reset configuration.
+
+---
+
+## Connecting to the Simulator
+
+1. Run `node scripts/wrapper.js` (or pick a port: `node scripts/wrapper.js 3000`)
+2. Browser opens to `http://localhost:PORT`
+3. In the ESP32 bar: choose **WI-FI**, enter your ESP32's IP, port **81**
+4. Press **⚡ CONNECT**
+
+You can also access the page from any device on the same network using your computer's local IP address instead of `localhost`.
+
+---
+
+## Configuration
+
+Edit constants at the top of `src/PickettPLC_ESP32_Bridge.ino`:
+
+| Constant | Default | Purpose |
+|----------|---------|---------|
+| `USE_STATIC_IP` | `1` | `1` = static IP, `0` = DHCP |
+| `STATIC_IP` | `192.168.1.100` | Fixed IP address |
+| `STATIC_GW` | `192.168.1.1` | Gateway |
+| `STATIC_SUBNET` | `255.255.255.0` | Subnet mask |
+| `DOMAIN_NAME` | `""` | Hostname for DNS (`"plc.local"`, etc.) |
+| `WS_PORT` | `81` | WebSocket port |
+
+---
+
+## Pin Map
+
+| Address | Classic ESP32 | ESP32-C3 | ESP32-S3 |
+|---------|--------------|----------|----------|
+| I0.0–I0.3 | GPIO 13–26 | GPIO 9,2,20,21 | GPIO 4–7 |
+| I0.4–I0.7 | GPIO 25,33,32,4 | — | GPIO 15–18 |
+| Q0.0–Q0.7 | GPIO 23–15 | GPIO 0–10 | GPIO 8–21 |
+
+Q0.0 mirrors the on-board LED on classic ESP32 boards.
 
 ### Wiring
-
-- **Push-button:** one leg to the GPIO, the other to **GND**. The firmware uses the internal pull-up, so *pressed = 1* in PickettPLC.
-- **LED:** GPIO → **330 Ω** resistor → LED long leg; LED short leg → GND.
-- **Relay:** use a relay **module** (with its own transistor or opto driver and its own supply). Never drive a bare relay coil from a GPIO.
-- ESP32 pins are **3.3 V only**. Never connect 5 V, 12 V or 24 V signals directly. For 24 V industrial sensors, use an optocoupler input board.
-
----
-
-## Wi-Fi mode (optional)
-
-pickettech.com is served over https, and browsers don't allow a secure page to open plain `ws://` connections to devices on your network. So Wi-Fi mode only works from a copy of the PickettPLC page on your own computer.
-
-1. Install the **WebSockets** library by **Markus Sattler** (Sketch → Include Library → Manage Libraries).
-2. In the sketch set `#define USE_WIFI 1` and fill in `WIFI_SSID` and `WIFI_PASSWORD`. Upload.
-3. Open the Serial Monitor at **115200**; it prints the board's IP address. Then close the monitor.
-4. Save the PickettPLC page to your computer (Ctrl+S / Cmd+S, *Webpage, Complete*) and open the saved file, or serve the folder locally (for example `python -m http.server`) and open `http://localhost:8000`.
-5. Choose **WI-FI** in the ESP32 bar, enter the IP, leave port **81**, and press **⚡ CONNECT**.
+- **Input buttons:** pin → GND (internal pull-up enabled; pressed = 1)
+- **LEDs:** pin → 330Ω → LED (+) → GND
+- **Relays:** use relay MODULE with driver. Never drive bare coil.
+- ⚠️ All pins are 3.3V only. Use optocouplers for industrial voltages.
 
 ---
 
-## How it works
+## Protocol
 
-Messages are one JSON object per line (USB) or per WebSocket message (Wi-Fi):
+Single-line JSON objects per WebSocket frame on port 81:
 
-| Direction | Message | How often |
-|---|---|---|
-| Browser → ESP32 | `{"hello":1}` | While connecting |
-| Browser → ESP32 | `{"outputs":{"Q0.0":1,"Q0.1":0,...}}` | Every 100 ms (also the heartbeat) |
-| ESP32 → Browser | `{"hello":"PickettPLC-ESP32","fw":"2.1","inputs":8,"outputs":8}` | On boot and in reply to hello |
-| ESP32 → Browser | `{"inputs":{"I0.0":0,...,"I0.7":0}}` | Every 50 ms |
-| ESP32 → Browser | `{"log":"..."}` | Status messages (Wi-Fi setup) |
+| Direction | Message | Frequency |
+|-----------|---------|-----------|
+| Browser → ESP32 | `{"hello":1}` | Handshake |
+| Browser → ESP32 | `{"outputs":{"Q0.0":1,...}}` | Every 100ms |
+| ESP32 → Browser | `{"inputs":{"I0.0":0,...}}` | Every 50ms |
+| ESP32 → Browser | `{"log":"..."}` | Status messages |
 
-**Safety timeout:** if no output message arrives for 1.5 s, every output switches off.
+**Safety timeout:** outputs OFF after 1.5s without communication.
 
 ---
 
 ## Troubleshooting
 
 | Problem | Fix |
-|---|---|
-| No CONNECT pop-up | Use Chrome or Edge on a computer. |
-| Port not listed | Install the CP210x or CH340 USB driver; try a data cable (some are charge-only) and another USB socket. |
-| "Port is busy" | Close the Arduino Serial Monitor, Serial Plotter or any other serial app. |
-| "No reply" | The PickettPLC firmware isn't on the board, or the baud rate isn't 115200. Re-upload. |
-| Outputs flicker off | The browser tab went into the background, or the safety timeout tripped. Keep the page visible. |
-| Input always reads 1 | The button is wired to 3.3 V instead of GND, or the pin is shorted to GND. |
-| Board resets when connecting | Normal on many DevKits; it reboots in about a second and then connects. |
+|---------|-----|
+| Can't find `PickettPLC-Setup` AP | Check power supply (needs ≥1A); try different cable |
+| CAPTIVE PORTAL doesn't open | Manually navigate to `http://192.168.4.1` |
+| Can't save WiFi settings | Make sure you're connected to `PickettPLC-Setup`, not your router |
+| ESP32 IP not reachable | Verify both devices on same subnet; check firewall |
+| Outputs flicker off | Keep browser tab visible; safety timeout triggered |
+| Static IP fails | Ensure no other device uses the same IP; verify subnet mask matches router |
 
 ---
 
-## ⚠ Safety
+## Directory Structure
 
-This is a **training tool**. Don't use it to switch mains voltage or to control real machinery, and never use it for an emergency stop or any other safety function. Real safety circuits must be hardwired through a safety relay or a certified safety controller.
+```
+├── src/PickettPLC_ESP32_Bridge.ino   ← Firmware sketch
+├── index.html                         ← Client simulator page (USB stripped)
+├── client/_files/assets/*             ← CSS, JS, images for simulator
+├── scripts/
+│   ├── wrapper.js                     ← Local HTTP server (start here)
+│   ├── fix-html.cjs                   ← Build tool for HTML modifications
+│   └── strip-usb.cjs                  ← Remove USB code from original page
+├── platformio.ini                     ← PlatformIO build config
+├── LICENSE                            ← MIT License
+├── README.md                          ← This file
+└── .opencode/
+    ├── rules/plc-bridge.mdc           ← Project development rules
+    └── skills/plc-bridge.mdc          ← AI-assisted dev skill
+```
 
 ---
 
-## Licence
+## Safety Warning
 
-MIT © 2026 PICKETTECH. See [LICENSE](LICENSE).
+This is a training and education tool only. Do NOT control mains voltage, heavy machinery, or safety-critical functions. Real E-stops must be hardwired through certified safety controllers.
 
-Made by [PICKETTECH](https://pickettech.com) · Free electronics and manufacturing tools · YouTube [@pickettech](https://www.youtube.com/@pickettech) · X [@pickettechdev](https://x.com/pickettechdev)
+---
+
+MIT © 2026 PICKETTECH · Based on [pickettplc-esp32-bridge](https://github.com/Pickettechdev-ai/pickettplc-esp32-bridge) v2.2, refactored to WiFi-only with WiFiManager.

@@ -1,0 +1,44 @@
+#!/bin/sh
+# Git pre-commit hook: PickettPLC ESP32 Bridge
+# Ensures firmware changes follow project rules before committing
+
+echo "🔧 Pre-commit: Checking PickettPLC ESP32 Bridge..."
+
+# 1. Prevent USB serial bridge code from creeping back in
+if grep -rn "Serial\.read\|Serial\.write" src/*.ino 2>/dev/null | grep -iv "//\|debug\|log\|print.*IP\|print.*WiFi\|Serial.println" >/dev/null; then
+    echo "❌ ERROR: Found Serial I/O usage that looks like USB bridge mode."
+    echo "   This project is WiFi-only. Remove any Serial.read/write for PLC data."
+    exit 1
+fi
+
+# 2. Ensure WiFiManager is still included
+if ! grep -q "#include <WiFiManager.h>" src/*.ino 2>/dev/null; then
+    echo "❌ ERROR: WiFiManager include missing!"
+    echo "   All WiFi config must use WiFiManager captive portal."
+    exit 1
+fi
+
+# 3. Safety timeout must not be changed below minimum
+if grep -n "LINK_TIMEOUT_MS" src/*.ino 2>/dev/null | grep -v "1500" | grep -vi "//"; then
+    echo "⚠️  WARNING: LINK_TIMEOUT_MS may have been changed from 1500 ms."
+    echo "   Safety timeout should NOT go below 1500 ms."
+fi
+
+# 4. Check that CHANGELOG was updated when modifying firmware version
+CURRENT_FW=$(grep 'FW_VERSION' src/*.ino 2>/dev/null | head -1)
+if [ -n "$CURRENT_FW" ]; then
+    NEW_VER=$(echo "$CURRENT_FW" | grep -oP '"[^"]*"' | tr -d '"')
+    if ! grep -q "v$NEW_VER" docs/CHANGELOG.md 2>/dev/null; then
+        echo "⚠️  WARNING: FW_VERSION is \"$NEW_VER\" but CHANGELOG doesn't mention v$NEW_VER."
+        echo "   Please update docs/CHANGELOG.md."
+    fi
+fi
+
+# 5. No hardcoded SSID/password in production (allow only compile-time defaults)
+if grep -n 'WIFI_SSID\s*=' src/*.ino 2>/dev/null | grep -v "//\|#define\|comment" > /dev/null; then
+    echo "⚠️  WARNING: Hardcoded WIFI_SSID found."
+    echo "   Use WiFiManager captive portal instead of hardcoded credentials."
+fi
+
+echo "✅ Pre-commit checks passed!"
+exit 0

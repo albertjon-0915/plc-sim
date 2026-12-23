@@ -1,0 +1,17 @@
+#!/bin/sh
+# Git post-merge hook: PickettPLC ESP32 Bridge
+# Reminds you to pull library updates after merging remote changes
+
+echo "🔧 Post-merge: Verifying dependencies for PickettPLC ESP32 Bridge..."
+
+# Check if platformio.ini changed
+if git diff --cached --name-only 2>/dev/null | grep -q "platformio.ini"; then
+    echo "⚠️  platformio.ini was modified. Run 'pio lib install' to update dependencies."
+fi
+
+# Check if .ino file changed
+if git diff --cached --name-only 2>/dev/null | grep -q "\.ino$"; then
+    echo "✅ Firmware source updated. Review pin safety before flashing."
+fi
+
+echo "✅ Post-merge checks complete!"
