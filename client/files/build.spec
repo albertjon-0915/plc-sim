@@ -1,29 +1,32 @@
 # -*- mode: python ; coding: utf-8 -*-
 """
 PyInstaller spec for PLC Sim ESP32 Bridge Desktop App
-Build with: pyinstaller app\build.spec  (from project root)
+Build with: pyinstaller client/files/build.spec  (from project root)
 Output: dist/PLC Sim_ESP32_Bridge/
 """
 
 import os
+import sys
 
 block_cipher = None
 
-# When running from project root:
-#   pyinstaller app\build.spec
-# os.getcwd() = project root (e.g., C:\...\PLC Sim_ESP32_Bridge)
-project_root = os.getcwd()
+# Calculate project root from spec file location
+spec_file_path = sys.argv[0] if sys.argv[0] else 'build.spec'
+spec_file_dir = os.path.dirname(os.path.abspath(spec_file_path))
+project_root = os.path.dirname(os.path.dirname(spec_file_dir))
 
+# Use absolute paths to avoid any path resolution issues
+main_py = os.path.join(project_root, 'client', 'main.py')
 index_html = os.path.join(project_root, 'client', 'index.html')
-assets_src = os.path.join(project_root, 'client', 'assets')
+assets_dir = os.path.join(project_root, 'client', 'assets')
 
 a = Analysis(
-    ['client/main.py'],
+    [main_py],
     pathex=[os.path.join(project_root, 'client')],
     binaries=[],
     datas=[
         (index_html, '.'),
-        (os.path.join(project_root, 'client', 'assets'), 'assets'),
+        (assets_dir, 'assets'),
     ],
     hiddenimports=['webview'],
     hookspath=[],

@@ -30,7 +30,7 @@ REM Install dependencies
 echo [2/4] Installing dependencies...
 pip install -q pywebview>=4.4.0 pyinstaller
 
-REM Build the executable (must run from project root so paths resolve correctly)
+REM Build the executable
 echo [3/4] Building executable...
 pyinstaller client/files/build.spec --noconfirm --clean
 
