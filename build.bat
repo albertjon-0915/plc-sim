@@ -34,8 +34,24 @@ REM Build the executable
 echo [3/4] Building executable...
 pyinstaller client/files/build.spec --noconfirm --clean
 
+if errorlevel 1 (
+    echo.
+    echo ERROR: Build failed!
+    pause
+    exit /b 1
+)
+
+REM Fix output: move exe to folder if needed
+echo [4/4] Fixing output structure...
+if exist "dist\PLC_Sim_ESP32_Bridge.exe" (
+    if not exist "dist\PLC_Sim_ESP32_Bridge" (
+        mkdir "dist\PLC_Sim_ESP32_Bridge"
+    )
+    move "dist\PLC_Sim_ESP32_Bridge.exe" "dist\PLC_Sim_ESP32_Bridge\"
+    echo       Moved exe to folder
+)
+
 REM Clean up build artifacts (optional)
-echo [4/4] Done!
 echo.
 echo ========================================
 echo  Build complete!
