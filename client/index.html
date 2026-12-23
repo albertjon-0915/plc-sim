@@ -2156,7 +2156,7 @@ body.dark-mode .io-hw-chip { color: #9ecbff; background: rgba(40,110,220,0.18); 
     --pt-shadow: 0 1px 0 rgba(255,255,255,0.7) inset, 0 14px 30px rgba(10,40,90,0.14);
 }
 
-/* page now scrolls: the simulator lives in a rack, lessons sit below */
+/* the simulator lives in a full-width rack chassis */
 html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
 html { scroll-behavior: smooth; }
 html { background: var(--pt-bg); }
@@ -2171,47 +2171,6 @@ body { background: transparent; font-family: var(--pt-sans); -webkit-font-smooth
 .page-grid { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 48px 48px; }
 [data-theme="light"] .page-grid { background: linear-gradient(rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.14) 1px, transparent 1px); background-size: 48px 48px; }
 @keyframes ptMesh { 0%,100% { transform: translate3d(0,0,0) rotate(0deg); } 50% { transform: translate3d(4%,-3%,0) rotate(6deg); } }
-
-/* ---------------- site header (PLC SIM standard) ---------------- */
-header.site { padding: 6px 24px; background: rgba(8,12,24,0.90); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    position: sticky; top: 0; z-index: 200; border-bottom: 1px solid rgba(255,255,255,0.09);
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; font-family: var(--pt-sans); }
-[data-theme="light"] header.site { background: rgba(7,26,58,0.88); border-bottom-color: rgba(255,255,255,0.18); }
-header.site .logo img { width: 150px; max-width: 100%; height: auto; display: block; }
-header.site .header-title { text-align: center; color: #fff; }
-header.site .brand-title { font-family: var(--pt-display); font-size: 1.22rem; font-weight: 700; letter-spacing: -0.5px; line-height: 1.1; }
-header.site .brand-title > span:first-child { color: #38d9ff; }
-header.site .header-title p { font-size: 0.72rem; color: rgba(255,255,255,0.6); }
-.ver-pill { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 2px 7px; border-radius: 999px; font: 600 0.62rem var(--pt-mono); letter-spacing: 0.3px; color: #9eeaff; background: rgba(0,198,255,0.12); border: 1px solid rgba(0,198,255,0.35); position: relative; top: -2px; }
-header.site .header-buttons { display: flex; gap: 8px; align-items: center; justify-self: end; }
-header.site .icon-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.16); color: #f5a623; border-radius: 50%; cursor: pointer; width: 34px; height: 34px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; text-decoration: none; transition: background .2s ease, box-shadow .2s ease; }
-header.site .icon-btn:hover { background: rgba(0,198,255,0.14); box-shadow: 0 0 16px rgba(0,198,255,0.35); }
-header.site .icon-btn svg { width: 17px; height: 17px; }
-#icon-moon { fill: #f5a623; }
-#icon-sun { fill: none; stroke: #f5a623; stroke-width: 2; stroke-linecap: round; }
-.alltools-wrap { position: relative; }
-.alltools-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.16); color: #fff; border-radius: 20px; cursor: pointer; font: 600 0.8rem var(--pt-sans); white-space: nowrap; }
-.alltools-btn:hover { background: rgba(0,198,255,0.14); }
-.alltools-chev { font-size: 0.7rem; opacity: .7; transition: transform .2s ease; }
-.alltools-wrap.open .alltools-chev { transform: rotate(180deg); }
-.alltools-menu { position: absolute; top: calc(100% + 12px); right: 0; display: none; grid-template-columns: 1fr 1fr; gap: 2px 18px; width: 520px; max-width: calc(100vw - 32px); max-height: 70vh; overflow-y: auto; background: rgba(8,14,30,0.97); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px 14px 10px; z-index: 500; box-shadow: 0 20px 50px rgba(0,0,0,0.55); }
-.alltools-wrap.open .alltools-menu { display: grid; }
-.at-col { display: flex; flex-direction: column; }
-.at-group { font-size: 0.72rem; font-weight: 700; padding: 8px 8px 5px; color: #38d9ff; }
-.at-group.at-mfg { color: #34eda0; }
-.at-group.at-teach { color: #ffc966; margin-top: 6px; }
-.at-link { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 8px; border-radius: 8px; text-decoration: none; color: #fff; font-size: 0.84rem; font-weight: 600; }
-.at-link:hover { background: rgba(0,198,255,0.12); }
-.at-link[aria-current="page"] { background: rgba(0,198,255,0.10); }
-.at-desc { font-size: 0.72rem; font-weight: 400; color: rgba(255,255,255,0.5); white-space: nowrap; }
-.at-all { grid-column: 1 / -1; text-align: center; margin-top: 8px; padding: 10px; border-top: 1px solid rgba(255,255,255,0.1); color: #38d9ff; text-decoration: none; font-size: 0.85rem; font-weight: 700; }
-
-/* ---------------- layout ---------------- */
-main.pt-main { width: 100%; max-width: 1480px; margin: 0 auto; padding: 28px 24px 72px; flex: 1; color: var(--pt-text); }
-.pt-intro { max-width: 760px; margin-bottom: 20px; }
-.pt-intro h1 { font-family: var(--pt-display); font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 700; letter-spacing: -1px; line-height: 1.12; color: #fff; }
-.pt-intro p { margin-top: 8px; font-size: 1rem; color: rgba(255,255,255,0.76); max-width: 66ch; line-height: 1.55; }
-[data-theme="light"] .pt-intro p { color: rgba(255,255,255,0.92); }
 
 /* ---------------- the PLC rack ---------------- */
 .pt-rack { background: linear-gradient(170deg, #d9dce2 0%, #c3c7cf 55%, #b3b7c0 100%); border-radius: 18px; padding: 10px 12px 14px;
@@ -2239,6 +2198,11 @@ main.pt-main { width: 100%; max-width: 1480px; margin: 0 auto; padding: 28px 24p
 #runBtn.running:hover { background: linear-gradient(180deg, #ec5a5a, #b82828); box-shadow: 0 0 14px rgba(255,70,70,0.35); }
 #helpBtn { width: 34px; height: 34px; border-radius: 7px; border: 1px solid #8a6a0a; border-bottom-width: 3px; background: linear-gradient(180deg, #ffd84d, #e9b820); color: #2a2206; font-weight: 800; box-shadow: 0 0 10px rgba(255,200,40,0.35); }
 #helpBtn:hover { background: linear-gradient(180deg, #ffe47a, #f2c230); box-shadow: 0 0 14px rgba(255,200,40,0.55); transform: none; }
+#themeBtn { width: 34px; height: 34px; border-radius: 7px; border: 1px solid #8a6a0a; border-bottom-width: 3px; background: linear-gradient(180deg, #ffd84d, #e9b820); color: #2a2206; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0; }
+#themeBtn:hover { background: linear-gradient(180deg, #ffe47a, #f2c230); box-shadow: 0 0 14px rgba(255,200,40,0.55); }
+#themeBtn svg { width: 17px; height: 17px; }
+#icon-moon { fill: #2a2206; }
+#icon-sun { fill: none; stroke: #2a2206; stroke-width: 2; stroke-linecap: round; }
 
 /* I/O LED panel styled like a real digital I/O module */
 #ledPanel.visible { background: linear-gradient(180deg, #2a2e36, #1c1f25); }
@@ -2246,113 +2210,9 @@ main.pt-main { width: 100%; max-width: 1480px; margin: 0 auto; padding: 28px 24p
 .led-bulb { border-radius: 3px !important; width: 18px !important; height: 10px !important; }
 .led-section-title { color: #c8ced6 !important; }
 
-/* ---------------- sections ---------------- */
-section.pt-block { margin-top: 52px; }
-.pt-head { max-width: 70ch; margin-bottom: 18px; }
-.pt-head h2 { font-family: var(--pt-display); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.6px; color: #fff; line-height: 1.2; }
-.pt-head p { color: rgba(255,255,255,0.72); margin-top: 6px; line-height: 1.55; }
-[data-theme="light"] .pt-head p { color: rgba(255,255,255,0.92); }
-.pt-panel { background: var(--pt-surface); border: 1px solid var(--pt-hair); border-radius: 18px; box-shadow: var(--pt-shadow); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 22px 24px; color: var(--pt-text); }
-
-/* live explainer */
-.pt-live { margin-top: 18px; display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 14px; }
-.pt-live h3 { font-family: var(--pt-display); font-size: 1rem; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
-.pt-live p, .pt-live li { font-size: 0.9rem; color: var(--pt-muted); line-height: 1.55; }
-.pt-live b { color: var(--pt-text); font-weight: 600; }
-.pt-live ul { list-style: none; display: grid; gap: 6px; margin-top: 6px; }
-.pt-live .on { color: var(--pt-green); font-weight: 600; }
-.pt-live .off { color: var(--pt-red); font-weight: 600; }
-.pt-live .warn { color: var(--pt-amber); }
-.pt-live code, .pt-lesson code, .pt-sheet code { font-family: var(--pt-mono); font-size: 0.85em; }
-.pt-dot { width: 9px; height: 9px; border-radius: 50%; background: #5a606a; display: inline-block; }
-.pt-dot.g { background: #3dff7a; box-shadow: 0 0 8px #3dff7a; }
-.pt-bar { height: 6px; border-radius: 3px; background: var(--pt-surface-hi); border: 1px solid var(--pt-hair); overflow: hidden; margin-top: 4px; }
-.pt-bar i { display: block; height: 100%; background: var(--pt-cyan); }
-
-/* lessons */
-.pt-lessons { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; align-items: start; }
-details.pt-lesson { background: var(--pt-surface); border: 1px solid var(--pt-hair); border-radius: 14px; box-shadow: var(--pt-shadow); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--pt-text); }
-details.pt-lesson > summary { list-style: none; cursor: pointer; padding: 16px 20px; display: flex; gap: 14px; align-items: center; }
-details.pt-lesson > summary::-webkit-details-marker { display: none; }
-.pt-sym { flex-shrink: 0; min-width: 46px; height: 42px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; font: 600 0.85rem var(--pt-mono); color: var(--pt-cyan-soft); background: var(--pt-surface-hi); border: 1px solid var(--pt-hair); white-space: nowrap; }
-.pt-sumtext strong { display: block; font-family: var(--pt-display); font-size: 1.03rem; font-weight: 600; }
-.pt-sumtext span { font-size: 0.85rem; color: var(--pt-muted); }
-.pt-plus { margin-left: auto; width: 22px; height: 22px; position: relative; flex-shrink: 0; opacity: .6; }
-.pt-plus::before, .pt-plus::after { content: ""; position: absolute; left: 4px; right: 4px; top: 10px; height: 2px; background: currentColor; border-radius: 2px; transition: transform .2s ease; }
-.pt-plus::after { transform: rotate(90deg); }
-details[open] .pt-plus::after { transform: rotate(0deg); }
-.pt-lbody { padding: 0 20px 20px 80px; font-size: 0.94rem; color: var(--pt-muted); line-height: 1.6; }
-.pt-lbody p { margin-bottom: 10px; max-width: 70ch; }
-.pt-lbody strong { color: var(--pt-text); }
-.pt-lbody ul, .pt-lbody ol { margin: 0 0 10px 18px; }
-.pt-lbody li { margin-bottom: 4px; }
-.pt-rung { font-family: var(--pt-mono); font-size: 0.86rem; color: var(--pt-text); background: var(--pt-surface-hi); border: 1px solid var(--pt-hair); border-left: 3px solid var(--pt-cyan); border-radius: 8px; padding: 10px 12px; margin: 10px 0; white-space: pre; overflow-x: auto; line-height: 1.5; }
-.pt-worked { border: 1px dashed var(--pt-hair-strong); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
-.pt-worked em { font-style: normal; font-weight: 600; color: var(--pt-text); display: block; margin-bottom: 2px; }
-.pt-try { display: inline-flex; margin-top: 4px; font: 600 0.82rem var(--pt-sans); color: var(--pt-cyan-soft); background: none; border: 1px solid var(--pt-hair-strong); border-radius: 20px; padding: 6px 12px; cursor: pointer; text-decoration: none; }
-.pt-try:hover { background: var(--pt-surface-hi); }
-
-/* challenges */
-.pt-chal { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
-.pt-chal .pt-panel { display: flex; flex-direction: column; gap: 8px; padding: 20px; }
-.pt-chal h3 { font-family: var(--pt-display); font-size: 1.05rem; font-weight: 600; }
-.pt-chal p, .pt-chal li { font-size: 0.9rem; color: var(--pt-muted); line-height: 1.55; }
-.pt-chal ol { margin-left: 18px; }
-.pt-level { font: 600 0.7rem var(--pt-mono); color: var(--pt-amber); }
-.pt-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
-.pt-btn { font: 600 0.85rem var(--pt-sans); border-radius: 10px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--pt-hair-strong); background: var(--pt-surface-hi); color: var(--pt-text); text-decoration: none; display: inline-block; }
-.pt-btn:hover { border-color: var(--pt-cyan); }
-.pt-btn.primary { background: var(--pt-cyan); border-color: var(--pt-cyan); color: #04121c; }
-[data-theme="light"] .pt-btn.primary { color: #fff; }
-.pt-hint { font-size: 0.88rem; color: var(--pt-muted); border-left: 3px solid var(--pt-amber); padding: 6px 10px; background: var(--pt-surface-hi); border-radius: 6px; }
-
-/* quiz */
-.pt-quiz { display: grid; gap: 14px; }
-.pt-q { border: 1px solid var(--pt-hair); border-radius: 12px; padding: 16px 18px; background: var(--pt-surface-hi); }
-.pt-qtext { font-weight: 600; margin-bottom: 10px; }
-.pt-qopts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
-.pt-qopt { text-align: left; font: 500 0.92rem var(--pt-sans); color: var(--pt-text); background: transparent; border: 1px solid var(--pt-hair-strong); border-radius: 9px; padding: 9px 12px; cursor: pointer; }
-.pt-qopt:hover:not(:disabled) { border-color: var(--pt-cyan); }
-.pt-qopt.right { border-color: var(--pt-green); background: rgba(52,237,160,0.12); }
-.pt-qopt.wrong { border-color: var(--pt-red); background: rgba(255,107,107,0.10); }
-.pt-qopt:disabled { cursor: default; }
-.pt-qwhy { margin-top: 10px; font-size: 0.9rem; color: var(--pt-muted); display: none; }
-.pt-q.done .pt-qwhy { display: block; }
-.pt-score { font-family: var(--pt-mono); color: var(--pt-cyan-soft); margin-top: 14px; }
-
-/* reference sheet */
-.pt-sheet { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
-.pt-sheet div { border: 1px solid var(--pt-hair); border-radius: 12px; padding: 14px; background: var(--pt-surface); color: var(--pt-text); }
-.pt-sheet code { display: block; font-size: 1.02rem; font-weight: 600; margin-bottom: 4px; color: var(--pt-cyan-soft); white-space: pre; }
-.pt-sheet b { display: block; font-size: 0.92rem; margin-bottom: 2px; }
-.pt-sheet span { font-size: 0.84rem; color: var(--pt-muted); line-height: 1.45; display: block; }
-
-.pt-cross { display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.pt-cross h3 { font-family: var(--pt-display); font-size: 1.2rem; font-weight: 600; margin-bottom: 4px; }
-.pt-cross p { color: var(--pt-muted); max-width: 62ch; }
-
-footer.site { text-align: center; padding: 34px 20px 40px; border-top: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.62); font: 0.86rem var(--pt-sans); background: rgba(6,10,20,0.6); }
-footer.site a { color: inherit; }
-.pt-related { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
-.pt-related a { text-decoration: none; padding: 7px 14px; border: 1px solid rgba(255,255,255,0.18); border-radius: 20px; font-size: 0.82rem; color: rgba(255,255,255,0.8); }
-.pt-related a:hover { border-color: #38d9ff; color: #fff; }
-.pt-ver { font-family: var(--pt-mono); font-size: 0.72rem; opacity: 0.55; margin-top: 12px; }
-
 :focus-visible { outline: 2px solid var(--pt-cyan-soft); outline-offset: 3px; }
 
-@media (max-width: 1100px) {
-    .pt-live { grid-template-columns: 1fr; }
-    .pt-chal { grid-template-columns: 1fr; }
-    .pt-sheet { grid-template-columns: repeat(2, minmax(0,1fr)); }
-}
 @media (max-width: 760px) {
-    header.site { grid-template-columns: auto 1fr; padding: 10px 14px; gap: 10px; }
-    header.site .header-title { display: none; }
-    header.site .logo img { width: 150px; }
-    header.site .icon-btn { width: 40px; height: 40px; }
-    .alltools-btn { height: 40px; font-size: 0.74rem; padding: 0 11px; }
-    .alltools-menu { grid-template-columns: 1fr; width: calc(100vw - 28px); right: -48px; }
-    main.pt-main { padding: 20px 10px 56px; }
     .pt-rack { padding: 6px 6px 10px; border-radius: 14px; }
     #app { height: 1180px; }
     #ladderPanel { height: 38% !important; }
@@ -2360,20 +2220,15 @@ footer.site a { color: inherit; }
     .cpu-brand span, .cpu-leds .cpu-led:nth-child(3) { display: none; }
     #header { padding: 0 8px; gap: 8px; }
     #header .scan-badge { display: none; }
-    .pt-lessons { grid-template-columns: 1fr; }
-    .pt-lbody { padding: 0 16px 18px 16px; }
-    .pt-qopts { grid-template-columns: 1fr; }
-    .pt-panel { padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .page-mesh { animation: none; } html { scroll-behavior: auto; } }
 
 /* ================= v2.4 ================= */
-/* full-width rack that fills the screen under the header */
+/* full-width rack that fills the desktop window */
 .pt-bench-wrap { padding: 8px 8px 0; }
 .pt-rack { margin: 0; }
-#app { height: max(620px, calc(100vh - 112px)) !important; }
+#app { height: max(620px, calc(100vh - 66px)) !important; }
 @media (max-width: 760px) { .pt-bench-wrap { padding: 6px 4px 0; } #app { height: 1180px !important; } }
-main.pt-main { padding-top: 34px; }
 
 /* drag & drop from the toolbar */
 .instr-btn[draggable="true"] { cursor: grab; }
@@ -2468,56 +2323,6 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
 <script>if (document.documentElement.getAttribute('data-theme') !== 'light') document.body.classList.add('dark-mode');</script>
 <div class="page-mesh" aria-hidden="true"></div>
 <div class="page-grid" aria-hidden="true"></div>
-<header class="site">
-    <a href="https://plc-sim.dev/index.html" class="logo" title="PLC SIM home"><img src="assets/pickettechlogo.png" alt="PLC SIM"></a>
-    <div class="header-title">
-        <div class="brand-title">Pickett<span>PLC</span><span class="ver-pill" title="Version">v2.7</span></div>
-        <p>Ladder logic simulator</p>
-    </div>
-    <div class="header-buttons">
-        <div class="alltools-wrap">
-            <button class="alltools-btn" id="alltoolsBtn" onclick="toggleAllTools()" aria-expanded="false" aria-haspopup="true">
-                🧰 21 Free Tools <span class="alltools-chev">▾</span>
-            </button>
-            <div class="alltools-menu" id="alltoolsMenu" role="menu">
-                <div class="at-col">
-                    <div class="at-group at-elec">⚡ Electronics</div>
-                    <a href="https://plc-sim.dev.html" class="at-link" aria-current="page">PLC Sim <span class="at-desc">PLC simulator</span></a>
-                    <a href="https://plc-sim.dev/PickettScope.html" class="at-link">PickettScope <span class="at-desc">Scope practice</span></a>
-                    <a href="https://plc-sim.dev/PickettLab.html" class="at-link">PickettLab <span class="at-desc">Virtual lab</span></a>
-                    <a href="https://plc-sim.dev/PickettCalc.html" class="at-link">PickettCalc <span class="at-desc">45+ formulas</span></a>
-                    <a href="https://plc-sim.dev/OhmsLaw.html" class="at-link">PickettOhm <span class="at-desc">Ohm's Law</span></a>
-                    <a href="https://plc-sim.dev/PickettPin.html" class="at-link">PickettPin <span class="at-desc">Pinouts</span></a>
-                    <a href="https://plc-sim.dev/PickettTheory.html" class="at-link">PickettTheory <span class="at-desc">Theory guide</span></a>
-                    <a href="https://plc-sim.dev/PickettBuild.html" class="at-link">PickettBuild <span class="at-desc">Projects</span></a>
-                    <a href="https://plc-sim.dev/PickettDaily.html" class="at-link">PickettDaily <span class="at-desc">Daily quiz</span></a>
-                    <a href="https://plc-sim.dev/PickettWave.html" class="at-link">PickettWave <span class="at-desc">Scope &amp; wave lessons</span></a>
-                </div>
-                <div class="at-col">
-                    <div class="at-group at-mfg">🏭 Manufacturing</div>
-                    <a href="https://plc-sim.dev/LeanFlow.html" class="at-link">LeanFlow <span class="at-desc">Shop floor kanban</span></a>
-                    <a href="https://plc-sim.dev/5SAudit.html" class="at-link">5S Audit <span class="at-desc">Workplace audit</span></a>
-                    <a href="https://plc-sim.dev/OEETracker.html" class="at-link">OEE Tracker <span class="at-desc">Effectiveness</span></a>
-                    <a href="https://plc-sim.dev/KaizenBoard.html" class="at-link">KaizenBoard <span class="at-desc">Improvement ideas</span></a>
-                    <a href="https://plc-sim.dev/TaktTime.html" class="at-link">Takt Time <span class="at-desc">Pacing calculator</span></a>
-                    <a href="https://plc-sim.dev/CycleTime.html" class="at-link">Cycle Time <span class="at-desc">Time study</span></a>
-                    <div class="at-group at-teach">🏫 Teaching &amp; AI</div>
-                    <a href="https://plc-sim.dev/PickettWork.html" class="at-link">PickettWork <span class="at-desc">Worksheets</span></a>
-                    <a href="https://plc-sim.dev/PickettLesson.html" class="at-link">PickettLesson <span class="at-desc">Lesson planner</span></a>
-                    <a href="https://plc-sim.dev/PickettRubric.html" class="at-link">PickettRubric <span class="at-desc">Grading rubrics</span></a>
-                    <a href="https://plc-sim.dev/PickettPrompt.html" class="at-link">PickettPrompt <span class="at-desc">AI prompts</span></a>
-                    <a href="https://plc-sim.dev/PickettWrite.html" class="at-link">PickettWrite <span class="at-desc">AI writing</span></a>
-                </div>
-                <a href="https://plc-sim.dev/index.html" class="at-all">Explore the full platform</a>
-            </div>
-        </div>
-        <a class="icon-btn" href="https://plc-sim.dev/index.html" title="Home" aria-label="Home">🏠</a>
-        <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle light and dark theme">
-            <svg id="icon-moon" viewBox="0 0 24 24" style="display: none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-            <svg id="icon-sun" viewBox="0 0 24 24" style="display: block;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-        </button>
-    </div>
-</header>
 
 <div class="pt-bench-wrap">
     <div class="pt-rack" id="ptRack" aria-label="PLC and programming workstation">
@@ -2536,6 +2341,10 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
       <div class="scan-badge"><div id="scanDot" class=""></div>SCAN · 100ms</div>
       <button id="runBtn" onclick="toggleRun()" class="">▶ RUN</button>
       <button id="helpBtn" onclick="openHelp()" title="Help" aria-label="Help">?</button>
+      <button id="themeBtn" onclick="toggleTheme()" title="Toggle light and dark theme" aria-label="Toggle light and dark theme">
+        <svg id="icon-moon" viewBox="0 0 24 24" style="display: none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg id="icon-sun" viewBox="0 0 24 24" style="display: block;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
     </div>
   </div>
 
@@ -2558,6 +2367,7 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
     <div style="flex:1;"></div>
     <label class="hw-check" title="When ticked, I0.2 and I0.3 keep coming from the animation even with hardware connected"><input type="checkbox" id="hw-anim-sensors" checked=""> SENSORS FROM ANIMATION</label>
     <button class="hw-pill-btn" id="blink-test-btn" onclick="loadBlinkTest()">💡 BLINK TEST</button>
+    <button class="hw-pill-btn" id="fw-setup-btn" onclick="openFWModal()" title="ESP32 firmware setup and download">📄 FIRMWARE</button>
   </div>
 
   <!-- ===================== INSTRUCTION TOOLBAR ===================== -->
@@ -2912,226 +2722,7 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
     </div><!-- /pt-rack -->
 </div><!-- /pt-bench-wrap -->
 
-<main class="pt-main">
-    <div class="pt-intro">
-        <h1>Program a PLC in your browser</h1>
-        <p>Build ladder logic, press RUN and watch a conveyor, tank, traffic light, batch mixer or a virtual ESP32 board respond. The notes under the PLC explain each rung while it runs. Plug in an ESP32 by USB and real buttons and lights follow your program too.</p>
-    </div>
 
-    <!-- ============ LIVE EXPLAINER ============ -->
-    <div class="pt-live" aria-live="polite">
-        <div class="pt-panel"><h3><span class="pt-dot" id="ptRunDot"></span>Scan status</h3><p id="ptScan"><b>Stopped.</b> Press <b>RUN</b> on the CPU strip to start scanning. While stopped, outputs and memory are held off, just like a real PLC in STOP mode.</p></div>
-        <div class="pt-panel"><h3 id="ptRungTitle">Rung 3, explained</h3><div id="ptRung"><p>Rung 3 is <span class="off">not energised</span> <span class="warn">(PLC stopped, so nothing is written)</span>.</p><ul><li>The contacts <span class="off">block</span>: timer <b>T0</b> OFF-DN isn't done yet.</li><li>Result: coil <b>Q0.0</b> LED = 0 · coil <b>Q0.1</b> AMBER LIGHT = 0 · coil <b>Q0.2</b> GREEN LIGHT = 0 · coil <b>Q0.7</b> TITE NI JED = 0 · coil <b>Q0.4</b> HAKDOG = 0.</li></ul><p style="margin-top:8px;font-size:0.82rem;opacity:.8">Click another rung in the ladder to explain it.</p></div></div>
-        <div class="pt-panel"><h3>Outputs, memory &amp; timers</h3><div id="ptOut"><ul><li><span class="pt-dot"></span> <b>Q0.0</b> Red Light = 0</li><li><span class="pt-dot"></span> <b>Q0.1</b> Amber Light = 0</li><li><span class="pt-dot"></span> <b>Q0.2</b> Green Light = 0</li><li><span class="pt-dot"></span> <b>Q0.4</b> hakdog = 0</li><li><span class="pt-dot"></span> <b>Q0.7</b> tite ni jed = 0</li><li><span class="pt-dot"></span> <b>M0.0</b> Seal Bit = 0</li><li><span class="pt-dot"></span> <b>M0.1</b> Red Step = 0</li><li><span class="pt-dot"></span> <b>M0.2</b> Green Step = 0</li><li><span class="pt-dot"></span> <b>M0.3</b> Amber Step = 0</li></ul><ul style="margin-top:10px"><li><b>T0</b> TON 0.0 / 1.0 s<div class="pt-bar"><i style="width:0%"></i></div></li><li><b>T1</b> TON 0.0 / 1.0 s<div class="pt-bar"><i style="width:0%"></i></div></li></ul></div></div>
-    </div>
-
-
-    <!-- ============ REAL HARDWARE ============ -->
-    <section class="pt-block" id="hardware">
-        <div class="pt-panel pt-cross">
-            <div>
-                <h3>Connect a real ESP32</h3>
-                <p>Plug an ESP32 into your computer by USB (an ESP32-C3 SuperMini, a classic ESP32 DevKit or an ESP32-S3) and your ladder program drives real LEDs and relay modules, with real push-buttons as inputs. Upload the free PLC Sim firmware once, then press <strong>⚡ CONNECT</strong> in the ESP32 bar. The simulation switches to the <strong>ESP32 Board</strong> view, and the on-screen PRESS buttons keep working alongside the real ones, so an input you add on screen can switch the board's outputs. No board yet? Pick <strong>ESP32 Board</strong> in the simulation list to try it virtually. USB needs Chrome or Edge on a computer.</p>
-            </div>
-            <div class="pt-btns" style="margin:0;padding:0">
-                <button class="pt-btn primary" onclick="openFWModal()">Open setup</button>
-                <button class="pt-btn" onclick="downloadFW()">Download firmware (.ino)</button>
-                <a class="pt-btn" href="https://github.com/PLC SIMdev-ai/PLC-SIM-ESP32-bridge" target="_blank" rel="noopener">View on GitHub ↗</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- ============ LESSONS ============ -->
-    <section class="pt-block" id="lessons">
-        <div class="pt-head">
-            <h2>Ladder logic, step by step</h2>
-            <p>Ten short lessons, from how a PLC scans to why the emergency stop never lives only in the program. Most have a button that loads a working example into the PLC above.</p>
-        </div>
-        <div class="pt-lessons">
-            <details class="pt-lesson">
-                <summary><span class="pt-sym">SCAN</span><span class="pt-sumtext"><strong>The scan cycle</strong><span>How a PLC thinks, over and over</span></span><span class="pt-plus"></span></summary>
-                <div class="pt-lbody">
-                    <p>A PLC doesn't react to inputs the instant they change. It runs a loop called the <strong>scan</strong>:</p>
-                    <ol>
-                        <li><strong>Read inputs:</strong> take a snapshot of every input.</li>
-                        <li><strong>Solve the logic:</strong> work through the rungs top to bottom, left to right, using that snapshot.</li>
-                        <li><strong>Write outputs:</strong> update the real outputs all at once.</li>
-                    </ol>
-                    <p>This simulator scans every 100 ms so you can watch it happen. Real PLCs typically scan in 1 to 20 ms. Rung order matters: a rung can use a bit that an earlier rung wrote in the same scan.</p>
-                    <button class="pt-try" data-load="conveyor">Try it: load the conveyor and press RUN</button>
-                </div>
-            </details>
-            <details class="pt-lesson">
-                <summary><span class="pt-sym">-| |-</span><span class="pt-sumtext"><strong>NO and NC contacts</strong><span>Asking "is this bit on or off?"</span></span><span class="pt-plus"></span></summary>
-                <div class="pt-lbody">
-                    <p>A contact in ladder logic isn't a physical switch. It's a <strong>question about a bit</strong>:</p>
-                    <ul>
-                        <li><strong>NO (normally open), -| |-:</strong> passes power when the bit is <strong>1</strong>. Also called "examine if closed" (XIC).</li>
-                        <li><strong>NC (normally closed), -|/|-:</strong> passes power when the bit is <strong>0</strong>. Also called "examine if open" (XIO).</li>
-                    </ul>
-                    <p>In this simulator the STOP button is a push-button that reads 1 while pressed, so the program uses an NC contact to break the rung.</p>
-                    <div class="pt-worked"><em>How real panels do it</em>On a real machine the stop button is wired <strong>normally closed</strong>, so the input is ON while everything is healthy. If the wire breaks, the input goes OFF and the machine stops. The program then uses an <strong>NO</strong> contact on that input. Same result, but it fails safe.</div>
-                </div>
-            </details>
-            <details class="pt-lesson">
-                <summary><span class="pt-sym">SEAL</span><span class="pt-sumtext"><strong>The seal-in (latching) circuit</strong><span>Keep a motor running after START is released</span></span><span class="pt-plus"></span></summary>
-                <div class="pt-lbody">
-                    <p>A START push-button is only pressed for a moment. To keep the motor running, the output "holds itself in" with a contact in parallel with START:</p>
-<div class="pt-rung">|--[ START ]--+--[/STOP ]------( MOTOR )--|
-|--[ MOTOR ]--+                           |</div>
-                    <p>Press START and the rung energises. The MOTOR contact closes, so when START is released power still flows through it. Pressing STOP breaks the rung and the seal drops out.</p>
-                    <p>This is the same circuit electricians wire with a contactor's auxiliary contact. The PLC version here uses memory bit M0.0 as the seal.</p>
-                    <button class="pt-try" data-load="conveyor">Try it: conveyor seal-in</button>
-                </div>
-            </details>
-            <details class="pt-lesson">
-                <summary><span class="pt-sym">(S)(R)</span><span class="pt-sumtext"><strong>SET and RESET coils</strong><span>Latches that remember</span></span><span class="pt-plus"></span></summary>
-                <div class="pt-lbody">
-                    <p>A normal coil <code>( )</code> follows its rung every scan. A <strong>SET</strong> coil <code>(S)</code> turns its bit on and leaves it on. A <strong>RESET</strong> coil <code>(R)</code> turns it off. Some other rung has to undo what SET did.</p>
-                    <p>SET/RESET is ideal for <strong>step sequences</strong>, where one event starts a step and a different event ends it. Keep the SET and RESET for the same bit easy to find, or the program becomes hard to follow.</p>
-                    <p>This simulator clears all outputs and memory when you press STOP. Real PLCs can keep chosen bits through a power cut: that's called <strong>retentive</strong> memory.</p>
-                    <button class="pt-try" data-load="mixer">Try it: batch mixer sequence</button>
-                </div>
-            </details>
-            <details class="pt-lesson" open="">
-                <summary><span class="pt-sym">-|P|-</span><span class="pt-sumtext"><strong>Edge detection (one-shots)</strong><span>Act once per press, not every scan</span></span><span class="pt-plus"></span></summary>
-                <div class="pt-lbody">
-                    <p>A <strong>positive edge</strong> contact <code>-|P|-</code> passes power for exactly <strong>one scan</strong>, when its bit changes from 0 to 1. A <strong>negative edge</strong> <code>-|N|-</code> does the same when it changes from 1 to 0.</p>
-                    <p>Use one-shots when something should happen once per event: counting boxes, stepping a sequence, or toggling a light with one button. Without them, holding a button for half a second would count five times at a 100 ms scan.</p>
-                </div>
-            </details>
-            <details class="pt-lesson">
-                <summary><span class="pt-sym">TON</span><span class="pt-sumtext"><strong>On-delay and off-delay timers</strong><span>TON, TOF and the done bit</span></span><span class="pt-plus"></span></summary>
-                <div class="pt-lbody">
-                    <ul>
-                        <li><strong>TON (on-delay):</strong> while its rung is true, the accumulator counts up. When it reaches the preset, the <strong>done bit (DN)</strong> turns on. If the rung goes false, it resets to zero.</li>
-                        <li><strong>TOF (off-delay):</strong> DN turns on straight away with the rung, and stays on for the preset time after the rung goes false.</li>
-                    </ul>
-                    <p>Use a <strong>TMR DONE</strong> contact <code>-|T|-</code> to use a timer's DN bit in another rung.</p>
-                    <div class="pt-worked"><em>Where you'll see them</em>TON: a 3-second start warning before a conveyor moves. TOF: a cooling fan that keeps running for 2 minutes after a drive stops.</div>
-                    <button class="pt-try" data-load="traffic">Try it: traffic light timers</button>
-                </div>
-            </details>
-            <details class="pt-lesson">
-                <summary><span class="pt-sym">I Q M</span><span class="pt-sumtext"><strong>Addresses: I, Q, M and T</strong><span>Where every bit lives</span></span><span class="pt-plus"></span></summary>
-                <div class="pt-lbody">
-                    <ul>
-                        <li><strong>I</strong> = inputs (buttons, sensors). <code>I0.2</code> means input byte 0, bit 2.</li>
-                        <li><strong>Q</strong> = outputs (contactors, lamps, valves).</li>
-                        <li><strong>M</strong> = memory bits, also called markers or internal relays. They exist only inside the PLC.</li>
-                        <li><strong>T</strong> = timers, each with a preset, an accumulator and a done bit.</li>
-                    </ul>
-                    <p>This byte.bit style is used by Siemens and many others. Allen-Bradley uses tag names or addresses like <code>I:0/2</code>, but the idea is the same.</p>
-                </div>
-            </details>
-            <details class="pt-lesson">
-                <summary><span class="pt-sym">STEP</span><span class="pt-sumtext"><strong>Step sequences</strong><span>Fill, mix, drain: one step at a time</span></span><span class="pt-plus"></span></summary>
-                <div class="pt-lbody">
-                    <p>Machines usually work in steps. A clean way to program that is one memory bit per step, with exactly one step active at a time:</p>
-                    <ol>
-                        <li>An event (START, a sensor, a timer's DN) <strong>RESETs</strong> the current step and <strong>SETs</strong> the next.</li>
-                        <li>Each step bit drives its outputs with normal coils.</li>
-                    </ol>
-                    <p>This makes faults easy to find: whichever step bit is on tells you exactly where the machine is waiting.</p>
-                    <button class="pt-try" data-load="mixer">Try it: fill, mix and drain</button>
-                </div>
-            </details>
-            <details class="pt-lesson">
-                <summary><span class="pt-sym">2×( )</span><span class="pt-sumtext"><strong>Never use a coil twice</strong><span>The "double coil" trap</span></span><span class="pt-plus"></span></summary>
-                <div class="pt-lbody">
-                    <p>If two rungs both drive <code>( Q0.0 )</code>, most PLCs simply let the <strong>last rung win</strong>, because it writes last in the scan. The first rung might as well not be there, and the fault is very hard to spot on a live machine.</p>
-                    <p>If several conditions should run the same output, put them in <strong>parallel branches on one rung</strong> instead, or combine them through memory bits.</p>
-                </div>
-            </details>
-            <details class="pt-lesson">
-                <summary><span class="pt-sym">E-STOP</span><span class="pt-sumtext"><strong>Safety: the PLC is not the E-stop</strong><span>Why safety is hardwired</span></span><span class="pt-plus"></span></summary>
-                <div class="pt-lbody">
-                    <p>A standard PLC can crash, stall or be programmed wrongly. So an <strong>emergency stop</strong> must remove the hazard through a <strong>hardwired safety circuit</strong>: a safety relay or a certified safety PLC dropping out the contactors directly.</p>
-                    <p>The standard PLC is usually given a contact from the safety circuit so it <em>knows</em> the E-stop was pressed and can show a message, but it is never the thing that stops the machine.</p>
-                    <p>To see how hardwired control circuits are built from contacts and relays, try PickettPanel Lite.</p>
-                    <a class="pt-try" href="https://pickettpanel.com/" target="_blank" rel="noopener">Open PickettPanel Lite ↗</a>
-                </div>
-            </details>
-        </div>
-    </section>
-
-    <!-- ============ CHALLENGES ============ -->
-    <section class="pt-block" id="challenges">
-        <div class="pt-head">
-            <h2>Build it yourself</h2>
-            <p>Three small jobs of the kind you'd get on a real machine. Try each one in the editor first. If you get stuck, load a working solution and compare.</p>
-        </div>
-        <div class="pt-chal">
-            <div class="pt-panel">
-                <span class="pt-level">JOB 1 · EASY</span>
-                <h3>Stop the conveyor at the sensor</h3>
-                <p>The conveyor should start and stop with its buttons as normal, but also stop by itself when the box reaches sensor I0.2.</p>
-                <p class="pt-hint" hidden="" data-hint="1">Add an NC contact for I0.2 to <strong>both</strong> branches of the seal-in rung, just like STOP.</p>
-                <div class="pt-btns"><button class="pt-btn" data-hint-btn="1">Hint</button><button class="pt-btn primary" data-sol="stopAtSensor">Load solution</button></div>
-            </div>
-            <div class="pt-panel">
-                <span class="pt-level">JOB 2 · MEDIUM</span>
-                <h3>3-second start warning</h3>
-                <p>After START, wait 3 seconds before the motor runs, so people have time to stand clear. STOP must still work at any time.</p>
-                <p class="pt-hint" hidden="" data-hint="2">Seal in a RUN bit (M0.0). Drive a TON timer from M0.0 with a 3000 ms preset. Use the timer's DN contact to run Q0.0.</p>
-                <div class="pt-btns"><button class="pt-btn" data-hint-btn="2">Hint</button><button class="pt-btn primary" data-sol="startDelay">Load solution</button></div>
-            </div>
-            <div class="pt-panel">
-                <span class="pt-level">JOB 3 · MEDIUM</span>
-                <h3>Add a JOG button</h3>
-                <p>Maintenance want a JOG button (I0.4) that runs the motor only while it's held, alongside the normal START/STOP. Watch out for the double-coil trap.</p>
-                <p class="pt-hint" hidden="" data-hint="3">Seal in M0.0 with START/STOP. Then drive Q0.0 from one rung with two parallel branches: M0.0 <em>or</em> I0.4.</p>
-                <div class="pt-btns"><button class="pt-btn" data-hint-btn="3">Hint</button><button class="pt-btn primary" data-sol="jog">Load solution</button></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ============ QUIZ ============ -->
-    <section class="pt-block" id="quiz">
-        <div class="pt-head"><h2>Check yourself</h2><p>Six questions. Pick an answer to see the explanation.</p></div>
-        <div class="pt-panel"><div class="pt-quiz" id="ptQuiz"><div class="pt-q"><div class="pt-qtext">1. What does a PLC do first in every scan?</div><div class="pt-qopts"><button class="pt-qopt">Writes the outputs</button><button class="pt-qopt">Reads all the inputs</button><button class="pt-qopt">Solves the last rung</button><button class="pt-qopt">Resets the timers</button></div><div class="pt-qwhy"></div></div><div class="pt-q"><div class="pt-qtext">2. An NC contact is programmed on input I0.1. When does it pass power?</div><div class="pt-qopts"><button class="pt-qopt">Only on a rising edge</button><button class="pt-qopt">Never while running</button><button class="pt-qopt">When I0.1 is 1</button><button class="pt-qopt">When I0.1 is 0</button></div><div class="pt-qwhy"></div></div><div class="pt-q"><div class="pt-qtext">3. Why is a contact from the output placed in parallel with START in a seal-in circuit?</div><div class="pt-qopts"><button class="pt-qopt">So the output stays on after START is released</button><button class="pt-qopt">To stop the motor when START is pressed again</button><button class="pt-qopt">Because the PLC needs two inputs</button><button class="pt-qopt">To make the motor start faster</button></div><div class="pt-qwhy"></div></div><div class="pt-q"><div class="pt-qtext">4. A TON has a 3 s preset. Its rung is true for 2 s, then goes false. What happens?</div><div class="pt-qopts"><button class="pt-qopt">The timer holds 2 s and waits</button><button class="pt-qopt">DN turns on after 1 more second</button><button class="pt-qopt">DN turns on straight away</button><button class="pt-qopt">DN never turns on and the timer resets to 0</button></div><div class="pt-qwhy"></div></div><div class="pt-q"><div class="pt-qtext">5. Two rungs both drive coil ( Q0.0 ). On most PLCs, what does Q0.0 end up as?</div><div class="pt-qopts"><button class="pt-qopt">Whatever the first rung decides</button><button class="pt-qopt">The PLC always faults</button><button class="pt-qopt">ON if either rung is true</button><button class="pt-qopt">Whatever the last rung in the program decides</button></div><div class="pt-qwhy"></div></div><div class="pt-q"><div class="pt-qtext">6. How should an emergency stop remove power from a machine?</div><div class="pt-qopts"><button class="pt-qopt">Through an NC contact in the PLC program</button><button class="pt-qopt">Through a hardwired safety circuit or safety relay</button><button class="pt-qopt">By pressing STOP in the PLC software</button><button class="pt-qopt">By setting all outputs to 0 with RESET coils</button></div><div class="pt-qwhy"></div></div></div><div class="pt-score" id="ptScore"></div></div>
-    </section>
-
-    <!-- ============ REFERENCE ============ -->
-    <section class="pt-block" id="reference">
-        <div class="pt-head"><h2>Instruction reference</h2><p>Every instruction in the toolbar, what it looks like, and what it does.</p></div>
-        <div class="pt-sheet">
-            <div><code>-| |-</code><b>NO contact</b><span>Passes power when the bit is 1.</span></div>
-            <div><code>-|/|-</code><b>NC contact</b><span>Passes power when the bit is 0.</span></div>
-            <div><code>-|P|-</code><b>Positive edge</b><span>Passes for one scan when the bit goes 0 → 1.</span></div>
-            <div><code>-|N|-</code><b>Negative edge</b><span>Passes for one scan when the bit goes 1 → 0.</span></div>
-            <div><code>-( )-</code><b>Output coil</b><span>Bit = 1 while the rung is true, 0 when it isn't.</span></div>
-            <div><code>-(/)-</code><b>Negated coil</b><span>Bit = 0 while the rung is true, 1 when it isn't.</span></div>
-            <div><code>-(S)-</code><b>Set coil</b><span>Turns the bit on and leaves it on.</span></div>
-            <div><code>-(R)-</code><b>Reset coil</b><span>Turns the bit off and leaves it off.</span></div>
-            <div><code>[TON]</code><b>On-delay timer</b><span>DN turns on after the rung has been true for the preset time.</span></div>
-            <div><code>[TOF]</code><b>Off-delay timer</b><span>DN stays on for the preset time after the rung goes false.</span></div>
-            <div><code>-|T|-</code><b>Timer done contact</b><span>Passes power when that timer's DN bit is on.</span></div>
-            <div><code>I · Q · M · T</code><b>Address types</b><span>Inputs, outputs, memory bits and timers.</span></div>
-        </div>
-    </section>
-
-    <section class="pt-block">
-        <div class="pt-panel pt-cross">
-            <div>
-                <h3>From ladder logic to real wiring</h3>
-                <p>Ladder diagrams started life as relay circuits. PickettPanel Lite lets you build the hardwired version with contacts, coils and pilot lamps, the way it's done in a control panel.</p>
-            </div>
-            <a class="pt-btn primary" href="https://pickettpanel.com/" target="_blank" rel="noopener">Open PickettPanel Lite ↗</a>
-        </div>
-    </section>
-</main>
-
-<footer class="site">
-    <p>© 2026 PLC SIM. Simple tools for learning and building with electronics. &nbsp;·&nbsp; <a href="https://plc-sim.dev/privacy.html">Privacy</a> · <a href="https://plc-sim.dev/disclaimer.html">Disclaimer</a></p>
-    <nav class="pt-related" aria-label="Related tools">
-        <a href="https://pickettpanel.com/" target="_blank" rel="noopener">PickettPanel Lite: hardwired control</a>
-        <a href="https://github.com/PLC SIMdev-ai/PLC-SIM-ESP32-bridge" target="_blank" rel="noopener">ESP32 firmware on GitHub</a>
-        <a href="https://plc-sim.dev/PickettTheory.html">PickettTheory: the theory guide</a>
-        <a href="https://plc-sim.dev/PickettLab.html">PickettLab: virtual lab</a>
-    </nav>
-    <div class="pt-ver">PLC Sim v2.7</div>
-</footer>
 
 <!-- ===================== MODAL ===================== -->
 <div id="modal-overlay" onclick="closeModal()" class="">
@@ -6750,7 +6341,7 @@ function connectHW() {
 
 function connectWiFi() {
   if (location.protocol === 'https:') {
-    setHWStatus('error', 'Enter the ESP32's IP address below, then press CONNECT.');
+    setHWStatus('error', 'Enter the ESP32\'s IP address below, then press CONNECT.');
     return;
   }
   const ip   = document.getElementById('esp32-ip').value.trim();
@@ -6953,12 +6544,9 @@ window.releaseInput = function (addr) {
   if (hwOwns(addr) && hwInputs[addr]) { plcState[addr] = 1; updateIOTable(); }   // real button still held
 };
 
-
-
-  navigator.serial.addEventListener('disconnect', (e) => {
-    if (hwPort && e.target === hwPort) hwLost('ESP32 unplugged. Plug it back in and press CONNECT.');
-  });
-}
+// v2.7 is Wi-Fi only — the old Web Serial 'disconnect' listener was removed
+// with the USB code; keep this section as a plain comment rather than a
+// leftover fragment with an unmatched closing brace.
 window.addEventListener('beforeunload', () => { if (hwConnected) { const off = {}; for (const a of getOutputAddrs()) off[a] = 0; hwSend({ outputs: off }); } });
 
 // ---- Firmware / setup modal ----
@@ -7258,10 +6846,13 @@ document.addEventListener('keydown', e => {
 
 <script>
 /* =====================================================================
-   PLC Sim v2.0 — site shell, live explainer, lessons, challenges, quiz
+   PLC Sim — app shell: theme toggle and CPU status LEDs.
+   The saved-site header, footer, marketing sections and their live
+   explainer / lessons / challenges / quiz script were removed from
+   the desktop build.
    ===================================================================== */
 
-/* ---------- theme (site standard: html[data-theme], default dark) ---------- */
+/* ---------- theme (html[data-theme], default dark) ---------- */
 function setThemeIcon(isDark) {
     const m = document.getElementById('icon-moon'), s = document.getElementById('icon-sun');
     if (m) m.style.display = isDark ? 'none' : 'block';
@@ -7276,193 +6867,17 @@ function toggleTheme() {
 }
 setThemeIcon(document.documentElement.getAttribute('data-theme') !== 'light');
 
-/* ---------- all tools menu ---------- */
-function toggleAllTools() {
-    const w = document.querySelector('.alltools-wrap'), open = w.classList.toggle('open');
-    document.getElementById('alltoolsBtn').setAttribute('aria-expanded', open);
-}
-document.addEventListener('click', (e) => {
-    const w = document.querySelector('.alltools-wrap');
-    if (w && w.classList.contains('open') && !w.contains(e.target)) { w.classList.remove('open'); document.getElementById('alltoolsBtn').setAttribute('aria-expanded', 'false'); }
-});
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { const w = document.querySelector('.alltools-wrap'); if (w) { w.classList.remove('open'); document.getElementById('alltoolsBtn').setAttribute('aria-expanded', 'false'); } }
-});
-
-(function () {
-'use strict';
-const $ = (id) => document.getElementById(id);
-
 /* ---------- CPU status LEDs follow the RUN key ---------- */
-const runBtn = $('runBtn');
-function syncCpuLeds() {
-    const on = runBtn.classList.contains('running');
-    $('ledRun').className = on ? 'g' : '';
-    $('ledStop').className = on ? '' : 'a';
-}
-new MutationObserver(syncCpuLeds).observe(runBtn, { attributes: true, attributeFilter: ['class'] });
-syncCpuLeds();
-
-/* ---------- helpers that read the simulator's state (read-only) ---------- */
-function labelOf(addr) {
-    const all = [...builtinIO, ...userIO];
-    const r = all.find(x => x.addr === addr);
-    return r ? r.label : '';
-}
-const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const name = (el) => `<b>${esc(el.addr)}</b>${el.label ? ' ' + esc(el.label) : ''}`;
-const TYPE_NAMES = { NO: 'NO contact', NC: 'NC contact', POS: 'positive-edge contact', NEG: 'negative-edge contact', TDN: 'timer-done contact', OUT: 'coil', 'NOT-COIL': 'negated coil', SET: 'SET coil', RST: 'RESET coil', TON: 'TON timer', TOF: 'TOF timer' };
-
-function checkContact(el) {
-    const bit = getBit(el.addr);
-    switch (el.type) {
-        case 'NO': return { ok: bit === 1, why: bit === 1 ? `${name(el)} is ON, so the NO contact is closed` : `${name(el)} is OFF, and an NO contact needs it ON` };
-        case 'NC': return { ok: bit === 0, why: bit === 0 ? `${name(el)} is OFF, so the NC contact is closed` : `${name(el)} is ON, which opens the NC contact` };
-        case 'POS': return { ok: false, why: `${name(el)} only passes for one scan as it turns ON` };
-        case 'NEG': return { ok: false, why: `${name(el)} only passes for one scan as it turns OFF` };
-        case 'TDN': { const t = getTimer(el.addr); return { ok: t.dn === 1, why: t.dn ? `timer ${name(el)} is done` : `timer ${name(el)} isn't done yet` }; }
+(function () {
+    'use strict';
+    const runBtn = document.getElementById('runBtn');
+    function syncCpuLeds() {
+        const on = runBtn.classList.contains('running');
+        document.getElementById('ledRun').className = on ? 'g' : '';
+        document.getElementById('ledStop').className = on ? '' : 'a';
     }
-    return { ok: false, why: '' };
-}
-
-function explainRung(i) {
-    const rung = program[i];
-    if (!rung) return '<p>Add a rung to the ladder and it will be explained here.</p>';
-    const coils = rung.elements.filter(e => isCoil(e.type));
-    const timers = rung.elements.filter(e => isTimer(e.type));
-    let branches = (rung.branches && rung.branches.length) ? rung.branches.filter(b => b.length) : [];
-    if (!branches.length) { const c = rung.elements.filter(e => isContact(e.type)); if (c.length) branches = [c]; }
-    if (!branches.length && !timers.length && !coils.length) return '<p>This rung is empty. Pick an instruction from the toolbar and click a <b>+</b> slot to add it.</p>';
-
-    const running = plcRunning && rungStates[i] !== undefined;
-    const lines = [];
-    let anyPass = branches.length === 0;
-    branches.forEach((b, bi) => {
-        let pass = true, why = '';
-        for (const el of b) { const r = checkContact(el); if (!r.ok) { pass = false; why = r.why; break; } }
-        if (pass) { anyPass = true; why = b.map(el => checkContact(el).why).join(', and '); }
-        const tag = branches.length > 1 ? `Branch ${bi + 1}` : 'The contacts';
-        lines.push(`<li>${tag} ${pass ? '<span class="on">pass</span>' : '<span class="off">block</span>'}: ${why || 'no contacts'}.</li>`);
-    });
-    timers.forEach(t => {
-        const tm = getTimer(t.addr), pre = t.preset || tm.preset;
-        lines.push(`<li>${t.type} ${name(t)}: ${(tm.acc / 1000).toFixed(1)} s of ${(pre / 1000).toFixed(1)} s${tm.dn ? ' · <span class="on">DONE</span>' : ''}.</li>`);
-    });
-    const energised = running ? rungStates[i] : (anyPass && !timers.length);
-    let head = `<p>Rung ${i + 1} is ${energised ? '<span class="on">energised</span>' : '<span class="off">not energised</span>'}${plcRunning ? '' : ' <span class="warn">(PLC stopped, so nothing is written)</span>'}.</p>`;
-    if (branches.length > 1) head += `<p>Its ${branches.length} branches are in <b>parallel</b>: any one passing is enough.</p>`;
-    const coilTxt = coils.map(c => `${TYPE_NAMES[c.type]} ${name(c)} = ${getBit(c.addr)}`).join(' · ');
-    if (coilTxt) lines.push(`<li>Result: ${coilTxt}.</li>`);
-    return head + '<ul>' + lines.join('') + '</ul>';
-}
-
-let lastHTML = ['', '', ''];
-function setIf(k, id, html) { if (lastHTML[k] !== html) { lastHTML[k] = html; $(id).innerHTML = html; } }
-function refresh() {
-    // scan
-    $('ptRunDot').className = 'pt-dot' + (plcRunning ? ' g' : '');
-    setIf(0, 'ptScan', plcRunning
-        ? `<b>Running.</b> Every 100 ms the PLC reads all inputs, solves the ${program.length} rung${program.length === 1 ? '' : 's'} from top to bottom, then writes the outputs. Press the green <b>PRESS</b> buttons in the I/O table to operate inputs.`
-        : `<b>Stopped.</b> Press <b>RUN</b> on the CPU strip to start scanning. While stopped, outputs and memory are held off, just like a real PLC in STOP mode.`);
-    // rung
-    const i = (typeof selectedRung === 'number' && selectedRung >= 0 && selectedRung < program.length) ? selectedRung : 0;
-    $('ptRungTitle').textContent = program.length ? `Rung ${i + 1}, explained` : 'Rung by rung';
-    setIf(1, 'ptRung', explainRung(i) + (program.length > 1 ? '<p style="margin-top:8px;font-size:0.82rem;opacity:.8">Click another rung in the ladder to explain it.</p>' : ''));
-    // outputs
-    const keys = Object.keys(plcState).filter(k => k !== '_prev');
-    const q = keys.filter(k => k[0] === 'Q').sort(), m = keys.filter(k => k[0] === 'M').sort();
-    const row = (k) => `<li><span class="pt-dot${plcState[k] ? ' g' : ''}"></span> <b>${k}</b> ${esc(labelOf(k))} = ${plcState[k]}</li>`;
-    let html = '<ul>' + q.map(row).join('') + m.map(row).join('') + '</ul>';
-    const tNames = Object.keys(timerState).filter(t => program.some(r => r.elements.some(e => e.addr === t && isTimer(e.type))));
-    if (tNames.length) html += '<ul style="margin-top:10px">' + tNames.map(t => { const tm = timerState[t]; const pct = Math.min(100, tm.acc / tm.preset * 100); return `<li><b>${t}</b> ${tm.type} ${(tm.acc / 1000).toFixed(1)} / ${(tm.preset / 1000).toFixed(1)} s${tm.dn ? ' · <span class="on">DN</span>' : ''}<div class="pt-bar"><i style="width:${pct}%"></i></div></li>`; }).join('') + '</ul>';
-    setIf(2, 'ptOut', html);
-}
-setInterval(refresh, 200); refresh();
-
-/* ---------- loading examples and solutions ---------- */
-function goBench() { const r = $('ptRack'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-function setAnim(name) {
-    const sel = $('animSelect'); if (sel) sel.value = name;
-    switchAnimation(name);
-}
-function loadExample(name) {
-    loadSampleProgram(name, true);   // stops the PLC and marks this sample as loaded
-    setAnim(name);                   // no confirm prompt: sample already matches
-    renderLadder(); renderIOTable(true);
-    goBench();
-}
-document.querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => loadExample(b.dataset.load)));
-
-const C = (type, addr, label, extra) => Object.assign({ id: elId(), type, addr, label }, extra || {});
-const SOLUTIONS = {
-    stopAtSensor: () => [{
-        id: rungId(),
-        branches: [
-            [C('NO', 'I0.0', 'START'), C('NC', 'I0.1', 'STOP'), C('NC', 'I0.2', 'SENSOR')],
-            [C('NO', 'M0.0', 'SEAL'), C('NC', 'I0.1', 'STOP'), C('NC', 'I0.2', 'SENSOR')]
-        ],
-        elements: [C('OUT', 'Q0.0', 'MOTOR'), C('OUT', 'M0.0', 'SEAL')]
-    }],
-    startDelay: () => {
-        timerState['T0'] = { acc: 0, dn: 0, en: 0, preset: 3000, type: 'TON', lastScanTime: null };
-        return [
-            { id: rungId(), branches: [[C('NO', 'I0.0', 'START'), C('NC', 'I0.1', 'STOP')], [C('NO', 'M0.0', 'RUN'), C('NC', 'I0.1', 'STOP')]], elements: [C('OUT', 'M0.0', 'RUN')] },
-            { id: rungId(), branches: [[C('NO', 'M0.0', 'RUN')]], elements: [C('TON', 'T0', 'WARN', { preset: 3000 })] },
-            { id: rungId(), branches: [[C('TDN', 'T0', 'WARN-DN')]], elements: [C('OUT', 'Q0.0', 'MOTOR')] }
-        ];
-    },
-    jog: () => [
-        { id: rungId(), branches: [[C('NO', 'I0.0', 'START'), C('NC', 'I0.1', 'STOP')], [C('NO', 'M0.0', 'RUN'), C('NC', 'I0.1', 'STOP')]], elements: [C('OUT', 'M0.0', 'RUN')] },
-        { id: rungId(), branches: [[C('NO', 'M0.0', 'RUN')], [C('NO', 'I0.4', 'JOG')]], elements: [C('OUT', 'Q0.0', 'MOTOR')] }
-    ]
-};
-document.querySelectorAll('[data-sol]').forEach(b => b.addEventListener('click', () => {
-    const key = b.dataset.sol;
-    if (!confirm('Replace the current ladder program with the solution for this job?')) return;
-    if (plcRunning) toggleRun();
-    loadedSampleFor = 'conveyor';
-    setAnim('conveyor');
-    if (key === 'jog') ensureIO('I0.4', 'Jog Button', 'I');
-    program = SOLUTIONS[key]();
-    loadedSampleFor = '__custom__';
-    selectedRung = 0; selectedEl = null;
-    renderLadder(); renderIOTable(true);
-    goBench();
-}));
-document.querySelectorAll('[data-hint-btn]').forEach(b => b.addEventListener('click', () => {
-    const h = document.querySelector(`[data-hint="${b.dataset.hintBtn}"]`); h.hidden = !h.hidden;
-}));
-
-/* ---------- quiz ---------- */
-const QUIZ = [
-    { q: 'What does a PLC do first in every scan?', o: ['Writes the outputs', 'Reads all the inputs', 'Solves the last rung', 'Resets the timers'], a: 1, why: 'Each scan starts by taking a snapshot of every input. The logic is solved using that snapshot, then all outputs are written together.' },
-    { q: 'An NC contact is programmed on input I0.1. When does it pass power?', o: ['When I0.1 is 1', 'When I0.1 is 0', 'Only on a rising edge', 'Never while running'], a: 1, why: 'An NC (examine-if-open) contact passes power when its bit is 0.' },
-    { q: 'Why is a contact from the output placed in parallel with START in a seal-in circuit?', o: ['To make the motor start faster', 'So the output stays on after START is released', 'To stop the motor when START is pressed again', 'Because the PLC needs two inputs'], a: 1, why: 'Once the output is on, its own contact provides a second path for power, so the rung stays true after the START button springs back.' },
-    { q: 'A TON has a 3 s preset. Its rung is true for 2 s, then goes false. What happens?', o: ['DN turns on after 1 more second', 'DN turns on straight away', 'DN never turns on and the timer resets to 0', 'The timer holds 2 s and waits'], a: 2, why: 'A TON only reaches DN if its rung stays true for the whole preset. When the rung goes false, the accumulator resets. (A retentive timer, RTO, would hold the 2 s.)' },
-    { q: 'Two rungs both drive coil ( Q0.0 ). On most PLCs, what does Q0.0 end up as?', o: ['ON if either rung is true', 'Whatever the last rung in the program decides', 'Whatever the first rung decides', 'The PLC always faults'], a: 1, why: 'Each coil writes the bit in turn, so the last rung scanned overwrites the earlier one. Use parallel branches on one rung instead.' },
-    { q: 'How should an emergency stop remove power from a machine?', o: ['Through an NC contact in the PLC program', 'Through a hardwired safety circuit or safety relay', 'By pressing STOP in the PLC software', 'By setting all outputs to 0 with RESET coils'], a: 1, why: 'Safety functions must not depend on a standard PLC program. The E-stop drops the power through a safety relay or safety PLC; the standard PLC only monitors it.' }
-];
-const shifts = [0, 2, 1, 3, 2, 0];
-QUIZ.forEach((it, i) => { const right = it.o[it.a]; const r = it.o.slice(shifts[i]).concat(it.o.slice(0, shifts[i])); it.o = r; it.a = r.indexOf(right); });
-let score = 0, answered = 0;
-QUIZ.forEach((it, qi) => {
-    const box = document.createElement('div'); box.className = 'pt-q';
-    box.innerHTML = `<div class="pt-qtext">${qi + 1}. ${esc(it.q)}</div><div class="pt-qopts"></div><div class="pt-qwhy"></div>`;
-    const opts = box.querySelector('.pt-qopts');
-    it.o.forEach((o, oi) => {
-        const b = document.createElement('button'); b.className = 'pt-qopt'; b.textContent = o;
-        b.addEventListener('click', () => {
-            opts.querySelectorAll('button').forEach(x => x.disabled = true);
-            opts.children[it.a].classList.add('right');
-            if (oi !== it.a) b.classList.add('wrong'); else score++;
-            answered++; box.classList.add('done');
-            box.querySelector('.pt-qwhy').textContent = (oi === it.a ? 'Correct. ' : 'Not quite. ') + it.why;
-            $('ptScore').textContent = answered === QUIZ.length ? `You scored ${score} out of ${QUIZ.length}.` : `${score} of ${answered} correct so far`;
-        });
-        opts.appendChild(b);
-    });
-    $('ptQuiz').appendChild(box);
-});
+    new MutationObserver(syncCpuLeds).observe(runBtn, { attributes: true, attributeFilter: ['class'] });
+    syncCpuLeds();
 })();
 </script>
 
