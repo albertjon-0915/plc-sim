@@ -139,9 +139,11 @@ def main():
             background_color='#ffffff',
         )
         
-        # Inject our JS bridge
-        window.evaluate_js(JAVASCRIPT_API)
-        
+        # Inject our JS bridge once the page has finished loading.
+        # evaluate_js() needs a running window, so it must NOT be called
+        # before webview.start().
+        window.events.loaded += lambda: window.evaluate_js(JAVASCRIPT_API)
+
         webview.start()
         
     except Exception as e:

@@ -41,7 +41,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-REM Copy index.html and assets to exe folder
+REM Copy index.html and assets next to the .exe (the app loads them at runtime)
 echo [4/4] Copying resources...
 if exist "dist\PLC_Sim_ESP32_Bridge.exe" (
     if not exist "dist\PLC_Sim_ESP32_Bridge" (
@@ -53,7 +53,6 @@ if exist "dist\PLC_Sim_ESP32_Bridge.exe" (
     echo       Done!
 )
 
-REM Clean up build artifacts (optional)
 echo.
 echo ========================================
 echo  Build complete!
