@@ -41,14 +41,16 @@ if errorlevel 1 (
     exit /b 1
 )
 
-REM Fix output: move exe to folder if needed
-echo [4/4] Fixing output structure...
+REM Copy index.html and assets to exe folder
+echo [4/4] Copying resources...
 if exist "dist\PLC_Sim_ESP32_Bridge.exe" (
     if not exist "dist\PLC_Sim_ESP32_Bridge" (
         mkdir "dist\PLC_Sim_ESP32_Bridge"
     )
-    move "dist\PLC_Sim_ESP32_Bridge.exe" "dist\PLC_Sim_ESP32_Bridge\"
-    echo       Moved exe to folder
+    copy "client\index.html" "dist\PLC_Sim_ESP32_Bridge\" >nul
+    xcopy "client\assets" "dist\PLC_Sim_ESP32_Bridge\assets\" /E /I /Y >nul
+    move "dist\PLC_Sim_ESP32_Bridge.exe" "dist\PLC_Sim_ESP32_Bridge\" >nul
+    echo       Done!
 )
 
 REM Clean up build artifacts (optional)

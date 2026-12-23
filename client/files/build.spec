@@ -27,8 +27,8 @@ a = Analysis(
     pathex=[os.path.join(project_root, 'client')],
     binaries=[],
     datas=[
-        (index_html, '.'),
-        (assets_dir, 'assets'),
+        (index_html, '.'),  # Put index.html in the same folder as exe
+        (assets_dir, 'assets'),  # Put assets folder in the same folder
     ],
     hiddenimports=['webview'],
     hookspath=[],

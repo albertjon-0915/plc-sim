@@ -28,7 +28,12 @@ def get_base_dir():
     """Get the base directory where resources live."""
     if getattr(sys, 'frozen', False):
         # Running as PyInstaller bundle
-        return os.path.dirname(os.path.abspath(sys.executable))
+        # Try exe directory first, then _MEIPASS
+        exe_dir = os.path.dirname(os.path.abspath(sys.executable))
+        if os.path.exists(os.path.join(exe_dir, 'index.html')):
+            return exe_dir
+        # Fallback to _MEIPASS
+        return getattr(sys, '_MEIPASS', exe_dir)
     else:
         # Running from source (python client/main.py)
         return os.path.dirname(os.path.abspath(__file__))
