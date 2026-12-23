@@ -64,7 +64,7 @@ The desktop app is offline: it makes no requests to external sites, and its loca
 | `build.bat` | One-click build script (creates the .exe) |
 | `client/main.py` | Desktop app (Python + pywebview) |
 | `client/index.html` | Browser UI (ladder editor + simulation) |
-| `client/assets/` | Local font stylesheet and logo |
+| `client/assets/` | Local favicon (PNG) |
 | `client/files/build.spec` | PyInstaller build config |
 | `client/files/requirements.txt` | Python dependencies |
 | `src/main/main.ino` | ESP32 firmware (Arduino sketch folder) |

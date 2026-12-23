@@ -9,7 +9,7 @@ root: see [../README.md](../README.md).
 |------|---------|
 | `main.py` | Serves `index.html` over localhost and opens it in pywebview |
 | `index.html` | Browser UI: ladder editor, simulation, help and firmware guides |
-| `assets/` | Local font stylesheet; loaded by `index.html` |
+| `assets/pickettechlogo.png` | Local favicon used by `index.html` |
 | `files/build.spec` | PyInstaller single-file build config |
 | `files/requirements.txt` | Python dependencies (used by `build.bat` and source mode) |
 
