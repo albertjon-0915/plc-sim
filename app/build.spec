@@ -15,7 +15,7 @@ block_cipher = None
 project_root = os.getcwd()
 
 index_html = os.path.join(project_root, 'index.html')
-assets_src = os.path.join(project_root, 'client', '_files', 'assets')
+assets_src = os.path.join(project_root, 'client', 'assets')
 
 a = Analysis(
     ['main.py'],
@@ -23,7 +23,7 @@ a = Analysis(
     binaries=[],
     datas=[
         (index_html, '.'),
-        (assets_src, 'client/_files/assets'),
+        (assets_src, 'client/assets'),
     ],
     hiddenimports=['webview'],
     hookspath=[],

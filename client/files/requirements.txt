@@ -1,2 +1,0 @@
-# Required Python packages
-pywebview>=4.4.0
