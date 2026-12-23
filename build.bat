@@ -1,4 +1,5 @@
 @echo off
+cd /d "%~dp0"
 echo ========================================
 echo  PLC Sim ESP32 Bridge - Build Script
 echo ========================================
@@ -29,7 +30,7 @@ REM Install dependencies
 echo [2/4] Installing dependencies...
 pip install -q pywebview>=4.4.0 pyinstaller
 
-REM Build the executable
+REM Build the executable (must run from project root so paths resolve correctly)
 echo [3/4] Building executable...
 pyinstaller client/files/build.spec --noconfirm --clean
 
