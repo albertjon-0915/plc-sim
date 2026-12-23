@@ -5,7 +5,7 @@
 ### Option 1: Build Standalone .exe (Recommended)
 
 1. **Install Python** from https://python.org (check "Add to PATH")
-2. **Double-click** `build.bat` in this folder
+2. **Double-click** `build.bat` in the project root (next to `src/`)
 3. Wait for build to complete (~2-5 minutes)
 4. Run `dist\PLC Sim_ESP32_Bridge\PLC Sim_ESP32_Bridge.exe`
 
@@ -39,7 +39,7 @@ python main.py
 | `assets/` | Images (logo) |
 | `files/requirements.txt` | Python dependencies |
 | `files/build.spec` | PyInstaller build config |
-| `build.bat` | Build script (one-click .exe) |
+| `build.bat` | Build script (in project root, next to `src/`) |
 | `src/main.ino` | ESP32 firmware |
 
 ---
