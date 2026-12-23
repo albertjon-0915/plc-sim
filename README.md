@@ -22,7 +22,7 @@ Connect your phone/computer to the ESP32's setup AP: **`PLC-SIM-Setup`**. Open a
 build.bat
 ```
 
-This creates `dist\PLC Sim_ESP32_Bridge\PLC Sim_ESP32_Bridge.exe`. Double-click to run.
+This creates `dist\PLC_Sim_ESP32_Bridge\PLC_Sim_ESP32_Bridge.exe`. Double-click to run.
 
 **Option B — Run from source:**
 

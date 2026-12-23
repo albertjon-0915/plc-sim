@@ -20,6 +20,9 @@ main_py = os.path.join(project_root, 'client', 'main.py')
 index_html = os.path.join(project_root, 'client', 'index.html')
 assets_dir = os.path.join(project_root, 'client', 'assets')
 
+# Use underscore instead of space in name to avoid folder issues
+exe_name = 'PLC_Sim_ESP32_Bridge'
+
 a = Analysis(
     [main_py],
     pathex=[os.path.join(project_root, 'client')],
@@ -46,7 +49,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='PLC Sim_ESP32_Bridge',
+    name=exe_name,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

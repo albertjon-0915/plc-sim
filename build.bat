@@ -41,7 +41,7 @@ echo ========================================
 echo  Build complete!
 echo ========================================
 echo.
-echo  Output: dist\PLC Sim_ESP32_Bridge\PLC Sim_ESP32_Bridge.exe
+echo  Output: dist\PLC_Sim_ESP32_Bridge\PLC_Sim_ESP32_Bridge.exe
 echo.
 echo  You can now:
 echo    - Double-click the .exe to run the app
