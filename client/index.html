@@ -1,79 +1,13 @@
 <!DOCTYPE html>
-<!-- saved from url=(0038)https://plc-sim.dev.html -->
-<html lang="en"></plasmo-csui><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLC Sim ESP32 Bridge — Ladder Logic Simulator</title>
+<link rel="icon" type="image/png" href="assets/pickettechlogo.png">
+<!-- Offline desktop app: no SEO/OpenGraph/analytics/remote manifest tags. -->
 <script>(function(){ try { var t = localStorage.getItem('PLC Sim-theme') || 'dark'; if (t !== 'dark') document.documentElement.setAttribute('data-theme','light'); } catch(e){} })();</script>
-<title>PLC Sim — Free PLC Ladder Logic Simulator | PLC SIM</title>
-<meta name="description" content="PLC Sim is a free browser-based PLC ladder logic simulator that can drive a real ESP32 over USB. Build and test ladder programs with contacts, coils, timers, counters, and live animated simulations including conveyor belts, tank fill/drain, traffic lights, and batch mixing processes. No download or installation required.">
-<meta name="keywords" content="PLC simulator, ladder logic simulator, free PLC training, ladder diagram, PLC programming, IEC 61131-3, industrial automation training, PLC learning tool, TON timer, TOF timer, seal-in circuit, motor start stop, PLC SIM, PLC Sim, conveyor simulation, batch process PLC, traffic light PLC">
-<meta name="author" content="PLC SIM">
-<meta name="robots" content="index, follow">
-<meta name="theme-color" content="#1a6fd4">
-<link rel="canonical" href="https://plc-sim.dev">
-
-<!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="PLC SIM">
-<meta property="og:title" content="PLC Sim — Free PLC Ladder Logic Simulator">
-<meta property="og:description" content="Build and simulate PLC ladder logic programs in your browser for free. Includes contacts, coils, TON/TOF timers, animated conveyor, tank, traffic light and batch mixer simulations. No install needed.">
-<meta property="og:url" content="https://plc-sim.dev">
-<meta property="og:image" content="https://plc-sim.dev/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="PLC Sim ladder logic simulator showing rungs, I/O table and conveyor animation">
-<meta property="og:locale" content="en_GB">
-
-<!-- Twitter / X Card -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:site" content="@PLC SIM">
-<meta name="twitter:title" content="PLC Sim — Free PLC Ladder Logic Simulator">
-<meta name="twitter:description" content="Free browser-based ladder logic simulator. No install. Build PLC programs with contacts, coils, timers and watch them run on animated industrial simulations.">
-<meta name="twitter:image" content="https://plc-sim.dev/og-image.png">
-<meta name="twitter:image:alt" content="PLC Sim ladder logic simulator">
-
-<!-- Structured Data — SoftwareApplication -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "PLC Sim",
-  "description": "Free browser-based PLC ladder logic simulator for learning and training. Build ladder programs with contacts, coils, timers and test them on animated industrial process simulations.",
-  "url": "https://plc-sim.dev",
-  "softwareVersion": "2.7",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "Any (browser-based)",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "GBP"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "PLC SIM",
-    "url": "https://plc-sim.dev"
-  },
-  "featureList": [
-    "Ladder logic editor with contacts, coils, timers and counters",
-    "Real-time scan cycle simulation",
-    "Animated conveyor belt, tank fill/drain, traffic light and batch mixer simulations",
-    "Virtual ESP32 board with LEDs and push-buttons (C3 SuperMini, S3, classic DevKit)",
-    "Drives a real ESP32 over Wi-Fi; on-screen and real buttons both work as inputs",
-    "Clean slate: start from one empty rung and an empty I/O table",
-    "I/O memory table with live bit monitoring",
-    "Resizable split-screen layout",
-    "Dark and light mode",
-    "No installation required"
-  ]
-}
-</script>
-
-<link rel="icon" type="image/png" href="https://plc-sim.dev/favicon.png">
-<link rel="manifest" href="https://plc-sim.dev/manifest.json">
-<!-- Google Analytics -->
-<script async="" src="assets/js"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-K1B5C9SY1T');</script>
-<link href="assets/css2" rel="stylesheet">
+<link href="assets/fonts.css" rel="stylesheet">
 <style>
 /* ================================================================
    CSS VARIABLES — PickettLab style (light mode default)
@@ -2315,12 +2249,9 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
 #fw-body a { color: #1a5fa8 !important; }
 </style>
 
-    <script>
-    (function(){ try { var t = localStorage.getItem('PLC Sim-theme') || 'dark'; if (t !== 'dark') document.documentElement.setAttribute('data-theme','light'); } catch(e){} })();
-    </script>
-    <style></style></head>
-<body class="dark-mode" data-new-gr-c-s-check-loaded="14.1175.0" data-gr-ext-installed="">
-<script>if (document.documentElement.getAttribute('data-theme') !== 'light') document.body.classList.add('dark-mode');</script>
+</head>
+<body>
+<script>document.body.classList.toggle('dark-mode', document.documentElement.getAttribute('data-theme') !== 'light');</script>
 <div class="page-mesh" aria-hidden="true"></div>
 <div class="page-grid" aria-hidden="true"></div>
 
@@ -2771,13 +2702,13 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
       <button id="help-close-btn" onclick="closeHelp()">✕ CLOSE</button>
     </div>
     <div id="help-tabs">
-      <div class="help-tab active" onclick="switchHelpTab('overview')">OVERVIEW</div>
-      <div class="help-tab" onclick="switchHelpTab('instructions')">INSTRUCTIONS</div>
-      <div class="help-tab" onclick="switchHelpTab('workflow')">WORKFLOW</div>
-      <div class="help-tab" onclick="switchHelpTab('simulations')">SIMULATIONS</div>
-      <div class="help-tab" onclick="switchHelpTab('io')">I/O TABLE</div>
-      <div class="help-tab" onclick="switchHelpTab('esp32')">ESP32</div>
-      <div class="help-tab" onclick="switchHelpTab('tips')">TIPS</div>
+      <div class="help-tab active" onclick="switchHelpTab('overview', event)">OVERVIEW</div>
+      <div class="help-tab" onclick="switchHelpTab('instructions', event)">INSTRUCTIONS</div>
+      <div class="help-tab" onclick="switchHelpTab('workflow', event)">WORKFLOW</div>
+      <div class="help-tab" onclick="switchHelpTab('simulations', event)">SIMULATIONS</div>
+      <div class="help-tab" onclick="switchHelpTab('io', event)">I/O TABLE</div>
+      <div class="help-tab" onclick="switchHelpTab('esp32', event)">ESP32</div>
+      <div class="help-tab" onclick="switchHelpTab('tips', event)">TIPS</div>
     </div>
     <div id="help-body">
 
@@ -2834,12 +2765,12 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
 
         <div class="help-tip">
           <div class="help-tip-icon">🖱</div>
-          <div class="help-tip-text"><strong>Drag &amp; Drop</strong> — drag instructions straight from the toolbar onto the ladder, and drag anything already placed onto another <span class="help-chip">+</span> slot to move it. Use <span class="help-chip">+ OR</span> under a rung for OR logic. On touch screens, tap a tool and then tap a <span class="help-chip">+</span> slot. Scroll down the page for lessons, practice jobs and a quiz.</div>
+          <div class="help-tip-text"><strong>Drag &amp; Drop</strong> — drag instructions straight from the toolbar onto the ladder, and drag anything already placed onto another <span class="help-chip">+</span> slot to move it. Use <span class="help-chip">+ OR</span> under a rung for OR logic. On touch screens, tap a tool and then tap a <span class="help-chip">+</span> slot. See the other help tabs for instructions, timers and worked examples.</div>
         </div>
 
         <div class="help-tip">
           <div class="help-tip-icon">🧰</div>
-          <div class="help-tip-text"><strong>Handy controls:</strong> the <span class="help-chip">‹ ›</span> arrows slide the toolbar, <span class="help-chip">🧹 CLEAN SLATE</span> starts from one empty rung, and the <span class="help-chip">✕</span> next to the simulation picker hides the simulation (<span class="help-chip">▾ SHOW</span> brings it back). Dark or light: use the theme button at the top.</div>
+          <div class="help-tip-text"><strong>Handy controls:</strong> the <span class="help-chip">‹ ›</span> arrows slide the toolbar, <span class="help-chip">🧹 CLEAN SLATE</span> starts from one empty rung, and the <span class="help-chip">✕</span> next to the simulation picker hides the simulation (<span class="help-chip">▾ SHOW</span> brings it back). Dark or light: use the theme button in the CPU header.</div>
         </div>
       </div>
 
@@ -3122,7 +3053,7 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
           <div class="help-flow-arrow">›</div>
           <div class="help-flow-step"><div class="help-flow-step-num">STEP 3</div><div class="help-flow-step-label">BLINK TEST, then <span class="help-chip">▶ RUN</span></div></div>
         </div>
-        <div class="help-p">The step-by-step guide, pin tables and firmware download are in <strong>Connect a real ESP32</strong> further down the page (press <span class="help-chip">Open setup</span>). USB needs <strong>Chrome or Edge</strong> on a computer.</div>
+        <div class="help-p">The step-by-step guide, pin tables and firmware download are in the <strong>📄 FIRMWARE</strong> button on the ESP32 bar.</div>
 
         <div class="help-h">The ESP32 Bar</div>
         <table class="help-table">
@@ -3130,7 +3061,7 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
           <tr><td>WI-FI</td><td>Connect via WiFi after uploading v3.0 firmware copy of this page.</td></tr>
           <tr><td>⚡ CONNECT</td><td>Pick the board's port. The status line turns green when it is live. Press again to disconnect: all outputs switch off first.</td></tr>
           <tr><td>SENSORS FROM ANIMATION</td><td>When ticked, I0.2 and I0.3 keep coming from the conveyor, tank or mixer animation even with a board connected.</td></tr>
-          <tr><td>💡 BLINK TEST</td><td>Loads a one-rung program that flashes Q0.0 once a second: the quickest way to prove the board works.</td></tr>
+          <tr><td>💡 BLINK TEST</td><td>Loads a four-rung program that flashes Q0.0 once a second: the quickest way to prove the board works.</td></tr>
         </tbody></table>
 
         <div class="help-h">While Connected</div>
@@ -3193,7 +3124,7 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
 
         <div class="help-tip green">
           <div class="help-tip-icon">✅</div>
-          <div class="help-tip-text">Scroll down this page for 10 lessons, three build-it-yourself jobs with solutions, a quiz and an instruction reference. PLC Sim is part of the free <strong>PLC SIM</strong> platform — visit <strong>plc-sim.dev</strong> for electronics calculators, lean manufacturing tools, OEE trackers, and more.</div>
+          <div class="help-tip-text">Use the help tabs above for instruction reference and worked examples, and the <strong>📄 FIRMWARE</strong> button on the ESP32 bar for the setup guide and firmware download. The desktop app works entirely offline.</div>
         </div>
       </div>
 
@@ -3205,16 +3136,16 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
 <div id="fw-overlay" onclick="closeFWModal()">
   <div id="fw-modal" data-board="c3" onclick="event.stopPropagation()" role="dialog" aria-label="ESP32 setup guide">
     <div id="fw-modal-header">
-      <h2>// ESP32 SETUP · FIRMWARE v2.2</h2>
+      <h2>// ESP32 SETUP · FIRMWARE v3.0</h2>
       <button id="fw-close-btn" onclick="closeFWModal()">✕ CLOSE</button>
     </div>
     <div id="fw-tabs" role="tablist" aria-label="Setup steps">
       <span class="fw-tabs-hint">Follow the steps in order</span>
-      <button type="button" role="tab" class="fw-tab active" onclick="switchFWTab('start')"><span class="fw-tab-n">1</span>Quick start</button>
-      <button type="button" role="tab" class="fw-tab" onclick="switchFWTab('wiring')"><span class="fw-tab-n">2</span>Wiring</button>
-      <button type="button" role="tab" class="fw-tab" onclick="switchFWTab('firmware')"><span class="fw-tab-n">3</span>Firmware</button>
-      <button type="button" role="tab" class="fw-tab" onclick="switchFWTab('wifi')"><span class="fw-tab-n">4</span>Wi-Fi <em>optional</em></button>
-      <button type="button" role="tab" class="fw-tab" onclick="switchFWTab('help')"><span class="fw-tab-n">?</span>Help</button>
+      <button type="button" role="tab" class="fw-tab active" data-fwtab="start" onclick="switchFWTab('start')"><span class="fw-tab-n">1</span>Quick start</button>
+      <button type="button" role="tab" class="fw-tab" data-fwtab="wiring" onclick="switchFWTab('wiring')"><span class="fw-tab-n">2</span>Wiring</button>
+      <button type="button" role="tab" class="fw-tab" data-fwtab="firmware" onclick="switchFWTab('firmware')"><span class="fw-tab-n">3</span>Firmware</button>
+      <button type="button" role="tab" class="fw-tab" data-fwtab="wifi" onclick="switchFWTab('wifi')"><span class="fw-tab-n">4</span>Wi-Fi</button>
+      <button type="button" role="tab" class="fw-tab" data-fwtab="help" onclick="switchFWTab('help')"><span class="fw-tab-n">?</span>Help</button>
     </div>
     <div id="fw-board-bar" role="group" aria-label="Your board">
       <span class="fw-board-label">Your board</span>
@@ -3226,40 +3157,37 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
 
       <div class="fw-section active" id="fw-start">
         <div class="fw-h">What you need</div>
-        <p class="fb" data-show="c3">An <strong>ESP32-C3 SuperMini</strong> (or another ESP32-C3 board), a <strong>USB-C data cable</strong>, and <strong>Chrome or Edge</strong> on a Windows, Mac, Linux or ChromeOS computer. Phones, Safari and Firefox can't use USB from a web page.</p>
-        <p class="fb" data-show="esp32">An <strong>ESP32 DevKit</strong> (ESP32-WROOM-32), a <strong>USB data cable</strong>, and <strong>Chrome or Edge</strong> on a Windows, Mac, Linux or ChromeOS computer. Phones, Safari and Firefox can't use USB from a web page.</p>
-        <p class="fb" data-show="s3">An <strong>ESP32-S3 DevKitC-1</strong> (or another ESP32-S3 board), a <strong>USB data cable</strong>, and <strong>Chrome or Edge</strong> on a Windows, Mac, Linux or ChromeOS computer. Phones, Safari and Firefox can't use USB from a web page.</p>
-        <div class="fw-h">Install the Arduino IDE and ESP32 support</div>
+        <p class="fb" data-show="c3">An <strong>ESP32-C3 SuperMini</strong> (or another ESP32-C3 board), a <strong>USB data cable for uploading</strong>, and a <strong>Wi-Fi network</strong> shared by the board and this computer.</p>
+        <p class="fb" data-show="esp32">An <strong>ESP32 DevKit</strong> (ESP32-WROOM-32), a <strong>USB data cable for uploading</strong>, and a <strong>Wi-Fi network</strong> shared by the board and this computer.</p>
+        <p class="fb" data-show="s3">An <strong>ESP32-S3 DevKitC-1</strong>, a <strong>USB data cable for uploading</strong>, and a <strong>Wi-Fi network</strong> shared by the board and this computer.</p>
+        <div class="fw-h">Install the Arduino IDE and libraries</div>
         <ol class="fw-steps">
-          <li>Install Arduino IDE 2 from <span class="fw-chip">arduino.cc/en/software</span></li>
+          <li>Install Arduino IDE 2 from <span class="fw-chip">arduino.cc/en/software</span>.</li>
           <li>File → Preferences → Additional boards manager URLs, paste:<br><span class="fw-chip">https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json</span></li>
-          <li>Tools → Board → Boards Manager → search <strong>esp32</strong> by Espressif Systems → Install</li>
+          <li>Tools → Board → Boards Manager → search <strong>esp32</strong> by Espressif Systems → Install.</li>
+          <li>Sketch → Include Library → Manage Libraries: install <strong>WebSockets</strong> (Markus Sattler) and <strong>WiFiManager</strong> (tzapu).</li>
         </ol>
         <div class="fw-h">Upload the firmware</div>
         <ol class="fw-steps">
-          <li>Go to step <strong>3 · Firmware</strong> and press <strong>DOWNLOAD .INO</strong> (or get it from <a href="https://github.com/PLC SIMdev-ai/PLC-SIM-ESP32-bridge" target="_blank" rel="noopener" style="color:var(--green)">GitHub</a>). Open the file in the Arduino IDE (it will offer to put it in a folder: say yes).</li>
-          <li class="fb" data-show="c3">Tools → Board → <strong>ESP32C3 Dev Module</strong>, Tools → <strong>USB CDC On Boot → Enabled</strong>, and Tools → Port → your board. Without USB CDC On Boot, PLC Sim gets no reply.</li>
-          <li class="fb" data-show="esp32">Tools → Board → <strong>ESP32 Dev Module</strong>, and Tools → Port → your ESP32.</li>
-          <li class="fb" data-show="s3">Tools → Board → <strong>ESP32S3 Dev Module</strong>, and Tools → Port → your board. If the cable is in the socket marked <strong>USB</strong> (not UART or COM), also set <strong>USB CDC On Boot → Enabled</strong>.</li>
-          <li class="fb" data-show="c3 s3">Press <strong>Upload</strong>. If it can't find the board, hold <strong>BOOT</strong>, tap <strong>RST</strong>, let go of BOOT, and upload again. Press <strong>RST</strong> once when it's done.</li>
-          <li class="fb" data-show="esp32">Press <strong>Upload</strong>. If it sticks at "Connecting…", hold the <strong>BOOT</strong> button on the board until it starts.</li>
-          
+          <li>Go to step <strong>3 · Firmware</strong> and press <strong>DOWNLOAD .INO</strong> (or get <a href="https://github.com/albertjon-0915/plc-sim" target="_blank" rel="noopener" style="color:var(--green)">src/main/main.ino on GitHub ↗</a>). Put the file in a sketch folder named after the file, then open it in the Arduino IDE.</li>
+          <li class="fb" data-show="c3">Tools → Board → <strong>ESP32C3 Dev Module</strong>, then Tools → Port → your board.</li>
+          <li class="fb" data-show="esp32">Tools → Board → <strong>ESP32 Dev Module</strong>, then Tools → Port → your board.</li>
+          <li class="fb" data-show="s3">Tools → Board → <strong>ESP32S3 Dev Module</strong>, then Tools → Port → your board.</li>
+          <li>Press <strong>Upload</strong>. Open the Serial Monitor at <strong>115200 baud</strong> to see the board's IP once it connects.</li>
         </ol>
         <div class="fw-h">Connect</div>
         <ol class="fw-steps">
-          <li>In the ESP32 bar, choose <strong>WI-FI</strong>, enter the ESP32 IP, and press <strong>⚡ CONNECT</strong>.</li>
-          <li class="fb" data-show="c3 s3">Choose the port in the pop-up (often <span class="fw-chip">USB JTAG/serial debug unit</span>).</li>
-          <li class="fb" data-show="esp32">Choose the port in the pop-up (often <span class="fw-chip">CP210x</span> or <span class="fw-chip">USB-SERIAL CH340</span>).</li>
+          <li>On first boot, join the <strong>PLC-SIM-Setup</strong> Wi-Fi network and enter your WiFi credentials in the captive portal (step 4).</li>
+          <li>In the ESP32 bar, choose <strong>WI-FI</strong>, enter the ESP32 IP (default <span class="fw-chip">192.168.1.100</span>), and press <strong>⚡ CONNECT</strong>.</li>
           <li>The dot turns green: <strong style="color:var(--green)">HARDWARE LIVE</strong>.</li>
           <li class="fb" data-show="c3">Press <strong>💡 BLINK TEST</strong>, then <strong>▶ RUN</strong>. The blue on-board LED flashes once a second. Press the <strong>BOOT</strong> button and <strong>I0.0</strong> lights up in the I/O table. Your board works, with nothing wired to it.</li>
           <li class="fb" data-show="esp32">Press <strong>💡 BLINK TEST</strong>, then <strong>▶ RUN</strong>. The on-board LED flashes once a second. Your board works.</li>
           <li class="fb" data-show="s3">Wire an LED to <strong>GPIO 8</strong> (see step 2 · Wiring), then press <strong>💡 BLINK TEST</strong> and <strong>▶ RUN</strong>. It flashes once a second. The S3's own LED isn't used by the firmware.</li>
         </ol>
-        <div class="fw-tip green fb" data-show="esp32"><div class="fw-tip-icon">✅</div><div>No port listed? Install the USB driver for your board's chip: <strong>CP210x</strong> (Silicon Labs) or <strong>CH340</strong> (WCH). Also try another cable: some are charge-only.</div></div>
-        <div class="fw-tip green fb" data-show="c3 s3"><div class="fw-tip-icon">✅</div><div>No port listed? The chip's own USB needs no driver. Try another cable (some are charge-only), or hold <strong>BOOT</strong> while you plug the board in.</div></div>
+        <div class="fw-tip green"><div class="fw-tip-icon">✅</div><div>The computer and ESP32 must be on the same network. If CONNECT fails, check the IP printed in Serial Monitor and make sure port 81 isn't blocked.</div></div>
       <div class="fw-next"><span style="flex:1"></span><button type="button" class="fw-nav-btn primary" onclick="switchFWTab('wiring')">Next: Wiring →</button></div></div>
 
-      <div class="fw-section" id="fw-wiring">
+<div class="fw-section" id="fw-wiring">
         <div class="fw-h">Inputs · button or contact between the pin and GND</div>
         <table class="fw-pin-table fb" data-show="c3"><tbody><tr><th>Address</th><th>C3 pin</th><th>Suggested use</th></tr><tr><td>I0.0</td><td>GPIO 9</td><td>Start: the BOOT button, no wiring needed</td></tr><tr><td>I0.1</td><td>GPIO 2</td><td>Stop</td></tr><tr><td>I0.2</td><td>GPIO 20</td><td>Sensor</td></tr><tr><td>I0.3</td><td>GPIO 21</td><td>Sensor 2</td></tr><tr><td>I0.4–I0.7</td><td>—</td><td>Not available on the C3</td></tr></tbody></table>
         <table class="fw-pin-table fb" data-show="esp32"><tbody><tr><th>Address</th><th>ESP32 pin</th><th>Suggested use</th></tr><tr><td>I0.0</td><td>GPIO 13</td><td>Start button</td></tr><tr><td>I0.1</td><td>GPIO 14</td><td>Stop button</td></tr><tr><td>I0.2</td><td>GPIO 27</td><td>Sensor</td></tr><tr><td>I0.3</td><td>GPIO 26</td><td>Sensor 2</td></tr><tr><td>I0.4</td><td>GPIO 25</td><td>Spare / Jog</td></tr><tr><td>I0.5</td><td>GPIO 33</td><td>Spare</td></tr><tr><td>I0.6</td><td>GPIO 32</td><td>Spare</td></tr><tr><td>I0.7</td><td>GPIO 4</td><td>Spare</td></tr></tbody></table>
@@ -3280,268 +3208,305 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
       <div class="fw-next"><button type="button" class="fw-nav-btn" onclick="switchFWTab('start')">← Quick start</button><span style="flex:1"></span><button type="button" class="fw-nav-btn primary" onclick="switchFWTab('firmware')">Next: Firmware →</button></div></div>
 
       <div class="fw-section" id="fw-firmware">
-        <div class="fw-h">PLC Sim ESP32 Bridge · v2.2</div>
-        <p style="margin-bottom:10px;">USB mode needs <strong>no extra libraries</strong>. It picks the right pins for your board from <strong>Tools → Board</strong> (ESP32-C3, classic ESP32 or ESP32-S3), so there is nothing to edit. For Wi-Fi, set <span class="fw-chip">USE_WIFI 1</span> and see step 4 (Wi-Fi).</p>
+        <div class="fw-h">PLC Sim ESP32 Bridge · v3.0 (Wi-Fi only)</div>
+        <p style="margin-bottom:10px;">This is the firmware in <span class="fw-chip">src/main/main.ino</span>. It needs the <strong>WebSockets</strong> and <strong>WiFiManager</strong> libraries, and picks the right pins from <strong>Tools → Board</strong>. Edit <span class="fw-chip">USE_STATIC_IP</span> only if you want DHCP instead of the default fixed address. There is no USB/serial mode.</p>
         <div class="fw-code-wrap">
           <button class="fw-copy-btn" onclick="copyFW()">COPY</button>
           <button class="fw-copy-btn fw-dl-btn" onclick="downloadFW()">DOWNLOAD .INO</button>
-          <a class="fw-copy-btn fw-gh-btn" href="https://github.com/PLC SIMdev-ai/PLC-SIM-ESP32-bridge" target="_blank" rel="noopener">GITHUB ↗</a>
+          <a class="fw-copy-btn fw-gh-btn" href="https://github.com/albertjon-0915/plc-sim" target="_blank" rel="noopener">GITHUB ↗</a>
+          <!-- Snapshot of src/main/main.ino — keep in sync when the sketch changes. -->
 <pre class="fw-code" id="fw-code-block">/*
- * PLC Sim ESP32 Bridge — firmware v2.2
+ * PLC Sim ESP32 Bridge — firmware v3.0
  * PLC SIM · https://plc-sim.dev
- * Source &amp; releases: https://github.com/PLC SIMdev-ai/PLC-SIM-ESP32-bridge
+ * Source: https://github.com/albertjon-0915/plc-sim
  *
- * Turns an ESP32 into real I/O for the PLC Sim browser simulator.
- * Your ladder logic runs in the browser. The ESP32 reads 8 inputs and
- * drives 8 outputs, so real buttons and LEDs/relays follow the program.
+ * WiFi-only mode (no USB/serial). Turn an ESP32 into real I/O for
+ * PLC Sim browser ladder logic simulator.
  *
- * TWO WAYS TO CONNECT
- *   USB (default)  Works straight from plc-sim.dev in Chrome or Edge on a
- *                  computer. No extra libraries needed.
- *   Wi-Fi (option) Set USE_WIFI to 1 below and fill in your Wi-Fi details.
- *                  Needs the "WebSockets" library by Markus Sattler.
- *                  Browsers block Wi-Fi connections from the https website,
- *                  so use it with a saved copy of the page (see the guide).
+ * FEATURES
+ *   - WiFiManager captive portal  – configure/change WiFi on any phone or laptop
+ *   - Static IP  OR  DHCP        – pick your preference
+ *   - Serial monitor (115200 baud) prints the board's IP after connecting
  *
- * BOARD (picked automatically from Tools &gt; Board in the Arduino IDE)
+ * BOARD
  *   ESP32 (classic DevKit, WROOM-32)  8 inputs / 8 outputs
  *   ESP32-C3 (SuperMini, DevKitM-1)   4 inputs / 8 outputs
  *   ESP32-S3 (DevKitC-1)              8 inputs / 8 outputs
- *   Each chip has different pins. Using the wrong list can make the board
- *   reboot forever (see docs/esp32-c3-boot-loop.md), so leave the lists
- *   below alone unless you know your board's pinout.
  *
- * ESP32-C3 / ESP32-S3 USERS
- *   Set Tools &gt; USB CDC On Boot &gt; Enabled if your board plugs in through
- *   the chip's own USB (no separate USB-serial chip). Otherwise the
- *   browser gets no reply.
+ * WIFI CONFIGURATION
+ *   1. Power on the ESP32 without wired connection.
+ *   2. Look for AP "PLC-SIM-Setup" on your phone/laptop Wi-Fi.
+ *   3. Connect → opens captive portal (auto-redirect to setup page).
+ *   4. Enter SSID &amp; password → Save → board reboots into PLC mode.
+ *   To change WiFi later: hold BUTTON (GPIO 0) for 5 s at boot → resets config.
  *
  * SAFETY
- *   Training use only. Outputs switch OFF if the browser stops sending
+ *   Training use only. Outputs switch OFF if browser stops sending
  *   updates for 1.5 s. Never use this for safety functions or E-stops.
  */
 
-#define USE_WIFI 0   // 0 = USB only, 1 = USB + Wi-Fi
+// ===========================================================================
+// USER CONFIGURATION — adjust these constants as needed
+// ===========================================================================
 
-#if USE_WIFI
-  #include &lt;WiFi.h&gt;
-  #include &lt;WebSocketsServer.h&gt;
-  const char* WIFI_SSID     = "YOUR_WIFI_NAME";
-  const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
-  WebSocketsServer ws(81);            // browser connects to ws://&lt;ip&gt;:81/plc
-  int wsClient = -1;
-#endif
+// --- Network mode ----------------------------------------------------------
+#define USE_STATIC_IP     1   // 1 = static IP, 0 = DHCP
 
-const char* FW_VERSION = "2.2";
+// --- Static IP settings (only used when USE_STATIC_IP == 1) ---------------
+const IPAddress STATIC_IP    = IPAddress(192, 168, 1, 100);
+const IPAddress STATIC_GW    = IPAddress(192, 168, 1, 1);
+const IPAddress STATIC_SUBNET = IPAddress(255, 255, 255, 0);
+const IPAddress STATIC_DNS   = IPAddress(192, 168, 1, 1);
 
-// ---- Pin maps ---------------------------------------------------------------
-// Inputs:  wire each push-button or sensor contact between the pin and GND.
-//          INPUT_PULLUP: the pin reads LOW when pressed, which is reported as 1.
-// Outputs: HIGH when the coil is energised.
-//          LED:   pin -&gt; 330 ohm resistor -&gt; LED (long leg) ... LED (short leg) -&gt; GND
-//          Relay: use a relay MODULE with its own driver. Never a bare relay coil.
-// -1 means "no pin". That address always reads 0 / is ignored.
+// --- WebSocket port --------------------------------------------------------
+const uint16_t WS_PORT = 81;          // ws://&lt;ip&gt;:81/plc
+
+// --- WiFiManager timeout (seconds) -----------------------------------------
+// How long to wait in Access Point mode before switching back to STA.
+const unsigned WM_TIMEOUT_S = 120;
+
+// --- Button pin for factory reset (set to -1 to disable) ------------------
+const int RESET_BUTTON_PIN = 0;       // GPIO 0 = BOOT button on most boards
+const unsigned RESET_HOLD_MS = 5000;  // Hold duration to trigger WiFi reset
+
+// ===========================================================================
+
+#define FW_VERSION "3.0"
+
+#include &lt;WiFi.h&gt;
+#include &lt;WebSocketsServer.h&gt;
+#include &lt;WiFiManager.h&gt;
+
+// ---------------------------------------------------------------------------
+// Pin maps — safe for each ESP32 variant
+// Every board exposes 8 addresses; unused pins are marked -1 in IN_PINS.
+const int NUM_IO = 8;
+// ===========================================================================
 
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
-  // ESP32-C3. GPIO 12-17 run the flash chip: never use them.
-  // GPIO 18/19 are the USB data lines. GPIO 2, 8 and 9 are boot (strapping)
-  // pins, so none of them drive an LED to GND here: that can stop the boot.
-  // I0.0 is GPIO 9, the BOOT button on most C3 boards: an input with no wiring.
-  // On the C3 SuperMini the blue on-board LED is GPIO 8 and lights when LOW.
   const char* BOARD_NAME = "ESP32-C3";
   #if ARDUINO_USB_CDC_ON_BOOT
-    // Native USB: GPIO 20/21 (UART0) are free
-    const int IN_PINS[8]  = { 9, 2, 20, 21, -1, -1, -1, -1 };
+    const int IN_PINS[NUM_IO]  = { 9, 2, 20, 21, -1, -1, -1, -1 };
   #else
-    // USB-serial chip on UART0: GPIO 20/21 carry Serial, so leave them alone
-    const int IN_PINS[8]  = { 9, 2, -1, -1, -1, -1, -1, -1 };
+    const int IN_PINS[NUM_IO]  = { 9, 2, -1, -1, -1, -1, -1, -1 };
   #endif
-  const int OUT_PINS[8]  = { 0, 1, 3, 4, 5, 6, 7, 10 };
-  const int ONBOARD_LED    = 8;     // SuperMini blue LED. Set to -1 to turn this off.
-  const int ONBOARD_LED_ON = LOW;   // SuperMini LED is wired to 3.3 V: LOW = on
+  const int OUT_PINS[NUM_IO]  = { 0, 1, 3, 4, 5, 6, 7, 10 };
+  const int ONBOARD_LED    = 8;
+  const int ONBOARD_LED_ON = LOW;
 
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-  // ESP32-S3. GPIO 26-32 run the flash (33-37 too on octal-PSRAM modules).
-  // GPIO 19/20 are USB. GPIO 0, 3, 45, 46 are strapping pins.
   const char* BOARD_NAME = "ESP32-S3";
-  const int IN_PINS[8]   = { 4, 5, 6, 7, 15, 16, 17, 18 };
-  const int OUT_PINS[8]  = { 8, 9, 10, 11, 12, 13, 14, 21 };
-  const int ONBOARD_LED    = -1;  // S3 DevKit LED is an addressable RGB LED
+  const int IN_PINS[NUM_IO]   = { 4, 5, 6, 7, 15, 16, 17, 18 };
+  const int OUT_PINS[NUM_IO]  = { 8, 9, 10, 11, 12, 13, 14, 21 };
+  const int ONBOARD_LED    = -1;
   const int ONBOARD_LED_ON = HIGH;
 
 #else
-  // Classic ESP32 DevKit (ESP32-WROOM-32).
-  // GPIO 6-11 run the flash: never use them.
-  // Note: GPIO 16/17 are not available on WROVER boards; pick other pins there.
+  // Classic ESP32 DevKit (WROOM-32)
   const char* BOARD_NAME = "ESP32";
-  const int IN_PINS[8]   = { 13, 14, 27, 26, 25, 33, 32, 4 };
-  const int OUT_PINS[8]  = { 23, 22, 21, 19, 18, 17, 16, 15 };
-  // The on-board LED (GPIO 2 on most DevKits) copies Q0.0, so the Blink Test
-  // works with no wiring at all. Set to -1 to turn this off.
+  const int IN_PINS[NUM_IO]   = { 13, 14, 27, 26, 25, 33, 32, 4 };
+  const int OUT_PINS[NUM_IO]  = { 23, 22, 21, 19, 18, 17, 16, 15 };
   const int ONBOARD_LED    = 2;
   const int ONBOARD_LED_ON = HIGH;
 #endif
 
-const char* IN_ADDR[8] = { "I0.0", "I0.1", "I0.2", "I0.3", "I0.4", "I0.5", "I0.6", "I0.7" };
+const char* IN_ADDR[NUM_IO] = { "I0.0", "I0.1", "I0.2", "I0.3", "I0.4", "I0.5", "I0.6", "I0.7" };
 
-const unsigned long LINK_TIMEOUT_MS = 1500;  // no updates for this long -&gt; all outputs off
-const unsigned long INPUT_REPORT_MS = 50;    // how often inputs are sent to the browser
+// ===========================================================================
+// Globals
+// ===========================================================================
 
-bool outState[8];
-unsigned long lastRx = 0;
+WebSocketsServer ws(WS_PORT);
+int wsClient     = -1;
+
+unsigned long lastRx     = 0;
 unsigned long lastReport = 0;
-String serialLine;
 
-// ---------------------------------------------------------------------------
+const unsigned long LINK_TIMEOUT_MS = 1500;
+const unsigned long INPUT_REPORT_MS = 50;
+
+// ===========================================================================
+// Helpers
+// ===========================================================================
+
 void setOutput(int i, bool on) {
-  outState[i] = on;
   if (OUT_PINS[i] &gt;= 0) digitalWrite(OUT_PINS[i], on ? HIGH : LOW);
   if (i == 0 &amp;&amp; ONBOARD_LED &gt;= 0)
     digitalWrite(ONBOARD_LED, on ? ONBOARD_LED_ON : !ONBOARD_LED_ON);
 }
 
 void allOutputsOff() {
-  for (int i = 0; i &lt; 8; i++) setOutput(i, false);
+  for (int i = 0; i &lt; NUM_IO; i++) setOutput(i, false);
 }
 
 String helloJson() {
-  String s = "{\"hello\":\"PLC-SIM-ESP32\",\"fw\":\"";
-  s += FW_VERSION;
-  s += "\",\"board\":\"";
-  s += BOARD_NAME;
-  s += "\",\"inputs\":8,\"outputs\":8}";
-  return s;
+  return "{\"hello\":\"PLC-SIM-ESP32\",\"fw\":\"" + String(FW_VERSION) +
+         "\",\"board\":\"" + BOARD_NAME + "\",\"inputs\":" + String(NUM_IO) +
+         ",\"outputs\":" + String(NUM_IO) + "}";
 }
 
 String inputsJson() {
   String s = "{\"inputs\":{";
-  for (int i = 0; i &lt; 8; i++) {
+  for (int i = 0; i &lt; NUM_IO; i++) {
     if (i) s += ",";
-    s += "\"";
-    s += IN_ADDR[i];
-    s += "\":";
+    s += "\"" + String(IN_ADDR[i]) + "\":";
     s += (IN_PINS[i] &gt;= 0 &amp;&amp; digitalRead(IN_PINS[i]) == LOW) ? "1" : "0";
   }
-  s += "}}";
-  return s;
+  return s + "}}";
 }
 
-void sendLine(String msg, bool toSerial) {
-  if (toSerial) { Serial.println(msg); return; }
-#if USE_WIFI
+// WebSocketsServer::sendTXT takes a non-const String&amp;, so pass by value.
+void sendWsText(String msg) {
   if (wsClient &gt;= 0) ws.sendTXT(wsClient, msg);
-#endif
 }
 
-// Handles one message from the browser, for example:
-//   {"hello":1}
-//   {"outputs":{"Q0.0":1,"Q0.1":0}}
-void handleMessage(const String&amp; msg, bool fromSerial) {
-  if (msg.indexOf("\"hello\"") &gt;= 0) sendLine(helloJson(), fromSerial);
+void handleMessage(const String&amp; msg) {
+  if (msg.indexOf("\"hello\"") &gt;= 0) sendWsText(helloJson());
   if (msg.indexOf("\"outputs\"") &lt; 0) return;
   lastRx = millis();
-  for (int i = 0; i &lt; 8; i++) {
-    String key = "\"Q0.";
-    key += i;
-    key += "\":";
+  for (int i = 0; i &lt; NUM_IO; i++) {
+    String key = "\"Q0." + String(i) + "\":";
     int p = msg.indexOf(key);
     if (p &gt;= 0) setOutput(i, msg.charAt(p + key.length()) == '1');
   }
 }
 
-#if USE_WIFI
+// ===========================================================================
+// WebSocket event handler
+// ===========================================================================
+
 void onWsEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
+  (void)num;
   if (type == WStype_CONNECTED) {
     wsClient = num;
-    sendLine(helloJson(), false);
+    sendWsText(helloJson());
   } else if (type == WStype_DISCONNECTED) {
-    if (num == wsClient) { wsClient = -1; allOutputsOff(); }
+    if (num == (uint8_t)wsClient) { wsClient = -1; allOutputsOff(); }
   } else if (type == WStype_TEXT) {
     String msg;
     msg.reserve(length);
     for (size_t i = 0; i &lt; length; i++) msg += (char)payload[i];
-    handleMessage(msg, false);
+    handleMessage(msg);
   }
 }
-#endif
 
-// ---------------------------------------------------------------------------
+// ===========================================================================
+// Setup
+// ===========================================================================
+
 void setup() {
-  Serial.begin(115200);
-  for (int i = 0; i &lt; 8; i++) if (IN_PINS[i]  &gt;= 0) pinMode(IN_PINS[i], INPUT_PULLUP);
-  for (int i = 0; i &lt; 8; i++) if (OUT_PINS[i] &gt;= 0) pinMode(OUT_PINS[i], OUTPUT);
+  Serial.begin(115200);   // debug output only; no serial PLC data bridge
+  pinMode(RESET_BUTTON_PIN, INPUT_PULLUP);
+
+  for (int i = 0; i &lt; NUM_IO; i++) {
+    if (IN_PINS[i]  &gt;= 0) pinMode(IN_PINS[i],  INPUT_PULLUP);
+    if (OUT_PINS[i] &gt;= 0) pinMode(OUT_PINS[i], OUTPUT);
+  }
   if (ONBOARD_LED &gt;= 0) pinMode(ONBOARD_LED, OUTPUT);
   allOutputsOff();
   delay(200);
-  Serial.println(helloJson());
 
-#if USE_WIFI
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  Serial.println("{\"log\":\"Connecting to Wi-Fi...\"}");
-  unsigned long t0 = millis();
-  while (WiFi.status() != WL_CONNECTED &amp;&amp; millis() - t0 &lt; 15000) delay(250);
-  if (WiFi.status() == WL_CONNECTED) {
-    ws.begin();
-    ws.onEvent(onWsEvent);
-    Serial.print("{\"log\":\"Wi-Fi connected. Enter this IP in PLC Sim: ");
-    Serial.print(WiFi.localIP());
-    Serial.println("\"}");
-  } else {
-    Serial.println("{\"log\":\"Wi-Fi failed. Check the name and password. USB still works.\"}");
+  // ---- Factory reset: hold BOOT (LOW with INPUT_PULLUP) for 5 s ------------
+  unsigned long heldFor = 0;
+  while (heldFor &lt; RESET_HOLD_MS &amp;&amp; digitalRead(RESET_BUTTON_PIN) == LOW) {
+    delay(50);
+    heldFor += 50;
   }
+  if (heldFor &gt;= RESET_HOLD_MS) {
+    Serial.println("Factory reset: erasing saved WiFi settings");
+    WiFiManager wm;
+    wm.resetSettings();
+    ESP.restart();
+  }
+
+  // ---- Configure WiFiManager -----------------------------------------------
+  WiFiManager wm;
+  wm.setConnectTimeout(10);             // try each saved network for 10 s
+  wm.setConfigPortalTimeout(WM_TIMEOUT_S);
+  wm.setMinimumSignalQuality(30);       // filter weak networks
+  wm.setBreakAfterConfig(true);         // stop AP after saving so it won't loop
+  wm.setClass("inline");                // cleaner captive portal HTML
+
+  wm.setDebugOutput(true);              // debug messages go to Serial
+
+  // ---- Attempt to connect to known network ---------------------------------
+  if (!wm.autoConnect("PLC-SIM-Setup")) {
+    Serial.println("No saved WiFi found. Keeping the setup portal open.");
+    delay(2000);
+    wm.startWebPortal();
+    wm.process();                       // keep portal alive
+    wm.stopWebPortal();
+    ESP.restart();                      // retry after portal closes
+  }
+
+  // ---- Configured &amp; connected =============================================
+  delay(500);
+
+  // Apply the static IP if requested (otherwise keep WiFiManager's DHCP lease)
+#if USE_STATIC_IP
+  WiFi.config(STATIC_IP, STATIC_GW, STATIC_SUBNET, STATIC_DNS);
+  WiFi.reconnect();
+  delay(1000);
 #endif
+
+  String ipStr = WiFi.localIP().toString();
+  Serial.println();
+  Serial.print("WiFi connected. IP: "); Serial.println(ipStr);
+  Serial.print("Board:  "); Serial.println(BOARD_NAME);
+  Serial.print("Firmware: "); Serial.println(FW_VERSION);
+  Serial.println();
+
+  // ---- Start WebSocket server ----------------------------------------------
+  ws.begin();
+  ws.onEvent(onWsEvent);
+
+  lastRx      = millis();
+  lastReport  = millis();
 }
 
-void loop() {
-  // USB: one JSON message per line
-  while (Serial.available()) {
-    char c = (char)Serial.read();
-    if (c == '\n') { handleMessage(serialLine, true); serialLine = ""; }
-    else if (c != '\r' &amp;&amp; serialLine.length() &lt; 512) serialLine += c;
-  }
+// ===========================================================================
+// Loop
+// ===========================================================================
 
-#if USE_WIFI
+void loop() {
+  // Required by WebSocketsServer: accepts clients and fires onWsEvent.
   ws.loop();
-#endif
 
   unsigned long now = millis();
 
-  // Report inputs
+  // Report inputs at fixed interval
   if (now - lastReport &gt;= INPUT_REPORT_MS) {
     lastReport = now;
     String j = inputsJson();
-    Serial.println(j);
-#if USE_WIFI
-    if (wsClient &gt;= 0) ws.sendTXT(wsClient, j);
-#endif
+    sendWsText(j);
   }
 
-  // Safety: browser gone quiet -&gt; outputs off
-  if (lastRx != 0 &amp;&amp; now - lastRx &gt; LINK_TIMEOUT_MS) {
+  // Safety timeout — cut outputs if browser goes silent
+  if (now - lastRx &gt; LINK_TIMEOUT_MS &amp;&amp; wsClient &gt;= 0) {
     allOutputsOff();
-    lastRx = 0;
   }
+
+  // Small yield to keep RTOS happy
+  delay(1);
 }
 </pre>
         </div>
       <div class="fw-next"><button type="button" class="fw-nav-btn" onclick="switchFWTab('wiring')">← Wiring</button><span style="flex:1"></span><button type="button" class="fw-nav-btn primary" onclick="closeFWModal()">Done: close and press ⚡ CONNECT</button></div></div>
 
       <div class="fw-section" id="fw-wifi">
-        <div class="fw-h">Why USB is the default</div>
-        <p>plc-sim.dev is a secure (https) website. Browsers don't let a secure page open plain <span class="fw-chip">ws://</span> connections to devices on your network, and an ESP32 can't easily provide a secure one. So Wi-Fi only works from a copy of this page on your own computer.</p>
-        <div class="fw-h">Setting up Wi-Fi</div>
+        <div class="fw-h">Wi-Fi setup (WiFiManager)</div>
+        <p>The firmware stores no WiFi credentials. On first boot — or after a factory reset — the board opens its own access point and captive portal.</p>
         <ol class="fw-steps">
-          <li>Install the <strong>WebSockets</strong> library by <strong>Markus Sattler</strong> (Sketch → Include Library → Manage Libraries).</li>
-          <li>In the firmware set <span class="fw-chip">#define USE_WIFI 1</span> and enter your Wi-Fi name and password. Upload.</li>
-          <li>Open the Serial Monitor at <strong>115200</strong>: it prints the board's IP address. Note it, then close the monitor.</li>
-          <li>Save this page on your computer (Ctrl+S / Cmd+S, "Webpage, Complete") and open the saved file. Or serve the folder locally, for example with <span class="fw-chip">python -m http.server</span>, and open <span class="fw-chip">http://localhost:8000</span>.</li>
-          <li>Choose <strong>WI-FI</strong> in the ESP32 bar, enter the IP, leave port <span class="fw-chip">81</span>, and press <strong>⚡ CONNECT</strong>. Your computer and the ESP32 must be on the same network.</li>
+          <li>Connect your phone or laptop to <strong>PLC-SIM-Setup</strong>; the portal opens at <span class="fw-chip">192.168.4.1</span>.</li>
+          <li>Enter your network name and password, then save. The board reboots and connects to your WiFi.</li>
+          <li>By default <span class="fw-chip">USE_STATIC_IP 1</span> sets the board to <span class="fw-chip">192.168.1.100</span>. Set it to <span class="fw-chip">0</span> for DHCP, then read the assigned IP from Serial Monitor (115200 baud).</li>
+          <li>In the ESP32 bar, enter that IP, leave port <span class="fw-chip">81</span>, and press <strong>⚡ CONNECT</strong>.</li>
+          <li>To change WiFi later, hold <strong>BOOT</strong> (GPIO 0) for 5 s at power-on to erase the saved settings.</li>
         </ol>
-        <div class="fw-tip"><div class="fw-tip-icon">⚠</div><div>Some browsers also restrict local files from reaching your network. If Wi-Fi won't connect, the local web-server option or USB will.</div></div>
+        <div class="fw-tip"><div class="fw-tip-icon">⚠</div><div>The desktop app is served over <span class="fw-chip">http://127.0.0.1:8080</span>, so a plain <span class="fw-chip">ws://</span> connection to the board is allowed. Both devices must be on the same network.</div></div>
       <div class="fw-next"><button type="button" class="fw-nav-btn" onclick="switchFWTab('firmware')">← Firmware</button><span style="flex:1"></span><button type="button" class="fw-nav-btn primary" onclick="switchFWTab('help')">Next: Help →</button></div></div>
 
-      <div class="fw-section" id="fw-help">
+<div class="fw-section" id="fw-help">
         <div class="fw-h">How it works</div>
         <table class="fw-pin-table">
           <tbody><tr><th>Direction</th><th>What</th><th>How often</th></tr>
@@ -3553,11 +3518,11 @@ void loop() {
         <div class="fw-h">Troubleshooting</div>
         <table class="fw-pin-table">
           <tbody><tr><th>Problem</th><th>Fix</th></tr>
-          <tr><td>No CONNECT pop-up</td><td>Use Chrome or Edge on a computer. Web Serial isn't available on phones, Safari or Firefox.</td></tr>
-          <tr><td>Port not listed</td><td>Classic ESP32: install the CP210x or CH340 driver. ESP32-C3 and S3 on their own USB need no driver. Try a data cable and a different USB socket.</td></tr>
-          <tr><td>"Port is busy"</td><td>Close the Arduino Serial Monitor, Serial Plotter or any other serial app.</td></tr>
-          <tr><td>"No reply"</td><td>The PLC Sim firmware isn't on the board, or it's a different baud rate. Re-upload the v2.2 firmware. On an ESP32-C3 or S3, check Tools → <strong>USB CDC On Boot → Enabled</strong>.</td></tr>
-          <tr><td>Board keeps rebooting</td><td>The Serial Monitor shows <span class="fw-chip">rst:0x8 (TG1WDT_SYS_RST)</span> over and over: the firmware's pins don't suit your chip. Firmware v2.1 and older used classic ESP32 pins, which are the flash pins on an ESP32-C3. Upload v2.2. <a href="https://github.com/PLC SIMdev-ai/PLC-SIM-ESP32-bridge/blob/main/docs/esp32-c3-boot-loop.md" target="_blank" rel="noopener" style="color:#1a5fa8">More on GitHub ↗</a></td></tr>
+          <tr><td>Can't reach the board</td><td>Check the IP, that both devices are on the same network, and that the board runs the v3.0 firmware.</td></tr>
+          <tr><td>No reply from board</td><td>Open Serial Monitor (115200 baud): it prints the IP after WiFi connects. Check that port 81 is free.</td></tr>
+          <tr><td>WiFi setup won't open</td><td>Hold BOOT (GPIO 0) for 5 s at power-on to erase saved credentials and restart the portal.</td></tr>
+          <tr><td>"No reply" in the app</td><td>Re-upload the v3.0 firmware from step 3 and check the IP and port in the ESP32 bar.</td></tr>
+          <tr><td>Board keeps rebooting</td><td>Wrong pin map for your chip: select the matching board in Tools → Board before uploading. See the <a href="https://github.com/albertjon-0915/plc-sim" target="_blank" rel="noopener" style="color:#1a5fa8">project on GitHub ↗</a>.</td></tr>
           <tr><td>Outputs flicker off</td><td>The tab went into the background, or the safety timeout tripped. Keep the page visible.</td></tr>
           <tr><td>Input always 1</td><td>The button is wired to 3.3 V instead of GND, or the pin is shorted to GND.</td></tr>
           <tr><td>Board resets on connect</td><td>Normal on many boards. It reboots in about a second and then connects.</td></tr>
@@ -3580,8 +3545,6 @@ void loop() {
     <div class="siminfo-desc">A virtual ESP32 on a breadboard. Hold the push-buttons to drive the inputs and watch the LEDs follow your outputs, using the same pins as the PLC Sim firmware. Pick C3 SuperMini, S3 or classic DevKit. When a real ESP32 is connected this view mirrors the real buttons and LEDs, and no animation touches your inputs.</div><div class="siminfo-tip">💡 Load the Blink Test, press RUN and the Q0.0 LED (and the on-board blue LED on a C3) flashes once a second. Use "+ Add all board I/O" to put every pin in the I/O table so you can pick them in the insert dialog.</div></div></div>
   </div>
 </div>
-
-<!-- ===================== COMING SOON POPUP ===================== -->
 
 <!-- ===================== RUN TOOLTIP ===================== -->
 <div class="run-tooltip" id="runTooltip" style="left: 1218.52px; top: 528.663px; transform: none;">▶ Press RUN first to activate the PLC</div>
@@ -5464,10 +5427,10 @@ function openHelp() {
 function closeHelp() {
   document.getElementById('help-overlay').classList.remove('show');
 }
-function switchHelpTab(tab) {
+function switchHelpTab(tab, ev) {
   document.querySelectorAll('.help-tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.help-section').forEach(s => s.classList.remove('active'));
-  event.target.classList.add('active');
+  if (ev && ev.currentTarget) ev.currentTarget.classList.add('active');
   document.getElementById('help-' + tab).classList.add('active');
 }
 
@@ -6256,7 +6219,7 @@ animLoop();
 // ================================================================
 // 11. THEME TOGGLE
 // ================================================================
-// Theme handling moved to the PLC SIM site shell (see end of file).
+// Theme toggle lives in the app-shell script at the end of this file.
 
 // ================================================================
 // 12. ESP32 HARDWARE BRIDGE
@@ -6266,36 +6229,28 @@ animLoop();
 // v3.0 — real ESP32 I/O over Wi-Fi (WebSocket) only.
 // Single-line JSON objects per WebSocket frame:
 //   browser → ESP32  {"hello":1}   {"outputs":{"Q0.0":1,...}}
-//   ESP32 → browser  {"hello":"PLC-SIM-ESP32","fw":"2.2","board":"ESP32-C3"}  {"inputs":{"I0.0":0,...}}  {"log":"..."}
+//   ESP32 → browser  {"hello":"PLC-SIM-ESP32","fw":"3.0","board":"ESP32-C3"}  {"inputs":{"I0.0":0,...}}  {"log":"..."}
 // The ladder logic always runs in the browser; the ESP32 is remote I/O.
 // ----------------------------------------------------------------
 let hwMode          = 'wifi';
 let hwConnected     = false;   // handshake complete, data flowing
 let hwConnecting    = false;
-let hwSocket        = null;    // Wi-Fi
- null;    // USB
-let hwReading       = false;
+let hwSocket        = null;
 let hwReconnectTimer= null;
 let hwTickTimer     = null;
 let hwHelloTimer    = null;
 let hwLastRx        = 0;
 let hwStale         = false;
 let hwFw            = '';
-let hwBoard         = '';      // v2.6: "ESP32", "ESP32-C3" or "ESP32-S3" from firmware v2.2+
+let hwBoard         = '';      // board name from the firmware hello message
 let hwInputs        = {};      // last input bits reported by the board
-let hwInputOverride = {};
-let hwScreenIn      = {};      // v2.7 — on-screen presses, OR'd with the board's inputs      // addr → true while the board owns that input
+let hwScreenIn      = {};      // addr -> 1 while an on-screen PRESS is held
 let hwSensorsFromAnim = localStorage.getItem('plcHwAnimSensors') !== '0';
 const HW_ANIM_SENSORS = ['I0.2', 'I0.3'];
-const hwEncoder = new TextEncoder();
 
 // Addresses to send as outputs (Q bits)
 function getOutputAddrs() {
   return Object.keys(plcState).filter(k => k.startsWith('Q') && k !== '_prev');
-}
-// Addresses that are physical inputs (I bits)
-function getInputAddrs() {
-  return Object.keys(plcState).filter(k => k.startsWith('I') && k !== '_prev');
 }
 // Does the board (rather than the screen/animation) own this input right now?
 function hwOwns(addr) {
@@ -6308,10 +6263,9 @@ function hwOwns(addr) {
 }
 
 // ---- UI: mode switch, sensor option ----
-function setHwMode(mode) {
-  // WiFi-only — kept for backward compat
+// The firmware is Wi-Fi only; this keeps the connection bar in the right state.
+function setHwMode() {
   hwMode = 'wifi';
-  localStorage.setItem('plcHwMode', hwMode);
   document.querySelectorAll('[data-hwmode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hwmode === hwMode)));
   const f = document.getElementById('hw-wifi-fields');
   if (f) f.hidden = false;
@@ -6364,7 +6318,7 @@ function connectWiFi() {
       hwReconnectTimer = setTimeout(() => { if (!hwConnected && !hwConnecting) connectWiFi(); }, 3000);
     } else if (hwConnecting) {
       hwConnecting = false; resetHWUI();
-      setHWStatus('error', 'Can’t reach the ESP32. Check the IP, that USE_WIFI is 1, and that you’re on the same network.');
+      setHWStatus('error', 'Can’t reach the ESP32. Check the IP, that v3.0 firmware is installed, and that you’re on the same network.');
     }
   };
 }
@@ -6433,10 +6387,9 @@ function hwHandleLine(line) {
   if (data.log && !hwConnected) setHWStatus('connecting', String(data.log).slice(0, 120));
 }
 function hwApplyInputs() {
-  hwInputOverride = {};
   if (!hwConnected) return;
   for (const [addr, val] of Object.entries(hwInputs)) {
-    if (addr in plcState && hwOwns(addr)) { plcState[addr] = (val || hwScreenIn[addr]) ? 1 : 0; hwInputOverride[addr] = true; }
+    if (addr in plcState && hwOwns(addr)) plcState[addr] = (val || hwScreenIn[addr]) ? 1 : 0;
   }
 }
 
@@ -6465,35 +6418,32 @@ function hwTick() {
 const _plcScanCycle = scanCycle;
 scanCycle = function () { if (hwConnected) hwApplyInputs(); _plcScanCycle(); };
 
-async function disconnectHW(silent) {
+// Wi-Fi only: one socket to close, no serial streams to tear down.
+function disconnectHW(silent) {
   clearTimeout(hwReconnectTimer);
   clearInterval(hwHelloTimer);
   clearInterval(hwTickTimer);
-  // leave the board in a safe state
-  if (hwWriter || (hwSocket && hwSocket.readyState === WebSocket.OPEN)) {
-    const off = {}; for (const a of getOutputAddrs()) off[a] = 0;
+  // Leave the board in a safe state before closing the socket.
+  if (hwSocket && hwSocket.readyState === WebSocket.OPEN) {
+    const off = {};
+    for (const a of getOutputAddrs()) off[a] = 0;
     hwSend({ outputs: off });
   }
-  hwReading = false;
-  try { if (hwReader) await hwReader.cancel(); } catch (e) {}
-  try { if (hwWriter) { await hwWriter.close().catch(() => {}); hwWriter.releaseLock(); } } catch (e) {}
-  hwWriter = null;
-  try { if (hwPort) await hwPort.close(); } catch (e) {}
-  hwPort = null;
-  if (hwSocket) { hwSocket.onclose = null; try { hwSocket.close(); } catch (e) {} hwSocket = null; }
-  hwConnected = false; hwConnecting = false; hwInputs = {}; hwInputOverride = {}; hwScreenIn = {};
+  if (hwSocket) {
+    hwSocket.onclose = null;
+    try { hwSocket.close(); } catch (e) {}
+    hwSocket = null;
+  }
+  hwConnected = false; hwConnecting = false; hwInputs = {}; hwScreenIn = {};
   resetHWUI();
   if (!silent) setHWStatus('off', 'SIMULATOR MODE · hardware disconnected');
   renderIOTable(true);
   renderEspPanel();
 }
 function hwLost(msg) {
-  hwReading = false;
-  clearInterval(hwHelloTimer); clearInterval(hwTickTimer);
-  try { if (hwWriter) hwWriter.releaseLock(); } catch (e) {}
-  hwWriter = null;
-  if (hwPort) { const p = hwPort; hwPort = null; p.close().catch(() => {}); }
-  hwConnected = false; hwConnecting = false; hwInputs = {}; hwInputOverride = {}; hwScreenIn = {};
+  clearInterval(hwHelloTimer);
+  clearInterval(hwTickTimer);
+  hwConnected = false; hwConnecting = false; hwInputs = {}; hwScreenIn = {};
   resetHWUI();
   setHWStatus('error', msg);
   renderIOTable(true);
@@ -6544,9 +6494,6 @@ window.releaseInput = function (addr) {
   if (hwOwns(addr) && hwInputs[addr]) { plcState[addr] = 1; updateIOTable(); }   // real button still held
 };
 
-// v2.7 is Wi-Fi only — the old Web Serial 'disconnect' listener was removed
-// with the USB code; keep this section as a plain comment rather than a
-// leftover fragment with an unmatched closing brace.
 window.addEventListener('beforeunload', () => { if (hwConnected) { const off = {}; for (const a of getOutputAddrs()) off[a] = 0; hwSend({ outputs: off }); } });
 
 // ---- Firmware / setup modal ----
@@ -6579,38 +6526,32 @@ function setFWBoard(b) {
 })();
 function switchFWTab(tab) {
   document.querySelectorAll('.fw-tab').forEach(t => {
-    const on = (t.getAttribute('onclick') || '').includes("'" + tab + "'");
+    const on = t.dataset.fwtab === tab;
     t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on));
   });
   document.querySelectorAll('.fw-section').forEach(s => s.classList.toggle('active', s.id === 'fw-' + tab));
   const body = document.getElementById('fw-body'); if (body) body.scrollTop = 0;
 }
-// Back / Next buttons at the bottom of every setup step
-(function addFWStepNav() {
-  const steps = [['start', 'Quick start'], ['wiring', 'Wiring'], ['firmware', 'Firmware'], ['wifi', 'Wi-Fi (optional)'], ['help', 'Help']];
-  steps.forEach(([id], i) => {
-    const sec = document.getElementById('fw-' + id); if (!sec) return;
-    const nav = document.createElement('div'); nav.className = 'fw-next';
-    if (i > 0) nav.innerHTML += `<button type="button" class="fw-nav-btn" onclick="switchFWTab('${steps[i - 1][0]}')">← ${steps[i - 1][1]}</button>`;
-    nav.innerHTML += '<span style="flex:1"></span>';
-    if (id === 'firmware') nav.innerHTML += `<button type="button" class="fw-nav-btn primary" onclick="closeFWModal()">Done: close and press ⚡ CONNECT</button>`;
-    else if (i < steps.length - 1) nav.innerHTML += `<button type="button" class="fw-nav-btn primary" onclick="switchFWTab('${steps[i + 1][0]}')">Next: ${steps[i + 1][1]} →</button>`;
-    sec.appendChild(nav);
-  });
-})();
 function copyFW() {
   const code = document.getElementById('fw-code-block').textContent;
-  navigator.clipboard.writeText(code).then(() => {
-    const btn = document.querySelector('.fw-copy-btn');
+  const btn = document.querySelector('.fw-copy-btn');
+  const copied = () => {
     btn.textContent = '✓ COPIED'; btn.classList.add('copied');
     setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 2000);
-  });
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(copied).catch(() => {
+      setHWStatus('error', 'Clipboard unavailable — use DOWNLOAD .INO instead.');
+    });
+  } else {
+    setHWStatus('error', 'Clipboard unavailable — use DOWNLOAD .INO instead.');
+  }
 }
 function downloadFW() {
   const code = document.getElementById('fw-code-block').textContent;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' }));
-  a.download = 'PLC Sim_ESP32_Bridge.ino';
+  a.download = 'PLC_Sim_ESP32_Bridge.ino';
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
@@ -6620,10 +6561,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFWModal
 (function initHwBar() {
   const savedIP = localStorage.getItem('esp32ip');
   if (savedIP) document.getElementById('esp32-ip').value = savedIP;
-  document.querySelectorAll('[data-hwmode]').forEach(b => b.addEventListener('click', () => setHwMode(b.dataset.hwmode)));
+  document.querySelectorAll('[data-hwmode]').forEach(b => b.addEventListener('click', () => setHwMode()));
   const cb = document.getElementById('hw-anim-sensors');
   if (cb) { cb.checked = hwSensorsFromAnim; cb.addEventListener('change', () => setHwAnimSensors(cb.checked)); }
-  setHwMode(hwMode);
+  setHwMode();
 })();
 
 // ---- ESP32 Blink Test ----
@@ -6671,16 +6612,6 @@ function loadBlinkTest() {
   const orig = btn.textContent;
   btn.textContent = '✓ LOADED · PRESS RUN';
   setTimeout(() => { btn.textContent = orig; }, 2600);
-}
-
-// ================================================================
-// COMING SOON popup
-// ================================================================
-function showComingSoon() {
-  const popup = document.getElementById('coming-soon-popup');
-  popup.classList.add('show');
-  clearTimeout(popup._timer);
-  popup._timer = setTimeout(() => popup.classList.remove('show'), 2800);
 }
 
 // ================================================================
@@ -6883,30 +6814,5 @@ setThemeIcon(document.documentElement.getAttribute('data-theme') !== 'light');
 
 
 
-</body><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"><template shadowrootmode="open"><style>
-      div.grammarly-desktop-integration {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-        -moz-user-select: none;
-        -webkit-user-select: none;
-        -ms-user-select:none;
-        user-select:none;
-      }
-
-      div.grammarly-desktop-integration:before {
-        content: attr(data-content);
-      }
-
-      @media print {
-        :host {
-          display: none !important;
-        }
-      }
-    </style><div aria-label="grammarly-integration" role="group" tabindex="-1" class="grammarly-desktop-integration" data-content="{&quot;mode&quot;:&quot;full&quot;,&quot;isActive&quot;:true,&quot;isUserDisabled&quot;:false}"></div></template></grammarly-desktop-integration></html>
+</body>
+</html>

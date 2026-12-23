@@ -1,40 +1,31 @@
-# Node.js / npm / yarn artifacts
-node_modules/
-package.json~
-package-lock.json*
-
-# Build artifacts
-*.platformio/
-pio-build/
-
-# OS files
+# OS / editor files
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# VSCode
 .vscode/
-
-# Arduino IDE generated files
-*.bak
-*.save
+.idea/
 
 # Secrets (if any are added later)
 .env
 credentials.h
 
-# Temp files from build tools
-.tmp/
-.cache/
-
 # Python / PyInstaller
+.venv/
 venv/
 __pycache__/
 *.pyc
+
+# Build output (never commit these)
 dist/
 build/
 *.exe
+*.log
+4.4.0
 
-# IDE
-.vscode/
-.idea/
+# Generated temp files
+.tmp/
+.cache/
+
+# Arduino IDE saved copies
+*.bak
+*.save

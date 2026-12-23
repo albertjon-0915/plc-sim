@@ -1,17 +1,21 @@
 #!/bin/sh
-# Git post-merge hook: PickettPLC ESP32 Bridge
-# Reminds you to pull library updates after merging remote changes
+# Post-merge hook: PLC Sim ESP32 Bridge
+# Reminds you to recompile firmware or refresh Python deps after a merge.
+#
+# Install once per clone:  git config core.hooksPath git-hooks
 
-echo "🔧 Post-merge: Verifying dependencies for PickettPLC ESP32 Bridge..."
+echo "🔧 Post-merge: checking PLC Sim..."
 
-# Check if platformio.ini changed
-if git diff --cached --name-only 2>/dev/null | grep -q "platformio.ini"; then
-    echo "⚠️  platformio.ini was modified. Run 'pio lib install' to update dependencies."
+# ORIG_HEAD..HEAD is the range introduced by the merge (--cached is empty here).
+CHANGED=$(git diff ORIG_HEAD HEAD --name-only 2>/dev/null)
+
+if echo "$CHANGED" | grep -q '\.ino$'; then
+    echo "⚠️  Firmware changed. Recompile and check pin maps before flashing."
 fi
 
-# Check if .ino file changed
-if git diff --cached --name-only 2>/dev/null | grep -q "\.ino$"; then
-    echo "✅ Firmware source updated. Review pin safety before flashing."
+if echo "$CHANGED" | grep -q '^client/files/requirements.txt$'; then
+    echo "⚠️  Python dependencies changed. Re-run build.bat."
 fi
 
 echo "✅ Post-merge checks complete!"
+exit 0

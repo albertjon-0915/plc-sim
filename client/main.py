@@ -1,161 +1,96 @@
+"""PLC Sim ESP32 Bridge — desktop app.
+
+Serves client/index.html over localhost and opens it in a pywebview window.
+The ladder simulator runs entirely in the browser; this host only provides a
+local HTTP server so the page can load its assets and open WebSockets.
+
+Usage (from the project root):
+    pip install -r client/files/requirements.txt
+    python client/main.py
+
+Built app:
+    dist\\PLC_Sim_ESP32_Bridge\\PLC_Sim_ESP32_Bridge.exe
+    (a console window stays open while the app runs)
 """
-PLC Sim ESP32 Bridge — Desktop App
-A native desktop application for the PLC Sim ladder logic simulator.
 
-Usage:
-  python client/main.py             # Run directly (development)
-  dist\PLC Sim.exe   # Standalone app (no dependencies needed)
-
-No terminal needed after building. Double-click to run.
-"""
-
-import sys
 import os
+import sys
 import threading
-import time
 import webview
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from socketserver import ThreadingMixIn
 
-
-# ── App Configuration ───────────────────────────────────────────────
-APP_NAME = "PLC Sim ESP32 Bridge"
 PORT = 8080
-WINDOW_TITLE = APP_NAME
+WINDOW_TITLE = "PLC Sim ESP32 Bridge"
 
 
 def get_base_dir():
-    """Get the base directory where resources live."""
-    if getattr(sys, 'frozen', False):
-        # Running as PyInstaller bundle
-        # Try exe directory first, then _MEIPASS
+    """Directory containing index.html and the assets folder."""
+    if getattr(sys, "frozen", False):
         exe_dir = os.path.dirname(os.path.abspath(sys.executable))
-        if os.path.exists(os.path.join(exe_dir, 'index.html')):
+        if os.path.exists(os.path.join(exe_dir, "index.html")):
             return exe_dir
-        # Fallback to _MEIPASS
-        return getattr(sys, '_MEIPASS', exe_dir)
-    else:
-        # Running from source (python client/main.py)
-        return os.path.dirname(os.path.abspath(__file__))
+        # Single-file PyInstaller build: resources were extracted here.
+        return getattr(sys, "_MEIPASS", exe_dir)
+    return os.path.dirname(os.path.abspath(__file__))
 
 
-def get_local_ip():
-    """Get this computer's local IP on the network."""
-    try:
-        import socket
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-            s.connect(("8.8.8.8", 80))
-            return s.getsockname()[0]
-    except Exception:
-        return "127.0.0.1"
+class SilentHTTPServer(ThreadingMixIn, HTTPServer):
+    """Threaded static file server without request logging."""
 
-
-class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
-    """Handle each request in a new thread."""
     daemon_threads = True
-    
+
     def log_request(self, *args, **kwargs):
-        pass  # Silent mode
+        pass
 
 
-# ── JavaScript API bridge (injected into HTML) ──────────────────────
-JAVASCRIPT_API = """
-const desktopBridge = {
-    
-    saveSetting(key, value) {
-        const settings = JSON.parse(localStorage.getItem('pockettplc-settings') || '{}');
-        settings[key] = value;
-        localStorage.setItem('pockettplc-settings', JSON.stringify(settings));
-    },
-    
-    getSetting(key, defaultValue = null) {
-        const settings = JSON.parse(localStorage.getItem('pockettplc-settings') || '{}');
-        return key in settings ? settings[key] : defaultValue;
-    },
-    
-    hasSavedIP() {
-        return this.getSetting('last-ip', '') !== '';
-    },
-    
-    getLastIP() {
-        return this.getSetting('last-ip', '');
-    },
-    
-    setLastIP(ip) {
-        this.saveSetting('last-ip', ip);
-        this.saveSetting('port', '81');
-    }
-};
-
-// Auto-load last-used IP
-if (desktopBridge.hasSavedIP()) {
-    const ipInput = document.getElementById('esp32-ip');
-    if (ipInput) ipInput.value = desktopBridge.getLastIP();
-}
-""";
-
-
-# ── Main ─────────────────────────────────────────────────────────────
 def main():
     base_dir = get_base_dir()
-    
-    # In frozen mode, index.html is alongside the .exe
-    html_path = os.path.join(base_dir, 'index.html')
-    
-    # Verify files exist
+    html_path = os.path.join(base_dir, "index.html")
+
     if not os.path.exists(html_path):
-        print(f"\nERROR: Could not find index.html")
-        print(f"Looking at: {html_path}")
-        print("\nMake sure index.html is next to the .exe file.")
+        print(f"\nERROR: index.html not found at {html_path}")
+        print("Run the .exe from its folder (which also contains index.html and assets/).")
         input("Press Enter to exit...")
         sys.exit(1)
-    
-    # Change working directory so relative asset paths resolve
+
+    # SimpleHTTPRequestHandler serves the current working directory.
     os.chdir(base_dir)
-    
-    local_ip = get_local_ip()
-    url = f"http://localhost:{PORT}"
-    network_url = f"http://{local_ip}:{PORT}"
-    
-    print(f"\n  {APP_NAME}")
-    print(f"  Starting server...\n")
-    
-    # ── Start HTTP Server ──────────────────────────────────────────
-    server = ThreadedHTTPServer(("0.0.0.0", PORT), SimpleHTTPRequestHandler)
+    url = f"http://127.0.0.1:{PORT}"
+
+    print(f"\n  {WINDOW_TITLE}")
+    print(f"  Serving {html_path} at {url}\n")
+
+    try:
+        server = SilentHTTPServer(("127.0.0.1", PORT), SimpleHTTPRequestHandler)
+    except OSError as exc:
+        print(f"ERROR: cannot start the local server on port {PORT}: {exc}")
+        print("Close the other PLC Sim window (or the app using port 8080) and try again.")
+        input("Press Enter to exit...")
+        sys.exit(1)
+
     server_thread = threading.Thread(target=server.serve_forever, daemon=True)
     server_thread.start()
-    
-    time.sleep(0.5)  # Let server initialize
-    
+
     try:
-        # ── Create Desktop Window ──────────────────────────────────
-        window = webview.create_window(
+        webview.create_window(
             title=WINDOW_TITLE,
             url=url,
             width=950,
             height=700,
             min_size=(760, 550),
             resizable=True,
-            background_color='#ffffff',
+            background_color="#ffffff",
         )
-        
-        # Inject our JS bridge once the page has finished loading.
-        # evaluate_js() needs a running window, so it must NOT be called
-        # before webview.start().
-        window.events.loaded += lambda: window.evaluate_js(JAVASCRIPT_API)
-
         webview.start()
-        
-    except Exception as e:
-        print(f"\nERROR starting window:")
-        print(f"  {e}")
-        print("\nIf you see 'WebView2 not found':")
-        print("  Install Edge WebView2 Runtime from Microsoft")
-        print("  Or run Windows Update to get it.")
-        input("\nPress Enter to exit...")
+    except Exception as exc:
+        print(f"\nERROR starting the window: {exc}")
+        print("\nIf WebView2 is missing, install the Edge WebView2 Runtime.")
+        input("Press Enter to exit...")
         sys.exit(1)
     finally:
         server.shutdown()
+        server.server_close()
 
 
 if __name__ == "__main__":

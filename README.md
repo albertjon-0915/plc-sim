@@ -1,6 +1,6 @@
 # PLC Sim ESP32 Bridge
 
-A desktop app + ESP32 firmware that lets you write and run ladder logic in a browser, with real I/O on the PLC hardware.
+A desktop app + ESP32 firmware that lets you write and run ladder logic in a browser, with real I/O on PLC hardware over Wi-Fi.
 
 ---
 
@@ -8,11 +8,22 @@ A desktop app + ESP32 firmware that lets you write and run ladder logic in a bro
 
 ### 1. Upload Firmware
 
-Upload `src/main.ino` (or `src/PickettPLC_ESP32_Bridge.ino`) to your ESP32 using [Arduino IDE](https://www.arduino.cc/en/software).
+Open `src/main/main.ino` (the sketch folder `src/main/`) in [Arduino IDE](https://www.arduino.cc/en/software) and upload it to your ESP32.
+
+Install these libraries with the Library Manager first:
+
+- **WebSockets** by Markus Sattler
+- **WiFiManager** by tzapu
+
+This is the only firmware sketch in the repo. Nothing else needs editing: it picks the right pin map from **Tools → Board**, and the Serial Monitor (115200 baud) prints the board's IP after it connects.
 
 ### 2. Configure WiFi
 
-Connect your phone/computer to the ESP32's setup AP: **`PLC-SIM-Setup`**. Open a browser and go to `192.168.4.1` to configure your network credentials.
+1. Power on the ESP32 without a wired connection.
+2. Connect your phone/computer to the setup AP: **`PLC-SIM-Setup`**.
+3. The captive portal opens (or browse to `192.168.4.1`); enter your network credentials and save.
+
+By default `USE_STATIC_IP` is `1` and the board uses `192.168.1.100`, so enter that in the app. Set `USE_STATIC_IP` to `0` in the sketch for DHCP (then read the IP from the Serial Monitor). Hold the BOOT button (GPIO 0) for 5 s at boot to erase saved WiFi settings.
 
 ### 3. Build & Run the Desktop App
 
@@ -22,11 +33,12 @@ Connect your phone/computer to the ESP32's setup AP: **`PLC-SIM-Setup`**. Open a
 build.bat
 ```
 
-This creates `dist\PLC_Sim_ESP32_Bridge\PLC_Sim_ESP32_Bridge.exe`. Double-click to run.
+This creates `dist\PLC_Sim_ESP32_Bridge\PLC_Sim_ESP32_Bridge.exe`. Double-click to run; a console window stays open while the app is running.
 
-**Option B — Run from source:**
+**Option B — Run from source (from the project root):**
 
-```bash
+```bat
+pip install -r client\files\requirements.txt
 python client\main.py
 ```
 
@@ -37,9 +49,11 @@ Requires: Python 3.10+, [Edge WebView2 Runtime](https://developer.microsoft.com/
 ## How It Works
 
 1. ESP32 firmware connects to your WiFi and starts a WebSocket server (port 81)
-2. The desktop app opens a browser window with the ladder logic editor
-3. Click **Connect** → enter the ESP32 IP → write ladder logic
+2. The desktop app serves `client/index.html` over `127.0.0.1:8080` and opens it in a WebView2 window
+3. Click **⚡ CONNECT** → enter the ESP32 IP → write ladder logic
 4. Press **RUN** → real outputs switch on/off on the ESP32
+
+The desktop app is offline: it makes no requests to external sites, and its local server is reachable only from this computer.
 
 ---
 
@@ -47,13 +61,27 @@ Requires: Python 3.10+, [Edge WebView2 Runtime](https://developer.microsoft.com/
 
 | Path | Purpose |
 |------|---------|
-| `build.bat` | One-click build script (creates .exe) |
-| `client/main.py` | Desktop app (Python + WebView) |
+| `build.bat` | One-click build script (creates the .exe) |
+| `client/main.py` | Desktop app (Python + pywebview) |
 | `client/index.html` | Browser UI (ladder editor + simulation) |
+| `client/assets/` | Local font stylesheet and logo |
 | `client/files/build.spec` | PyInstaller build config |
 | `client/files/requirements.txt` | Python dependencies |
-| `client/assets/` | Images (logo) |
-| `src/main.ino` | ESP32 firmware |
+| `src/main/main.ino` | ESP32 firmware (Arduino sketch folder) |
+| `docs/CHANGELOG.md` | Firmware version history |
+| `git-hooks/` | Pre-commit / post-merge checks |
+
+`venv/`, `build/`, `dist/`, `*.exe` and build-script output are gitignored. Enable the hooks in a fresh clone with:
+
+```bat
+git config core.hooksPath git-hooks
+```
+
+To check firmware changes without hardware:
+
+```bat
+arduino-cli compile --fqbn esp32:esp32:esp32 src/main
+```
 
 ---
 
@@ -67,4 +95,4 @@ Requires: Python 3.10+, [Edge WebView2 Runtime](https://developer.microsoft.com/
 
 ## Safety Warning
 
-⚠️ **Training use only.** Outputs switch OFF if the browser disconnects for 1.5 s. Never use for safety functions or E-stops.
+⚠️ **Training use only.** Outputs switch OFF if the browser stops sending updates for 1.5 s. Never use for safety functions or E-stops.

@@ -5,6 +5,8 @@
 ### Removed
 - USB / Serial bridge mode entirely — firmware is WiFi-only now
 - Hardcoded `WIFI_SSID` / `WIFI_PASSWORD` in sketch
+- Broken DNS/hostname lookup (`DOMAIN_NAME`): `WiFi.hostByName()` is a DNS
+  lookup, not a way to set a hostname, and mDNS is out of scope
 
 ### Added
 - **WiFiManager** captive portal for on-the-fly WiFi configuration
@@ -12,22 +14,32 @@
   - Creates AP `PLC-SIM-Setup` for initial setup or reconfiguration
   - Phone/browser accessible at `http://192.168.4.1`
 - **Static IP support** — toggle `USE_STATIC_IP` to enable fixed addressing
-- **DNS / hostname resolution** — set `DOMAIN_NAME` to access by name (`plc.local`, etc.)
 - **Factory reset button** — hold GPIO 0 (BOOT) for 5 s during boot to erase WiFi config
 - Configurable captive portal timeout (`WM_TIMEOUT_S`)
 - Minimum signal quality filter for WiFiManager
-- Board autodetection prints on startup (ESP32 / ESP32-C3 / ESP32-S3)
+- Serial Monitor output (115200 baud): board, firmware version and IP after connecting
 
 ### Changed
 - WebSocket port configurable via `WS_PORT` constant (default 81)
 - Pin maps remain per-board variant (C3 / S3 / Classic) unchanged from v2.2
+- One canonical sketch: `src/main/main.ino` (Arduino sketch-folder layout)
+
+### Fixed
+- Sketch did not compile with ESP32 core 4.0.0 / WiFiManager 2.0.17 / WebSockets 2.7.2:
+  malformed JSON key in `inputsJson()`, `sendTXT` needing a mutable `String`,
+  and four WiFiManager callbacks that do not exist in that version
+- `ws.loop()` was missing from `loop()`, so the WebSocket server never accepted
+  connections or fired events (handshake, outputs, disconnect-off were inert)
+- Factory-reset button logic was inverted: an untouched button wiped WiFi
+  settings and rebooted on every power-on
+- Dead globals and callbacks, magic `8` (now `NUM_IO`), stale comments
 
 ---
 
 ## v2.2 (2026-09-28)
 
 ### Fixed
-- ESP32-C3 boot loop caused by flash-ping pin conflicts
+- ESP32-C3 boot loop caused by flash-pin conflicts
 
 ### Added
 - Automatic pin map selection per board type
