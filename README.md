@@ -57,11 +57,26 @@ The desktop app is offline: it makes no requests to external sites, and its loca
 
 ---
 
+## GitHub Pages (optional)
+
+`.github/workflows/pages.yml` publishes `client/index.html` and its favicon on every push to `main`. Enable **Settings → Pages → Source: GitHub Actions** once. The hosted page is the same app — ladder editor, simulation and I/O table all run in the browser.
+
+Real ESP32 I/O from an `https://` page depends on the browser:
+
+- **Chrome / Edge (recent versions):** works with no firmware changes. Enter the ESP32's numeric IP, press **⚡ CONNECT**, and approve the browser's **Local Network Access** prompt for the site. These browsers exempt `ws://<private-ip>:81` from mixed-content blocking once that permission is granted.
+- **Firefox / Safari:** they still block `ws://` from HTTPS. Use the desktop app (served over `http://127.0.0.1:8080`), or a per-site/global insecure-content override in browser settings (not recommended).
+- For a fully supported hosted setup, the firmware would need `wss://` (TLS) or a TLS-terminating relay — a much bigger change.
+
+⚠️ Granting Local Network Access lets that site reach devices on your LAN, and the firmware has no authentication. Training use only; keep the desktop app for anything that matters.
+
+---
+
 ## Files
 
 | Path | Purpose |
 |------|---------|
 | `build.bat` | One-click build script (creates the .exe) |
+| `.github/workflows/pages.yml` | Optional GitHub Pages deploy of the browser UI |
 | `client/main.py` | Desktop app (Python + pywebview) |
 | `client/index.html` | Browser UI (ladder editor + simulation) |
 | `client/assets/` | Local favicon (PNG) |

@@ -2308,19 +2308,19 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
     <div class="tb-sect">
     <span class="toolbar-label">CONTACTS</span>
     <div class="toolbar-group">
-      <div class="instr-btn" id="tool-NO" onclick="selectTool('NO')" title="Normally Open Contact · Drag onto the ladder" data-drag-init="1" draggable="true">
+      <div class="instr-btn" id="tool-NO" onclick="selectTool('NO')" title="Normally Open Contact · Drag onto the ladder" draggable="true">
         <span class="instr-symbol">─┤ ├─</span>
         <span class="instr-name">NO</span>
       </div>
-      <div class="instr-btn" id="tool-NC" onclick="selectTool('NC')" title="Normally Closed Contact · Drag onto the ladder" data-drag-init="1" draggable="true">
+      <div class="instr-btn" id="tool-NC" onclick="selectTool('NC')" title="Normally Closed Contact · Drag onto the ladder" draggable="true">
         <span class="instr-symbol">─┤/├─</span>
         <span class="instr-name">NC</span>
       </div>
-      <div class="instr-btn" id="tool-POS" onclick="selectTool('POS')" title="Positive Edge (One-Shot) · Drag onto the ladder" data-drag-init="1" draggable="true">
+      <div class="instr-btn" id="tool-POS" onclick="selectTool('POS')" title="Positive Edge (One-Shot) · Drag onto the ladder" draggable="true">
         <span class="instr-symbol">─┤↑├─</span>
         <span class="instr-name">POS EDGE</span>
       </div>
-      <div class="instr-btn" id="tool-NEG" onclick="selectTool('NEG')" title="Negative Edge (One-Shot) · Drag onto the ladder" data-drag-init="1" draggable="true">
+      <div class="instr-btn" id="tool-NEG" onclick="selectTool('NEG')" title="Negative Edge (One-Shot) · Drag onto the ladder" draggable="true">
         <span class="instr-symbol">─┤↓├─</span>
         <span class="instr-name">NEG EDGE</span>
       </div>
@@ -2332,19 +2332,19 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
     <div class="tb-sect">
     <span class="toolbar-label">COILS</span>
     <div class="toolbar-group">
-      <div class="instr-btn selected" id="tool-OUT" onclick="selectTool('OUT')" title="Output Coil · Drag onto the ladder" data-drag-init="1" draggable="true">
+      <div class="instr-btn selected" id="tool-OUT" onclick="selectTool('OUT')" title="Output Coil · Drag onto the ladder" draggable="true">
         <span class="instr-symbol">─( )─</span>
         <span class="instr-name">OUTPUT</span>
       </div>
-      <div class="instr-btn" id="tool-NOT-COIL" onclick="selectTool('NOT-COIL')" title="Negated Output Coil · Drag onto the ladder" data-drag-init="1" draggable="true">
+      <div class="instr-btn" id="tool-NOT-COIL" onclick="selectTool('NOT-COIL')" title="Negated Output Coil · Drag onto the ladder" draggable="true">
         <span class="instr-symbol">─(/)</span>
         <span class="instr-name">NOT COIL</span>
       </div>
-      <div class="instr-btn" id="tool-SET" onclick="selectTool('SET')" title="Set Coil (Latch) · Drag onto the ladder" data-drag-init="1" draggable="true">
+      <div class="instr-btn" id="tool-SET" onclick="selectTool('SET')" title="Set Coil (Latch) · Drag onto the ladder" draggable="true">
         <span class="instr-symbol">─(S)─</span>
         <span class="instr-name">SET</span>
       </div>
-      <div class="instr-btn" id="tool-RST" onclick="selectTool('RST')" title="Reset Coil (Unlatch) · Drag onto the ladder" data-drag-init="1" draggable="true">
+      <div class="instr-btn" id="tool-RST" onclick="selectTool('RST')" title="Reset Coil (Unlatch) · Drag onto the ladder" draggable="true">
         <span class="instr-symbol">─(R)─</span>
         <span class="instr-name">RESET</span>
       </div>
@@ -2356,15 +2356,15 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
     <div class="tb-sect">
     <span class="toolbar-label">TIMERS</span>
     <div class="toolbar-group">
-      <div class="instr-btn" id="tool-TON" onclick="selectTool('TON')" title="Timer On-Delay — output goes HIGH after preset ms of continuous input · Drag onto the ladder" data-drag-init="1" draggable="true">
+      <div class="instr-btn" id="tool-TON" onclick="selectTool('TON')" title="Timer On-Delay — output goes HIGH after preset ms of continuous input · Drag onto the ladder" draggable="true">
         <span class="instr-symbol">TON</span>
         <span class="instr-name">ON DELAY</span>
       </div>
-      <div class="instr-btn" id="tool-TOF" onclick="selectTool('TOF')" title="Timer Off-Delay — output stays HIGH for preset ms after input goes LOW · Drag onto the ladder" data-drag-init="1" draggable="true">
+      <div class="instr-btn" id="tool-TOF" onclick="selectTool('TOF')" title="Timer Off-Delay — output stays HIGH for preset ms after input goes LOW · Drag onto the ladder" draggable="true">
         <span class="instr-symbol">TOF</span>
         <span class="instr-name">OFF DELAY</span>
       </div>
-      <div class="instr-btn" id="tool-TDN" onclick="selectTool('TDN')" title="Timer Done contact — NO contact that uses a timer's .DN bit · Drag onto the ladder" data-drag-init="1" draggable="true">
+      <div class="instr-btn" id="tool-TDN" onclick="selectTool('TDN')" title="Timer Done contact — NO contact that uses a timer's .DN bit · Drag onto the ladder" draggable="true">
         <span class="instr-symbol">┤T├</span>
         <span class="instr-name">TMR DONE</span>
       </div>
@@ -3502,7 +3502,7 @@ void loop() {
           <li>In the ESP32 bar, enter that IP, leave port <span class="fw-chip">81</span>, and press <strong>⚡ CONNECT</strong>.</li>
           <li>To change WiFi later, hold <strong>BOOT</strong> (GPIO 0) for 5 s at power-on to erase the saved settings.</li>
         </ol>
-        <div class="fw-tip"><div class="fw-tip-icon">⚠</div><div>The desktop app is served over <span class="fw-chip">http://127.0.0.1:8080</span>, so a plain <span class="fw-chip">ws://</span> connection to the board is allowed. Both devices must be on the same network.</div></div>
+        <div class="fw-tip"><div class="fw-tip-icon">⚠</div><div>The desktop app is served over <span class="fw-chip">http://127.0.0.1:8080</span>, so a plain <span class="fw-chip">ws://</span> connection to the board is allowed. On a hosted <span class="fw-chip">https://</span> page, recent Chrome/Edge allow <span class="fw-chip">ws://</span> to a numeric LAN IP after you approve the <strong>Local Network Access</strong> prompt (Site settings → Local network); Firefox/Safari block it, so use the desktop app. Both devices must be on the same network.</div></div>
       <div class="fw-next"><button type="button" class="fw-nav-btn" onclick="switchFWTab('firmware')">← Firmware</button><span style="flex:1"></span><button type="button" class="fw-nav-btn primary" onclick="switchFWTab('help')">Next: Help →</button></div></div>
 
 <div class="fw-section" id="fw-help">
@@ -4048,10 +4048,12 @@ function makeNewRungZone() {
 function initToolbarDrag() {
   document.querySelectorAll('.instr-btn[id^="tool-"]').forEach(btn => {
     const tool = btn.id.slice(5);
-    if (tool === 'SELECT' || btn.dataset.dragInit) return;
-    btn.dataset.dragInit = '1';
+    if (tool === 'SELECT' || btn.dataset.dragBound) return;
+    btn.dataset.dragBound = '1';
     btn.draggable = true;
-    btn.title = (btn.title ? btn.title + ' · ' : '') + 'Drag onto the ladder';
+    if (!btn.title.includes('Drag onto the ladder')) {
+      btn.title = (btn.title ? btn.title + ' · ' : '') + 'Drag onto the ladder';
+    }
     btn.addEventListener('dragstart', (e) => {
       toolDrag = tool;
       try { e.dataTransfer.setData('text/plain', tool); e.dataTransfer.effectAllowed = 'copy'; } catch (x) {}
@@ -6292,20 +6294,31 @@ function connectHW() {
 
 
 
+// On an HTTPS-hosted page (e.g. GitHub Pages), recent Chrome/Edge allow a
+// plain ws:// link to a numeric LAN IP after the user grants the browser's
+// "Local Network Access" permission. Other browsers still block it, so surface
+// an actionable hint when the connection fails instead of blocking outright.
+function wsHostedHint() {
+  return location.protocol === 'https:'
+    ? ' On hosted (HTTPS) pages, Chrome/Edge require "Local Network Access" permission for this site and a numeric IP; Firefox/Safari block plain ws:// — use the desktop app.'
+    : '';
+}
 function connectWiFi() {
-  if (location.protocol === 'https:') {
-    setHWStatus('error', 'Enter the ESP32\'s IP address below, then press CONNECT.');
-    return;
-  }
   const ip   = document.getElementById('esp32-ip').value.trim();
   const port = document.getElementById('esp32-port').value.trim() || '81';
   if (!ip) { setHWStatus('error', 'Enter the ESP32’s IP address first'); shakeInput('esp32-ip'); return; }
   localStorage.setItem('esp32ip', ip);
   hwConnecting = true;
   setConnectBtn(true);
-  setHWStatus('connecting', `Connecting to ${ip}:${port}…`);
+  setHWStatus('connecting', `Connecting to ${ip}:${port}…` + (location.protocol === 'https:' ? ' If prompted, allow "Local Network Access" for this site.' : ''));
   try { hwSocket = new WebSocket(`ws://${ip}:${port}/plc`); }
-  catch (e) { hwConnecting = false; resetHWUI(); setHWStatus('error', 'Invalid address. Check the IP and port.'); return; }
+  catch (e) {
+    hwConnecting = false; resetHWUI();
+    setHWStatus('error', location.protocol === 'https:'
+      ? 'Browser blocked the ws:// link.' + wsHostedHint()
+      : 'Invalid address. Check the IP and port.');
+    return;
+  }
   hwSocket.onopen = () => hwStartHandshake('Wi-Fi ' + ip);
   hwSocket.onmessage = (ev) => String(ev.data).split('\n').forEach(l => { l = l.trim(); if (l) hwHandleLine(l); });
   hwSocket.onerror = () => {};
@@ -6317,7 +6330,7 @@ function connectWiFi() {
       hwReconnectTimer = setTimeout(() => { if (!hwConnected && !hwConnecting) connectWiFi(); }, 3000);
     } else if (hwConnecting) {
       hwConnecting = false; resetHWUI();
-      setHWStatus('error', 'Can’t reach the ESP32. Check the IP, that v3.0 firmware is installed, and that you’re on the same network.');
+      setHWStatus('error', 'Can’t reach the ESP32. Check the IP, that v3.0 firmware is installed, and that you’re on the same network.' + wsHostedHint());
     }
   };
 }
