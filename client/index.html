@@ -839,8 +839,8 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 #toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 14px; padding: 6px 14px 8px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
 .kv-tools > span { display: block; margin-bottom: 3px; font-size: 12px; line-height: 15px; color: var(--dim); }
 .kv-tools > div { display: flex; flex-wrap: wrap; gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--line); }
-#app .kv-tool { flex: 1 0 62px; height: 58px; padding: 3px 2px; border: 0; border-radius: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-#app #toolEdit .kv-tool { flex-basis: 66px; }
+#app .kv-tool { flex: 1 0 60px; height: 58px; padding: 3px 2px; border: 0; border-radius: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#app #toolEdit .kv-tool { flex-basis: 64px; }
 #app .kv-tool[draggable] { cursor: grab; }
 #app .kv-tool:focus-visible { outline-offset: -3px; }
 .kv-tool span { font-size: 12px; line-height: 15px; }
@@ -868,8 +868,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 #entryAddr { width: 92px; font-family: var(--kv-mono) !important; text-transform: uppercase; }
 #entryLabel { width: 150px; }
 #entryPreset { width: 80px; }
-#entryPresetField, #entryResetField { display: flex; align-items: center; gap: 10px; }
-#entryReset { width: 92px; font-family: var(--kv-mono) !important; text-transform: uppercase; }
+#entryPresetField { display: flex; align-items: center; gap: 10px; }
 #entryTypes { display: flex; gap: 4px; }
 #app #entryTypes button { min-width: 36px; padding: 0 6px; font: 600 14px var(--kv-mono); }
 #app #entryTypes button[aria-pressed="true"] { background: var(--onfill); border-color: var(--on); }
@@ -1143,10 +1142,6 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <label for="entryPreset" id="entryPresetName">Seconds</label>
           <input id="entryPreset" type="number">
         </span>
-        <span id="entryResetField">
-          <label for="entryReset">Reset by</label>
-          <input id="entryReset" list="entryDevices" maxlength="8" spellcheck="false" autocomplete="off">
-        </span>
         <button type="submit" class="kv-primary">OK</button>
         <button type="button" onclick="closeEntry(true)">Cancel</button>
         <span id="entryError" role="alert"></span>
@@ -1270,7 +1265,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <tr><td>NO output</td><td>On while the rung has power.</td></tr>
           <tr><td>NC output</td><td>Off while the rung has power, on without it.</td></tr>
           <tr><td>Timer (T)</td><td>Counts seconds while the rung has power. Contacts on the timer, such as T0, turn on when the time is up. Losing power resets it to 0.</td></tr>
-          <tr><td>Counter (C)</td><td>Adds 1 each time the rung gets power. Contacts on the counter, such as C0, turn on at the set count. Its reset device puts it back to 0.</td></tr>
+          <tr><td>Counter (C)</td><td>Adds 1 each time the rung gets power. Contacts on the counter, such as C0, turn on at the set count. A reset puts it back to 0.</td></tr>
+          <tr><td>Reset (RES)</td><td>On while the rung has power. Put its NO contact, such as RES0, on the counter's rung, usually as an OR branch. While RES0 is on, the counter is held at 0.</td></tr>
           <tr><td>Delay ON</td><td>Turns its Q or MR on after the rung has had power for the set time, and off at once without power.</td></tr>
           <tr><td>Delay OFF</td><td>Turns its Q or MR on at once, and keeps it on for the set time after the rung loses power.</td></tr>
         </tbody></table>
@@ -1284,6 +1280,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <tr><td>MR</td><td>MR000</td><td>Internal relays: memory inside the PLC. The last two digits are 00 to 15.</td></tr>
           <tr><td>T</td><td>T0</td><td>Timers.</td></tr>
           <tr><td>C</td><td>C0</td><td>Counters.</td></tr>
+          <tr><td>RES</td><td>RES0</td><td>Resets for counters.</td></tr>
         </tbody></table>
       </div>
 
@@ -1397,7 +1394,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <tr><td>The motor stops when you release Start</td><td>No seal-in branch</td><td>Choose <span class="help-chip">OR branch</span> and add the relay's own NO contact</td></tr>
           <tr><td>An output behaves strangely</td><td>Two rungs drive the same output, so the last one wins</td><td>Use one rung with OR branches</td></tr>
           <tr><td>A timer never finishes</td><td>The rung loses power before the time is up</td><td>Hold the rung on with a relay</td></tr>
-          <tr><td>A counter stays at 0</td><td>Its reset device is on</td><td>Check the reset device in the monitor</td></tr>
+          <tr><td>A counter stays at 0</td><td>Its reset is on</td><td>Check the reset, such as RES0, in the monitor</td></tr>
         </tbody></table>
       </div>
     </div>
@@ -1857,7 +1854,8 @@ void loop() {
 
 // ================================================================
 // 1. DEVICES
-//    I = inputs, Q = outputs, MR = internal relays, T = timers, C = counters.
+//    I = inputs, Q = outputs, MR = internal relays, T = timers, C = counters,
+//    RES = resets, which put counters back to 0.
 //    plcState holds one bit per device; a device that was never written is 0.
 //    timerState holds elapsed time or count: { acc, dn, was }.
 // ================================================================
@@ -1870,16 +1868,21 @@ const DEVICES = {
   MR: { re: /^MR\d{0,3}(0\d|1[0-5])$/, eg: 'MR000', title: 'Internal relay' },
   Q:  { re: /^Q\d+\.[0-7]$/, eg: 'Q0.0',  title: 'Output' },
   T:  { re: /^T\d+$/,        eg: 'T0',    title: 'Timer' },
-  C:  { re: /^C\d+$/,        eg: 'C0',    title: 'Counter' }
+  C:  { re: /^C\d+$/,        eg: 'C0',    title: 'Counter' },
+  RES: { re: /^RES\d+$/,     eg: 'RES0',  title: 'Counter reset' }
 };
-const deviceType = addr => (addr.startsWith('MR') ? 'MR' : addr[0]);
+const deviceType = addr => (addr.startsWith('MR') ? 'MR' : addr.startsWith('RES') ? 'RES' : addr[0]);
 const isTimeOrCount = addr => /^[TC]/.test(addr);
 
 function isContact(t) { return ['NO', 'NC', 'POS', 'NEG'].includes(t); }
 function isBox(t)     { return ['TMR', 'CTR', 'ONDL', 'OFDL'].includes(t); }
 function devicesFor(t) {
-  return t === 'TMR' ? ['T'] : t === 'CTR' ? ['C'] : isContact(t) ? ['I', 'MR', 'Q', 'T', 'C'] : ['Q', 'MR'];
+  return t === 'TMR' ? ['T'] : t === 'CTR' ? ['C'] : t === 'RES' ? ['RES'] : isContact(t) ? ['I', 'MR', 'Q', 'T', 'C', 'RES'] : ['Q', 'MR'];
 }
+
+// A reset contact does not count: a branch that passes power through one puts the
+// counters of its rung back to 0.
+const isReset = e => deviceType(e.addr) === 'RES' && (e.type === 'NO' || e.type === 'POS');
 
 // ================================================================
 // 2. PROGRAMS
@@ -1889,10 +1892,10 @@ function devicesFor(t) {
 //    prog is an array of rungs: { branches, elements }
 //      branches  parallel (OR) lines, each a series (AND) of contacts
 //      elements  outputs, all driven side by side by the rung
-//    An instruction: { type, addr, label, preset, reset }
-//      preset is seconds, or a count for CTR; reset is the counter's reset device
+//    An instruction: { type, addr, label, preset }
+//      preset is seconds, or a count for CTR
 // ================================================================
-const el = (type, addr, label, preset, reset) => ({ type, addr, label, ...(preset ? { preset } : {}), ...(reset ? { reset } : {}) });
+const el = (type, addr, label, preset) => ({ type, addr, label, ...(preset ? { preset } : {}) });
 const no = (addr, label) => el('NO', addr, label), nc = (addr, label) => el('NC', addr, label), coil = (addr, label) => el('OUT', addr, label);
 const rung = (branches, ...elements) => ({ branches, elements });
 const emptyRung = () => rung([[]]);
@@ -1911,8 +1914,9 @@ const EXAMPLES = [
     rung([[runBit(), nc('I0.2', 'Box sensor')], [runBit(), no('T0', 'Fill time')]], coil('Q0.0', 'Belt motor')),
     rung([[no('I0.2', 'Box sensor')]], el('TMR', 'T0', 'Fill time', 2)),
     rung([[runBit(), no('I0.2', 'Box sensor'), nc('Q0.0', 'Belt motor')]], coil('Q0.1', 'Filling')),
-    rung([[el('POS', 'I0.2', 'Box sensor')]], el('CTR', 'C0', 'Boxes', 5, 'MR001')),
-    rung([[no('C0', 'Boxes')]], coil('Q0.2', 'Batch full'), el('ONDL', 'MR001', 'New batch', 2))] },
+    rung([[el('POS', 'I0.2', 'Box sensor')], [no('RES0', 'Clear count')]], el('CTR', 'C0', 'Boxes', 5)),
+    rung([[no('C0', 'Boxes')]], coil('Q0.2', 'Batch full'), el('ONDL', 'MR001', 'New batch', 2)),
+    rung([[no('MR001', 'New batch')]], el('RES', 'RES0', 'Clear count'))] },
   { name: 'Tank Level', scene: 'tank', prog: [latch(),
     rung([[runBit(), nc('I0.2', 'Low level'), nc('I0.3', 'High level')], [runBit(), no('MR001', 'Fill step'), nc('I0.3', 'High level')]], coil('MR001', 'Fill step')),
     rung([[no('MR001', 'Fill step')]], coil('Q0.0', 'Fill valve')),
@@ -1929,7 +1933,8 @@ const EXAMPLES = [
     rung([[no('I0.4', 'Switch 4')], [no('I0.5', 'Switch 5')]], coil('Q0.3', 'Either on')),
     rung([[no('I0.6', 'Switch 6')]], el('ONDL', 'Q0.4', 'Delay ON', 2)),
     rung([[no('I0.7', 'Switch 7')]], el('OFDL', 'Q0.5', 'Delay OFF', 2)),
-    rung([[el('POS', 'I0.0', 'Switch 0')]], el('CTR', 'C0', 'Flips', 3, 'I0.1')),
+    rung([[el('POS', 'I0.0', 'Switch 0')], [no('RES0', 'Clear count')]], el('CTR', 'C0', 'Flips', 3)),
+    rung([[no('I0.1', 'Switch 1')]], el('RES', 'RES0', 'Clear count')),
     rung([[no('C0', 'Flips')]], coil('Q0.6', 'Count done')),
     rung([[el('NEG', 'I0.0', 'Switch 0')]], el('OFDL', 'Q0.7', 'Off pulse', 1))] },
   { name: 'ESP32 Blink', scene: 'esp32', prog: [latch(),
@@ -1938,6 +1943,29 @@ const EXAMPLES = [
     rung([[no('T0', 'Dark time')]], el('TMR', 'T1', 'Lit time', 1), coil('Q0.1', 'LED 2')),
     rung([[no('I0.0', 'Start')]], el('OFDL', 'Q0.2', 'LED 3', 2))] }
 ];
+
+// Counters used to name their reset device in a "Reset by" box: { type: 'CTR', reset: 'I0.1' }.
+// Gives each one a Reset rung and a reset contact instead, which work the same.
+function convertOldResets(rungs, vars) {
+  const all = () => rungs.flatMap(r => [...r.branches.flat(), ...r.elements]), made = {};
+  for (const e of all().filter(e => e.type === 'CTR' && e.reset)) {
+    const from = e.reset, isNew = !made[from];
+    delete e.reset;
+    if (isNew) { let n = 0; while (all().some(x => x.addr === 'RES' + n)) n++; made[from] = 'RES' + n; }
+    let home = rungs.find(r => r.elements.includes(e));
+    if (home.elements.length > 1) {   // the reset contact must not switch the other outputs
+      home.elements = home.elements.filter(x => x !== e);
+      const own = rung(JSON.parse(JSON.stringify(home.branches)), e);
+      rungs.splice(rungs.indexOf(home) + 1, 0, own);
+      home = own;
+    }
+    home.branches = [...home.branches.filter(b => b.length), [no(made[from], 'Clear count')]];
+    if (!isNew) continue;
+    const label = all().find(x => x.addr === from && x.label)?.label || (vars || {})[from] || '';
+    const driver = rungs.findLast(r => r.elements.some(x => x.addr === from)) || home;
+    rungs.splice(rungs.indexOf(driver) + 1, 0, rung([[no(from, label)]], el('RES', made[from], 'Clear count')));
+  }
+}
 
 const STORE_KEY = 'plcPrograms';
 let programs = [], openId = '', nextId = 1;
@@ -1975,6 +2003,7 @@ function loadPrograms() {
       nextId = data.nextId;
       let open = data.openId;
       for (const { saved, ...p } of data.programs) {
+        convertOldResets(p.prog, p.vars);
         // Version 1 stored the examples too. Drop unchanged ones; a changed one becomes personal.
         const twin = data.version === 1 && programs.find(x => x.sample && x.name.toLowerCase() === p.name.toLowerCase());
         if (twin && twin.scene === p.scene && !Object.keys(p.vars || {}).length && JSON.stringify(twin.prog) === JSON.stringify(p.prog)) {
@@ -2151,7 +2180,11 @@ function contactOn(e, bits, times) {
   const on = isTimeOrCount(e.addr) ? !!(times[e.addr] && times[e.addr].dn) : !!bits[e.addr];
   return e.type === 'NC' ? !on : on;
 }
-const rungOn = (r, bits, times) => r.branches.some(b => b.length > 0 && b.every(e => contactOn(e, bits, times)));
+const branchOn = (b, bits, times) => b.length > 0 && b.every(e => contactOn(e, bits, times));
+const rungOn = (r, bits, times) => r.branches.some(b => branchOn(b, bits, times));
+// The two ways power reaches a counter: to count, or through a reset contact.
+const countOn = (r, bits, times) => r.branches.some(b => !b.some(isReset) && branchOn(b, bits, times));
+const resetOn = (r, bits, times) => r.branches.some(b => b.some(isReset) && branchOn(b, bits, times));
 
 function scanCycle() {
   flashScanDot();
@@ -2170,14 +2203,14 @@ function scanCycle() {
   for (const r of program) {
     const on = rungOn(r, bits, times);
     for (const e of r.elements) {
-      if (e.type === 'OUT')      { plcState[e.addr] = on ? 1 : 0; continue; }
+      if (e.type === 'OUT' || e.type === 'RES') { plcState[e.addr] = on ? 1 : 0; continue; }
       if (e.type === 'NOT-COIL') { plcState[e.addr] = on ? 0 : 1; continue; }
       const key = timeKey(e), was = times[key] || { acc: 0, dn: 0, was: 0 }, full = Math.round(e.preset * 1000);
       let next;
       if (e.type === 'CTR') {
-        const clear = isTimeOrCount(e.reset) ? times[e.reset] && times[e.reset].dn : bits[e.reset];
-        const acc = clear ? 0 : Math.min(e.preset, was.acc + (on && !was.was ? 1 : 0));
-        next = { acc, dn: acc >= e.preset ? 1 : 0, was: on ? 1 : 0 };
+        const count = countOn(r, bits, times);
+        const acc = resetOn(r, bits, times) ? 0 : Math.min(e.preset, was.acc + (count && !was.was ? 1 : 0));
+        next = { acc, dn: acc >= e.preset ? 1 : 0, was: count ? 1 : 0 };
       } else if (e.type === 'OFDL') {
         const acc = on ? 0 : Math.min(full, was.acc + elapsed);
         next = { acc, dn: on || (was.dn && acc < full) ? 1 : 0 };
@@ -2224,6 +2257,7 @@ const INSTRUCTIONS = {
   'NOT-COIL': { name: 'NC output',  title: 'Normally closed output',  d: ARCS + 'M42 54L62 22' },
   'TMR':      { name: 'Timer',      title: 'Timer, in seconds',       d: BOX, mark: 'T' },
   'CTR':      { name: 'Counter',    title: 'Counter',                 d: BOX, mark: 'C' },
+  'RES':      { name: 'Reset',      title: 'Counter reset. Use its contact as an input on the counter', d: ARCS, mark: 'R' },
   'ONDL':     { name: 'Delay ON',   title: 'Output delay ON',         d: BOX, mark: 'ON' },
   'OFDL':     { name: 'Delay OFF',  title: 'Output delay OFF',        d: BOX, mark: 'OFF' }
 };
@@ -2286,8 +2320,8 @@ function cellView(layout, row, col, cols, live) {
     : isContact(el.type) ? contactPasses(el)
     : el.type === 'NOT-COIL' ? !getBit(el.addr) : getBit(el.addr));
   const count = el.type === 'CTR', acc = time ? time.acc : 0;
-  const mark = box ? el.type + '\n' + (live ? (count ? acc : (acc / 1000).toFixed(1)) + '/' : '') + el.preset + (count ? '' : 's') : '';
-  const note = (el.label || '') + (count ? (el.label ? ', ' : '') + 'R ' + el.reset : '');
+  const mark = box ? el.type + '\n' + (live ? (count ? acc : (acc / 1000).toFixed(1)) + '/' : '') + el.preset + (count ? '' : 's') : spec.mark || '';
+  const note = el.label || '';
   return { ...view, addr: el.addr, mark, note, box, active, symbol: spec.d,
     fill: active ? (box ? BOX : 'M43 25H61V51H43Z') : '',
     wireIn: 'M0 38H' + edge, wireOut: 'M' + (104 - edge) + ' 38H104',
@@ -2383,6 +2417,7 @@ function explainRung(r, live) {
   const name = e => e.addr + (e.label ? ' ' + e.label : '');
   const wants = e => name(e) + (e.type === 'POS' ? ' turns ON' : e.type === 'NEG' ? ' turns OFF'
     : isTimeOrCount(e.addr) ? (e.type === 'NC' ? ' is not done' : ' is done') : e.type === 'NC' ? ' is OFF' : ' is ON');
+  const resets = r.branches.flat().filter(isReset);
   const drives = e => name(e) + ({ CTR: ` (counts to ${e.preset})`, TMR: ` (${e.preset} s timer)`, ONDL: ` (${e.preset} s after)`,
     OFDL: ` (until ${e.preset} s after it goes off)`, 'NOT-COIL': ' (inverted)' }[e.type] || '');
   const branches = r.branches.filter(b => b.length), outs = r.elements;
@@ -2404,7 +2439,8 @@ function explainRung(r, live) {
     const left = Math.max(0, e.preset - t.acc / 1000).toFixed(1);
     say(name(e),
       e.type === 'TMR' ? (t.dn ? `is done after ${e.preset} s.` : passing ? `is timing, ${(t.acc / 1000).toFixed(1)} of ${e.preset} s.` : 'is at 0. It restarts each time the rung goes off.')
-      : e.type === 'CTR' ? `has counted ${t.acc} of ${e.preset}. ${e.reset} sets it back to 0.`
+      : e.type === 'CTR' ? `has counted ${t.acc} of ${e.preset}. ` + (!resets.length ? 'To clear it, add a Reset contact to this rung.'
+        : resetOn(r, plcState, timerState) ? `${resets.find(contactPasses).addr} is ON, so it is held at 0.` : `${resets[0].addr} sets it back to 0.`)
       : e.type === 'ONDL' && passing && !t.dn ? `turns ON in ${left} s.`
       : e.type === 'OFDL' && !passing && t.dn ? `turns OFF in ${left} s.`
       : state + (e.type === 'NOT-COIL' ? ', the opposite of its rung.' : '.'));
@@ -2552,9 +2588,9 @@ function moveElement(from, at, mode) {
 let entry = null;   // { type, at, mode, editing }
 const entryField = id => document.getElementById('entry' + id);
 
-// First free timer or counter, else the first device of the type.
+// First free timer, counter or reset, else the first device of the type.
 function suggestDevice(kind) {
-  if (!isTimeOrCount(kind)) return DEVICES[kind].eg;
+  if (!['T', 'C', 'RES'].includes(kind)) return DEVICES[kind].eg;
   const taken = new Set(program.flatMap(r => r.elements).map(e => e.addr));
   let n = 0;
   while (taken.has(kind + n)) n++;
@@ -2572,7 +2608,7 @@ function openEntry(type, at, mode = 'replace', editing = null) {
     b.onclick = () => { entryField('Addr').value = isContact(type) ? DEVICES[kind].eg : suggestDevice(kind); deviceTyped(); entryField('Addr').focus(); entryField('Addr').select(); };
     return b;
   }));
-  entryField('Devices').replaceChildren(...[...programDevices()].filter(([addr]) => kinds.includes(deviceType(addr)) || count).map(([addr, d]) => {
+  entryField('Devices').replaceChildren(...[...programDevices()].filter(([addr]) => kinds.includes(deviceType(addr))).map(([addr, d]) => {
     const o = document.createElement('option'); o.value = addr; o.label = addr + '  ' + d.label; return o;
   }));
   entryField('Title').textContent = INSTRUCTIONS[type].name + (mode === 'branch' ? ', OR branch' : '');
@@ -2583,8 +2619,6 @@ function openEntry(type, at, mode = 'replace', editing = null) {
   entryField('PresetName').textContent = count ? 'Count' : 'Seconds';
   Object.assign(entryField('Preset'), count ? { min: '1', max: '9999', step: '1' } : { min: '0.1', max: '3600', step: '0.1' });
   entryField('Preset').value = (editing && editing.preset) || 3;
-  entryField('ResetField').hidden = !count;
-  entryField('Reset').value = (editing && editing.reset) || 'I0.1';
   deviceTyped();
   entryField('Bar').hidden = false;
   document.querySelectorAll('.kv-tool').forEach(b => b.classList.toggle('selected', b.dataset.tool === type));
@@ -2610,15 +2644,13 @@ function commitEntry() {
   const { type, at, mode, editing } = entry, kinds = devicesFor(type), count = type === 'CTR';
   const read = id => entryField(id).value.trim().toUpperCase();
   const fail = (id, text) => { entryField('Error').textContent = text; entryField(id).focus(); };
-  const addr = read('Addr'), label = entryField('Label').value.trim() || deviceComment(read('Addr')), preset = Number(entryField('Preset').value), reset = read('Reset');
+  const addr = read('Addr'), label = entryField('Label').value.trim() || deviceComment(read('Addr')), preset = Number(entryField('Preset').value);
 
   if (!kinds.some(k => DEVICES[k].re.test(addr))) return fail('Addr', 'Use ' + kinds.map(k => DEVICES[k].eg).join(', ').replace(/, ([^,]*)$/, ' or $1'));
   if (count && !(Number.isInteger(preset) && preset >= 1 && preset <= 9999)) return fail('Preset', 'Use a whole number, 1 to 9999');
   if (isBox(type) && !count && !(preset >= 0.1 && preset <= 3600)) return fail('Preset', 'Use 0.1 to 3600 seconds');
-  if (count && !Object.values(DEVICES).some(d => d.re.test(reset))) return fail('Reset', 'Give the reset a device, such as I0.1');
-  if (count && reset === addr) return fail('Reset', 'A counter cannot reset itself');
 
-  const next = el(type, addr, label, isBox(type) ? preset : 0, count ? reset : '');
+  const next = el(type, addr, label, isBox(type) ? preset : 0);
   rememberForUndo();
   if (editing) Object.assign(editing, next);
   else placeElement(next, at, mode);
@@ -2629,7 +2661,6 @@ entryField('Bar').addEventListener('submit', e => { e.preventDefault(); commitEn
 entryField('Bar').addEventListener('keydown', e => { if (e.key === 'Escape') closeEntry(true); });
 entryField('Label').addEventListener('input', () => { entryField('Label').dataset.typed = '1'; });
 entryField('Addr').addEventListener('input', deviceTyped);
-entryField('Reset').addEventListener('input', () => { entryField('Error').textContent = ''; });
 
 // ================================================================
 // 5. MOUSE, DRAG AND DROP, KEYBOARD
@@ -2753,7 +2784,6 @@ function programDevices() {
     if (!d) found.set(e.addr, { label: e.label || '', preset: e.preset });
     else if (!d.label) d.label = e.label || '';
   }
-  for (const e of programElements()) if (e.reset && !found.has(e.reset)) found.set(e.reset, { label: vars[e.reset] || 'Reset' });
   for (const [addr, name] of Object.entries(vars)) {
     const d = found.get(addr);
     if (!d) found.set(addr, { label: name, extra: true });
@@ -2801,7 +2831,7 @@ function showInputs() { renderLadder(); renderDevices(); updateLEDs(); updateEsp
 
 let deviceRows = [], deviceKey = '';
 function renderDevices() {
-  const scene = SCENES[currentAnim], found = programDevices(), order = 'I Q MR T C'.split(' ');
+  const scene = SCENES[currentAnim], found = programDevices(), order = 'I Q MR T C RES'.split(' ');
   const list = [...found].sort(([a], [b]) => order.indexOf(deviceType(a)) - order.indexOf(deviceType(b)) || a.localeCompare(b, undefined, { numeric: true }));
   const key = currentAnim + JSON.stringify(list);
   if (key !== deviceKey) {
