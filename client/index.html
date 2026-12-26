@@ -624,17 +624,22 @@ button.fw-tab.active .fw-tab-n { background: #04160c; color: var(--green); }
 .esp-status.live { color: #00ff88; border-color: #00cc66; background: rgba(0,204,102,0.12); }
 .esp-bench { display: flex; gap: 14px; align-items: stretch; flex-wrap: wrap; }
 /* the board */
-.esp-board { position: relative; flex: 0 0 150px; min-height: 200px; border-radius: 8px; padding: 26px 10px 10px;
-  background: linear-gradient(160deg, #1d2a44, #111a2c); border: 1px solid #3a4a6a; box-shadow: inset 0 0 0 3px #16213a, 0 6px 16px rgba(0,0,0,.4);
-  display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.esp-board.classic, .esp-board.s3 { background: linear-gradient(160deg, #10141a, #05070a); border-color: #3b4048; box-shadow: inset 0 0 0 3px #15181d, 0 6px 16px rgba(0,0,0,.4); }
-.esp-usb { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 46px; height: 16px; border-radius: 6px;
+/* lying on its side: USB on the left, pin rows along the long edges */
+.esp-board { position: relative; flex: 1 1 100%; max-width: 420px; margin: 2px auto 0; border-radius: 8px; padding: 22px 16px 22px 26px;
+  background: linear-gradient(160deg, #1d2a44, #111a2c); border: 1px solid #3a4a6a; box-shadow: inset 0 0 0 3px #16213a, 0 4px 10px rgba(0,0,0,.3);
+  display: grid; grid-template: 'name chip' auto 'parts chip' auto / minmax(0, 1fr) auto; align-items: center; gap: 10px 14px; }
+.esp-board::before, .esp-board::after { content: ''; position: absolute; left: 24px; right: 14px; height: 7px;
+  background: radial-gradient(circle at center, #0b1120 1.4px, #d9b45a 1.8px 3.2px, transparent 3.6px) 0 0 / 16px 7px repeat-x; }
+.esp-board::before { top: 7px; }
+.esp-board::after { bottom: 7px; }
+.esp-board.classic, .esp-board.s3 { background: linear-gradient(160deg, #10141a, #05070a); border-color: #3b4048; box-shadow: inset 0 0 0 3px #15181d, 0 4px 10px rgba(0,0,0,.3); }
+.esp-usb { position: absolute; left: -7px; top: 50%; transform: translateY(-50%); width: 24px; height: 40px; border-radius: 5px;
   background: linear-gradient(180deg, #d9dde3, #9aa1ab); border: 1px solid #6c737d; }
-.esp-chip { width: 74px; height: 74px; border-radius: 4px; background: linear-gradient(145deg, #3a3f47, #202329); border: 1px solid #555c66;
+.esp-chip { grid-area: chip; width: 68px; height: 68px; border-radius: 4px; background: linear-gradient(145deg, #3a3f47, #202329); border: 1px solid #555c66;
   display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--mono); font-size: 0.55rem; color: #c9cfd8; line-height: 1.4; }
-.esp-name { font-family: var(--mono); font-size: 0.6rem; color: #e8eeff; letter-spacing: .5px; text-align: center; }
-.esp-onboard { display: flex; gap: 14px; align-items: flex-end; }
-.esp-smd { display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: var(--mono); font-size: 0.5rem; color: #9aa6b8; }
+.esp-name { grid-area: name; font-family: var(--mono); font-size: 12px; color: #e8eeff; text-align: center; text-wrap: balance; }
+.esp-onboard { grid-area: parts; display: flex; justify-content: center; gap: 12px; align-items: flex-end; }
+.esp-smd { display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: var(--mono); font-size: 10px; color: #b4bfd0; }
 .esp-smd i { display: block; width: 12px; height: 7px; border-radius: 2px; background: #2c3440; border: 1px solid #4b5563; transition: background .1s, box-shadow .1s; }
 .esp-smd.pwr i { background: #ff3d4a; box-shadow: 0 0 8px #ff3d4a; }
 .esp-smd.blue.on i { background: #4da3ff; box-shadow: 0 0 10px #4da3ff, 0 0 18px rgba(77,163,255,.6); }
@@ -671,9 +676,6 @@ button.fw-tab.active .fw-tab-n { background: #04160c; color: var(--green); }
   
   
   
-  .esp-board { flex: 1 1 100%; min-height: 0; flex-direction: row; flex-wrap: wrap; justify-content: space-around; padding: 16px 10px 10px; }
-  .esp-name { flex: 1 1 100%; }
-  .esp-chip { width: 58px; height: 58px; font-size: 0.5rem; }
   .esp-status { margin-left: 0; }
 }
 </style>
@@ -918,6 +920,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 .led-item.on .led-bulb { background: var(--on); }
 
 /* the ESP32 board keeps its realistic parts on a plain panel */
+#app .esp-tact, #app .esp-btn { min-height: 0; padding: 0; }
 #espPanel { background: var(--panel); color: var(--ink); flex: none; }
 .esp-top, .esp-foot { font-family: inherit; font-size: 13px; color: var(--dim); }
 .esp-status { border-color: var(--line); color: var(--dim); }
