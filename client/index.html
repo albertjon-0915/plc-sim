@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PLC Sim ESP32 Bridge — Ladder Logic Simulator</title>
+<title>PLC Simulation by iTronics</title>
 <link rel="icon" type="image/png" href="assets/itronics-icon.png">
 <!-- Offline desktop app: no SEO/OpenGraph/analytics/remote manifest tags. -->
 <script>(function(){ try { var t = localStorage.getItem('PLC Sim-theme') || 'light'; if (t !== 'dark') document.documentElement.setAttribute('data-theme','light'); } catch(e){} })();</script>
@@ -805,13 +805,18 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 
 /* ---------- header and ESP32 status ---------- */
 #header, #esp32-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 14px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
-#header h1 { font-size: 17px; font-weight: 600; }
+#appTitle { flex-shrink: 0; padding: 7px 14px; border-bottom: 1px solid var(--line); background: var(--head); font-size: 17px; line-height: 22px; font-weight: 600; }
 #header label { color: var(--dim); }
 #hw-wifi-fields { display: flex; align-items: center; gap: 8px; }
 #esp32-ip, #esp32-port { font-family: var(--kv-mono) !important; }
 #esp32-ip { width: 130px; }
 #esp32-port { width: 54px; }
 #runBtn { min-width: 96px; font-weight: 600; }
+#app #runIconBtn { margin-left: auto; align-self: flex-end; width: 72px; height: 60px; padding: 0; border: 0; background: #146c38; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#app #runIconBtn.running { background: #b3261e; }
+#app #runIconBtn:hover { filter: brightness(1.12); }
+#runIconBtn svg { width: 26px; height: 26px; fill: currentColor; }
+#runIconBtn span { font-size: 12px; line-height: 14px; font-weight: 600; }
 #modeLabel { padding: 5px 12px; border-radius: 3px; background: var(--head); font-weight: 600; }
 #modeLabel.live { background: #0b63d8; color: #ffffff; }
 #themeBtn { width: 38px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
@@ -895,6 +900,18 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 .ld-new { margin: 8px 12px 16px 62px; padding: 9px; border: 1px dashed var(--line); color: var(--dim); text-align: center; cursor: pointer; font-size: 13px; }
 .ld-new:hover, .ld-new.drop-here { border-color: var(--on); color: var(--ink); background: var(--sel); }
 
+/* ---------- rung notes ---------- */
+#rungNotes { flex: none; border-top: 1px solid var(--line); background: var(--panel); }
+#rungNotes .panel-title { padding: 1px 5px 1px 14px; }
+#rungNotes h2 { flex: 1; font-size: 14px; font-weight: 600; }
+#rungNotes small { font-size: 14px; font-weight: 400; color: var(--dim); }
+#noteBody { display: flex; flex-wrap: wrap; gap: 8px 24px; height: clamp(84px, 14vh, 124px); overflow: auto; padding: 8px 14px; line-height: 21px; }
+#noteItems { flex: 3 1 360px; min-width: 0; overflow-wrap: anywhere; }
+#noteItems .live { color: var(--on); }
+#noteItems .blocked { color: var(--cur); }
+#noteScan { flex: 1 1 200px; min-width: 0; }
+#noteScan strong { display: block; }
+
 /* ---------- simulation ---------- */
 #simPanel { flex: 0 0 auto; display: flex; flex-direction: column; }
 #simPanel .panel-title { flex-wrap: wrap; }
@@ -942,6 +959,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 .io-controls { flex: none; display: flex; align-items: center; gap: 5px; min-width: 117px; }
 .io-val { width: 54px; padding: 3px 0; text-align: center; background: var(--head); font: 600 13px var(--kv-mono); }
 .io-val.on { background: var(--onfill); }
+.io-bar { flex: 0 0 100%; height: 5px; margin-bottom: 4px; background: var(--head); }
+.io-bar span { display: block; height: 5px; background: var(--on); }
 .io-tag { width: 58px; font-size: 12px; color: var(--dim); text-align: center; }
 #app .io-remove { width: 30px; min-height: 30px; padding: 0; border-color: transparent; background: transparent; }
 .io-remove svg { display: block; width: 14px; height: 14px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; }
@@ -954,7 +973,6 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 
 /* ---------- program sidebar ---------- */
 #work { flex: 1 1 auto; min-height: 0; display: flex; }
-#openName { overflow-wrap: anywhere; }
 #programSideClosed { flex: none; padding: 4px; background: var(--panel); border-right: 1px solid var(--line); }
 #programSide { flex: 0 0 224px; min-width: 0; display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid var(--line); }
 #programSide .panel-title { padding-right: 5px; }
@@ -995,11 +1013,10 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 <div id="app">
 
   <!-- ===================== HEADER ===================== -->
+  <h1 id="appTitle">PLC Simulation by iTronics</h1>
   <header id="header">
-    <h1>PLC Sim</h1>
     <button id="runBtn" type="button" onclick="toggleRun()">Run</button>
     <span id="modeLabel">Editor</span>
-    <span id="openName"></span>
     <span class="kv-gap"></span>
     <span id="hw-wifi-fields">
       <label for="esp32-ip">ESP32 IP</label>
@@ -1037,6 +1054,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
     <button type="button" class="kv-action" onclick="moveRung(1)">Move down</button>
     <button type="button" class="kv-action" onclick="deleteAtCursor()">Delete<small>Del</small></button>
     <button type="button" class="kv-action" onclick="undoEdit()">Undo<small>Ctrl+Z</small></button>
+    <button type="button" id="runIconBtn" onclick="toggleRun()"><svg viewBox="0 0 22 22" aria-hidden="true"><path></path></svg><span></span></button>
   </div>
 
   <!-- ===================== PROGRAMS + WORKSPACE ===================== -->
@@ -1094,6 +1112,16 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <span id="entryError" role="alert"></span>
       </form>
       <div id="ladderScroll" role="grid" aria-label="Ladder grid"></div>
+      <section id="rungNotes" aria-label="Rung notes">
+        <div class="panel-title">
+          <h2><span id="noteTitle"></span> <small id="noteLines"></small></h2>
+          <button type="button" id="noteToggle" class="kv-icon plain" onclick="toggleNotes(document.getElementById('noteBody').hidden)"><svg viewBox="0 0 20 20" aria-hidden="true"><path></path></svg></button>
+        </div>
+        <div id="noteBody">
+          <div id="noteItems"></div>
+          <div id="noteScan"><strong>Scan status</strong><span id="noteScanText"></span></div>
+        </div>
+      </section>
     </section>
 
     <div id="splitDivider" title="Drag to resize, double-click to reset"></div>
@@ -1261,6 +1289,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 
         <div class="help-h">Running</div>
         <div class="help-p"><span class="help-chip">Run</span> starts the scan and the ladder switches to <strong>Monitor</strong>: live wires and active symbols turn blue. <span class="help-chip">Stop</span> turns every output, relay, timer and counter off.</div>
+        <div class="help-p">The panel under the ladder explains the rung with the cursor in plain words: what turns it on, and while running, what it is waiting for. The arrow hides the panel.</div>
       </div>
 
       <!-- ═══════════════════ SIMULATIONS ═══════════════════ -->
@@ -1287,7 +1316,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <table class="help-table"><tbody>
           <tr><th>Shown</th><th>Meaning</th></tr>
           <tr><td>ON / OFF</td><td>The state of an input, output or relay.</td></tr>
-          <tr><td>1.6 s</td><td>Elapsed time of a timer. It turns blue when the time is up.</td></tr>
+          <tr><td>1.6 s</td><td>Elapsed time of a timer, with a progress bar. It turns blue when the time is up.</td></tr>
           <tr><td>3/5</td><td>A counter: the count so far and its target.</td></tr>
           <tr><td>Press</td><td>Hold it to turn the input on, like a push-button. The PLC must be running.</td></tr>
           <tr><td>Switch</td><td>On the LED panel, inputs stay where you put them.</td></tr>
@@ -2006,7 +2035,6 @@ function toggleSide(open) {
 }
 function renderPrograms() {
   const open = openProgram();
-  document.getElementById('openName').textContent = open.name + (isDirty(open) ? ', unsaved changes' : '');
   document.getElementById('programList').replaceChildren(...programs.map(p => {
     const b = document.createElement('button'), name = document.createElement('strong'), state = document.createElement('small');
     b.type = 'button';
@@ -2259,7 +2287,78 @@ function renderLadder() {
     c.line.classList.toggle('current', c.rungIdx === selectedRung && c.row === cursor.row);
     c.shown = { ...v, isCursor };
   }
+  const lines = ladderCells.filter(c => c.rungIdx === selectedRung && c.col === 0).map(c => String(c.number).padStart(5, '0'));
+  document.getElementById('noteTitle').textContent = 'Rung ' + (selectedRung + 1) + ' explained';
+  document.getElementById('noteLines').textContent = lines.length > 1 ? 'Lines ' + lines[0] + ' to ' + lines[lines.length - 1] : 'Line ' + lines[0];
+  renderNotes();
   document.getElementById('statusCursor').textContent = 'Line ' + String(line).padStart(5, '0') + ', column ' + (cursor.col + 1);
+}
+
+// ---------------------------------------------------------------- rung notes
+// Explain a rung in plain words, from the same values that the ladder is drawn with.
+// Returns [{ lead, text, cls }].
+function explainRung(r, live) {
+  const notes = [], say = (lead, text, cls = '') => notes.push({ lead, text, cls });
+  const list = (items, word) => items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' ' + word + ' ' + items[items.length - 1];
+  const name = e => e.addr + (e.label ? ' ' + e.label : '');
+  const wants = e => name(e) + (e.type === 'POS' ? ' turns ON' : e.type === 'NEG' ? ' turns OFF'
+    : isTimeOrCount(e.addr) ? (e.type === 'NC' ? ' is not done' : ' is done') : e.type === 'NC' ? ' is OFF' : ' is ON');
+  const drives = e => name(e) + ({ CTR: ` (counts to ${e.preset})`, TMR: ` (${e.preset} s timer)`, ONDL: ` (${e.preset} s after)`,
+    OFDL: ` (until ${e.preset} s after it goes off)`, 'NOT-COIL': ' (inverted)' }[e.type] || '');
+  const branches = r.branches.filter(b => b.length), outs = r.elements;
+  const passing = live && branches.find(b => b.every(contactPasses));
+
+  if (!branches.length && !outs.length) { say('Empty rung.', 'Pick an input from the toolbar to start it.'); return notes; }
+  if (!branches.length) say('No input yet.', 'Add a contact so this rung can turn on.', 'blocked');
+  else if (!live) say('This rung turns on when', branches.map(b => list(b.map(wants), 'and')).join(', or when ') + '.');
+  else if (passing) say('On.', 'Power gets through because ' + list(passing.map(wants), 'and') + '.', 'live');
+  else {
+    const stops = [...new Set(branches.map(b => wants(b.find(e => !contactPasses(e)))))];
+    say('Off.', (stops.length > 1 ? 'Every branch is blocked. ' : '') + 'It is waiting until ' + list(stops, 'or') + '.', 'blocked');
+  }
+
+  if (!outs.length) { say('No output yet.', 'Add an output so this rung does something.', 'blocked'); return notes; }
+  if (!live) { say('It drives', list(outs.map(drives), 'and') + '.'); return notes; }
+  for (const e of outs) {
+    const t = timerState[timeKey(e)] || { acc: 0, dn: 0 }, state = 'is ' + (getBit(e.addr) ? 'ON' : 'OFF');
+    const left = Math.max(0, e.preset - t.acc / 1000).toFixed(1);
+    say(name(e),
+      e.type === 'TMR' ? (t.dn ? `is done after ${e.preset} s.` : passing ? `is timing, ${(t.acc / 1000).toFixed(1)} of ${e.preset} s.` : 'is at 0. It restarts each time the rung goes off.')
+      : e.type === 'CTR' ? `has counted ${t.acc} of ${e.preset}. ${e.reset} sets it back to 0.`
+      : e.type === 'ONDL' && passing && !t.dn ? `turns ON in ${left} s.`
+      : e.type === 'OFDL' && !passing && t.dn ? `turns OFF in ${left} s.`
+      : state + (e.type === 'NOT-COIL' ? ', the opposite of its rung.' : '.'));
+  }
+  return notes;
+}
+
+let notesShown = '';
+function renderNotes() {
+  if (document.getElementById('noteBody').hidden) return;
+  const notes = explainRung(program[selectedRung], plcRunning), count = program.length + (program.length === 1 ? ' rung' : ' rungs');
+  const scan = plcRunning ? `Running. Reads the inputs, solves ${count} and sets the outputs every 100 ms.` : 'Stopped. Outputs and relays are held off. Press Run to start.';
+  const key = JSON.stringify([notes, scan]);
+  if (key === notesShown) return;
+  notesShown = key;
+  document.getElementById('noteScanText').textContent = scan;
+  document.getElementById('noteItems').replaceChildren(...notes.map(n => {
+    const line = document.createElement('div'), lead = document.createElement('strong');
+    lead.className = n.cls;
+    lead.textContent = n.lead;
+    line.append(lead, ' ' + n.text);
+    return line;
+  }));
+}
+function toggleNotes(open) {
+  const btn = document.getElementById('noteToggle');
+  document.getElementById('noteBody').hidden = !open;
+  btn.title = open ? 'Hide rung notes' : 'Show rung notes';
+  btn.setAttribute('aria-label', btn.title);
+  btn.setAttribute('aria-expanded', String(open));
+  btn.querySelector('path').setAttribute('d', open ? 'M4 7L10 13L16 7' : 'M4 13L10 7L16 13');
+  try { localStorage.setItem('plcNotesHidden', open ? '0' : '1'); } catch (e) {}
+  notesShown = '';
+  renderNotes();
 }
 
 // ---------------------------------------------------------------- cursor
@@ -2680,7 +2779,13 @@ function renderDevices() {
         x.onclick = () => removeDevice(addr);
         controls.append(x);
       }
-      return { addr, preset: d.preset, row, value, btn };
+      let bar = null;
+      if (isTimeOrCount(addr) && d.preset) {
+        const track = part('io-bar', '');
+        track.setAttribute('aria-hidden', 'true');
+        bar = part('', '', track);
+      }
+      return { addr, preset: d.preset, row, value, btn, bar };
     });
     document.getElementById('ioRows').replaceChildren(...deviceRows.map(r => r.row));
     document.getElementById('ioRows').hidden = !deviceRows.length;
@@ -2692,6 +2797,7 @@ function renderDevices() {
     const text = type === 'C' ? acc + (r.preset ? '/' + r.preset : '') : type === 'T' ? (acc / 1000).toFixed(1) + ' s' : on ? 'ON' : 'OFF';
     if (r.value.textContent !== text) r.value.textContent = text;
     r.value.classList.toggle('on', on);
+    if (r.bar) r.bar.style.width = Math.min(100, acc / (r.preset * (type === 'T' ? 1000 : 1)) * 100) + '%';
     if (r.btn) r.btn.classList.toggle('held', on);
   }
 }
@@ -3082,21 +3188,29 @@ function updateSimDisplay() {
 // 9. RUN / STOP
 // ================================================================
 function toggleRun() {
-  const btn = document.getElementById('runBtn');
   plcRunning = !plcRunning;
   clearInterval(scanInterval);
   clearDevices(SCENES[currentAnim].toggles);   // outputs, relays, timers and counters start from zero
   if (plcRunning) scanInterval = setInterval(scanCycle, 100);
   else document.getElementById('scanDot').classList.remove('on');
-  btn.textContent = plcRunning ? 'Stop' : 'Run';
-  btn.classList.toggle('running', plcRunning);
   showMode();
   renderLadder();
   renderDevices();
   updateSimDisplay();
 }
 
+// Both Run buttons: label, colour, icon, and a tooltip that says what a click does now.
+function showRunButtons() {
+  const label = plcRunning ? 'Stop' : 'Run', icon = document.getElementById('runIconBtn'), text = document.getElementById('runBtn');
+  text.title = icon.title = plcRunning ? 'Stop this program and turn all outputs off'
+    : hwConnected ? 'Run this program and drive the connected ESP32' : 'Run this program here. The ESP32 is not connected';
+  text.textContent = icon.querySelector('span').textContent = label;
+  icon.querySelector('path').setAttribute('d', plcRunning ? 'M4 4H18V18H4Z' : 'M5 2L19 11L5 20Z');
+  icon.classList.toggle('running', plcRunning);
+}
+
 function showMode() {
+  showRunButtons();
   const label = document.getElementById('modeLabel');
   label.textContent = plcRunning ? 'Monitor' : 'Editor';
   label.classList.toggle('live', plcRunning);
@@ -3442,6 +3556,7 @@ function setHWStatus(state, msg) {
   if (state === 'error')      { dot.classList.add('error');      text.classList.add('error'); }
   text.textContent = msg;
   text.title = msg;
+  showRunButtons();   // the tooltip depends on the connection
 }
 function shakeInput(id) {
   const el = document.getElementById(id);
@@ -3641,6 +3756,7 @@ document.addEventListener('keydown', e => {
   toggleSide(localStorage.getItem('plcSideHidden') !== '1');
   showMode();
   openProgramById(openId);
+  toggleNotes(localStorage.getItem('plcNotesHidden') !== '1');
   requestAnimationFrame(animLoop);
 })();
 
