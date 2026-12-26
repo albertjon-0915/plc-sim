@@ -25,17 +25,22 @@ This is the only firmware sketch in the repo. Nothing else needs editing: it pic
 
 By default `USE_STATIC_IP` is `1` and the board uses `192.168.1.100`, so enter that in the app. Set `USE_STATIC_IP` to `0` in the sketch for DHCP (then read the IP from the Serial Monitor). Hold the BOOT button (GPIO 0) for 5 s at boot to erase saved WiFi settings.
 
-### 3. Build & Run the Desktop App
+### 3. Install & Run the Desktop App
 
-**Option A — Build a standalone .exe (recommended):**
+**Students — use the installer:**
 
-```bat
-build.bat
-```
+1. Get `PLC-Sim-Setup.exe` from your instructor and double-click it.
+2. If Windows shows "Windows protected your PC", click **More info → Run anyway**. This appears because the installer is not code-signed.
+3. Follow the steps, then open **PLC Sim** from the desktop or Start Menu.
 
-This creates `dist\PLC_Sim_ESP32_Bridge\PLC_Sim_ESP32_Bridge.exe`. Double-click to run; a console window stays open while the app is running.
+Needs 64-bit Windows 10 or 11. Python and admin rights are not required. If WebView2 is missing, the installer downloads it from Microsoft. To uninstall, use **Windows Settings → Apps**.
 
-**Option B — Run from source (from the project root):**
+**Instructors — build the installer:** run `build.bat`, then share the `PLC-Sim-Setup.exe` it creates. Needs Python 3.10+ and [Inno Setup 6](https://jrsoftware.org/isdl.php) (the script offers to install it).
+
+- **Change the icon:** replace `client/files/icon.png` (square, 256×256 or larger looks best) and run `build.bat`.
+- **Release a new version:** increase `AppVersion` in `client/files/installer.iss` and run `build.bat`. Installing it upgrades the old version.
+
+**Developers — run from source (from the project root):**
 
 ```bat
 pip install -r client\files\requirements.txt
@@ -75,17 +80,20 @@ Real ESP32 I/O from an `https://` page depends on the browser:
 
 | Path | Purpose |
 |------|---------|
-| `build.bat` | One-click build script (creates the .exe) |
+| `build.bat` | Builds the app and the installer (`PLC-Sim-Setup.exe`) |
 | `.github/workflows/pages.yml` | Optional GitHub Pages deploy of the browser UI |
 | `client/main.py` | Desktop app (Python + pywebview) |
 | `client/index.html` | Browser UI (ladder editor + simulation) |
 | `client/assets/` | Local favicon (PNG) |
+| `client/files/installer.iss` | Installer script (Inno Setup) |
+| `client/files/icon.png` | App and installer icon |
+| `client/files/make_icon.py` | Converts the icon during the build |
 | `client/files/build.spec` | PyInstaller build config |
 | `client/files/requirements.txt` | Python dependencies |
 | `src/main/main.ino` | ESP32 firmware (Arduino sketch folder) |
 | `docs/CHANGELOG.md` | Firmware version history |
 
-`venv/`, `build/`, `dist/`, `*.exe` and build-script output are gitignored.
+`venv/`, `build/`, `*.exe` and build-script output are gitignored.
 
 To check firmware changes without hardware:
 

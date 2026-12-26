@@ -1,9 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
 """PyInstaller spec for PLC Sim ESP32 Bridge (single-file build).
 
-Build from the project root:  pyinstaller client/files/build.spec
-PyInstaller writes dist/PLC_Sim_ESP32_Bridge.exe; build.bat then copies
-index.html and assets/ next to that exe into dist/PLC_Sim_ESP32_Bridge/.
+Run build.bat rather than calling PyInstaller directly: it makes the
+icon first and passes --distpath client, so the exe lands next to the index.html and assets/ it uses.
 
 SPECPATH is injected by PyInstaller (absolute path of this spec's directory).
 """
@@ -17,8 +16,8 @@ a = Analysis(
     [os.path.join(client_dir, "main.py")],
     pathex=[client_dir],
     binaries=[],
-    # Embedded as a fallback; build.bat also copies these files next to the
-    # exe, and get_base_dir() in main.py prefers those external copies.
+    # Embedded as a fallback; get_base_dir() in main.py prefers the
+    # index.html and assets/ next to the exe in client/.
     datas=[
         (os.path.join(client_dir, "index.html"), "."),
         (os.path.join(client_dir, "assets"), "assets"),
@@ -43,6 +42,6 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,
-    console=True,   # error messages use input(); keep the console visible
-    icon=None,
+    console=False,  # no terminal window; main.py shows errors in dialogs
+    icon=os.path.join(project_root, "build", "icon.ico"),  # from make_icon.py
 )

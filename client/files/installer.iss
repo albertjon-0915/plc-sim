@@ -1,0 +1,87 @@
+; Inno Setup script for PLC-Sim-Setup.exe. Compiled by build.bat, after the app
+; and build\icon.ico exist. Paths are relative to this file.
+
+#define AppName "PLC Sim"
+; Increase this for every release.
+#define AppVersion "3.0.0"
+#define AppExe "PLC_Sim_ESP32_Bridge.exe"
+
+[Setup]
+; Never change AppId: Windows uses it to recognise upgrades.
+AppId={{7E0B6C52-93B4-4E0D-8C1F-2A5D7F3B9E61}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppPublisher=PICKETTECH
+VersionInfoVersion={#AppVersion}
+; Per-user install, so students need no admin rights.
+PrivilegesRequired=lowest
+DefaultDirName={autopf}\{#AppName}
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0
+; Same name as APP_MUTEX in client\main.py.
+AppMutex=PLC_Sim_ESP32_Bridge_Running
+SetupIconFile=..\..\build\icon.ico
+UninstallDisplayIcon={app}\{#AppExe}
+UninstallDisplayName={#AppName}
+WizardStyle=modern
+OutputDir=..\..
+OutputBaseFilename=PLC-Sim-Setup
+
+[Tasks]
+Name: "desktopicon"; Description: "Create a &desktop shortcut"
+
+[Files]
+; The exe already contains index.html and assets.
+Source: "..\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\{#AppExe}"; Description: "Open {#AppName} now"; Flags: nowait postinstall skipifsilent
+
+[Code]
+const
+  WebView2Key = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+  WebView2Url = 'https://go.microsoft.com/fwlink/p/?LinkId=2124703';
+
+function HasVersion(RootKey: Integer; Key: String): Boolean;
+var
+  Version: String;
+begin
+  Result := RegQueryStringValue(RootKey, Key, 'pv', Version)
+    and (Version <> '') and (Version <> '0.0.0.0');
+end;
+
+function WebView2Installed: Boolean;
+begin
+  Result := HasVersion(HKLM32, 'SOFTWARE\' + WebView2Key)
+    or HasVersion(HKCU, 'Software\' + WebView2Key);
+end;
+
+{ Returning text stops the install and shows that text. }
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ExitCode: Integer;
+begin
+  Result := '';
+  if WebView2Installed then
+    Exit;
+  WizardForm.PreparingLabel.Caption := 'Installing Microsoft Edge WebView2, which shows the app window...';
+  WizardForm.PreparingLabel.Visible := True;
+  WizardForm.Refresh;
+  try
+    DownloadTemporaryFile(WebView2Url, 'WebView2Setup.exe', '', nil);
+    Exec(ExpandConstant('{tmp}\WebView2Setup.exe'), '/silent /install', '',
+      SW_HIDE, ewWaitUntilTerminated, ExitCode);
+  except
+    Log(GetExceptionMessage);
+  end;
+  if not WebView2Installed then
+    Result := '{#AppName} needs Microsoft Edge WebView2, which could not be installed.' + #13#10#13#10
+      + 'Check your internet connection and run this setup again.';
+end;

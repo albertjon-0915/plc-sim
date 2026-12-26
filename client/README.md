@@ -10,6 +10,10 @@ root: see [../README.md](../README.md).
 | `main.py` | Serves `index.html` over localhost and opens it in pywebview |
 | `index.html` | Browser UI: ladder editor, simulation, help and firmware guides |
 | `assets/pickettechlogo.png` | Local favicon used by `index.html` |
+| `PLC_Sim_ESP32_Bridge.exe` | The built app (created by `build.bat`, not committed) |
+| `files/installer.iss` | Inno Setup script for `PLC-Sim-Setup.exe`; holds the app version |
+| `files/icon.png` | App and installer icon; replace it to change the icon |
+| `files/make_icon.py` | Converts `icon.png` to `.ico` during the build |
 | `files/build.spec` | PyInstaller single-file build config |
 | `files/requirements.txt` | Python dependencies (used by `build.bat` and source mode) |
 
@@ -22,8 +26,8 @@ pip install -r client\files\requirements.txt
 python client\main.py
 ```
 
-## Build the .exe
+## Build the app and installer
 
-From the **project root**: `build.bat`. It copies `index.html` and `assets/`
-next to the exe in `dist\PLC_Sim_ESP32_Bridge\`, because the app loads them
-from its own folder at runtime.
+From the **project root**: `build.bat`. It writes the installer,
+`PLC-Sim-Setup.exe`, to the project root. The exe is written to this folder and loads the `index.html` and `assets/`
+beside it, so UI edits show up without a rebuild.

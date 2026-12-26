@@ -9,19 +9,24 @@ Usage (from the project root):
     python client/main.py
 
 Built app:
-    dist\\PLC_Sim_ESP32_Bridge\\PLC_Sim_ESP32_Bridge.exe
-    (a console window stays open while the app runs)
+    client\\PLC_Sim_ESP32_Bridge.exe  (made by build.bat)
+
+The built app has no console, so sys.stdout and sys.stderr are None there:
+report problems with show_error(), not print().
 """
 
+import ctypes
 import os
 import sys
 import threading
 import webview
+from functools import partial
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from socketserver import ThreadingMixIn
 
 PORT = 8080
 WINDOW_TITLE = "PLC Sim ESP32 Bridge"
+APP_MUTEX = "PLC_Sim_ESP32_Bridge_Running"  # same name as AppMutex in installer.iss
 
 
 def get_base_dir():
@@ -35,13 +40,38 @@ def get_base_dir():
     return os.path.dirname(os.path.abspath(__file__))
 
 
-class SilentHTTPServer(ThreadingMixIn, HTTPServer):
-    """Threaded static file server without request logging."""
+class LocalHTTPServer(ThreadingMixIn, HTTPServer):
+    """Threaded static file server."""
 
     daemon_threads = True
+    # On Windows, address reuse lets two running copies share the port. Turn it
+    # off so a second copy fails to bind and we can detect it.
+    allow_reuse_address = False
 
-    def log_request(self, *args, **kwargs):
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    """Static file handler without logging (stderr is None without a console)."""
+
+    def log_message(self, *args):
         pass
+
+
+def show_error(message):
+    """Show an error dialog."""
+    ctypes.windll.user32.MessageBoxW(None, message, WINDOW_TITLE, 0x10)
+
+
+def focus_running_app():
+    """Bring an already open app window to the front. False if there is none."""
+    user32 = ctypes.windll.user32
+    user32.FindWindowW.restype = ctypes.c_void_p
+    hwnd = ctypes.c_void_p(user32.FindWindowW(None, WINDOW_TITLE))
+    if not hwnd:
+        return False
+    if user32.IsIconic(hwnd):
+        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+    user32.SetForegroundWindow(hwnd)
+    return True
 
 
 def main():
@@ -49,24 +79,26 @@ def main():
     html_path = os.path.join(base_dir, "index.html")
 
     if not os.path.exists(html_path):
-        print(f"\nERROR: index.html not found at {html_path}")
-        print("Run the .exe from its folder (which also contains index.html and assets/).")
-        input("Press Enter to exit...")
+        show_error(f"index.html was not found at:\n{html_path}\n\nPlease reinstall PLC Sim.")
         sys.exit(1)
 
-    # SimpleHTTPRequestHandler serves the current working directory.
-    os.chdir(base_dir)
+    # Lets the installer see that the app is open. Windows frees it on exit.
+    ctypes.windll.kernel32.CreateMutexW(None, False, APP_MUTEX)
+
+    # Pass the folder instead of using os.chdir(): WebView2 processes inherit the
+    # working directory and could keep PyInstaller's temp folder from being deleted.
+    handler = partial(QuietHandler, directory=base_dir)
     url = f"http://127.0.0.1:{PORT}"
 
-    print(f"\n  {WINDOW_TITLE}")
-    print(f"  Serving {html_path} at {url}\n")
-
     try:
-        server = SilentHTTPServer(("127.0.0.1", PORT), SimpleHTTPRequestHandler)
+        server = LocalHTTPServer(("127.0.0.1", PORT), handler)
     except OSError as exc:
-        print(f"ERROR: cannot start the local server on port {PORT}: {exc}")
-        print("Close the other PLC Sim window (or the app using port 8080) and try again.")
-        input("Press Enter to exit...")
+        if focus_running_app():
+            return
+        show_error(
+            f"Another program is using port {PORT}, which this app needs.\n"
+            f"Close that program and try again.\n\n{exc}"
+        )
         sys.exit(1)
 
     server_thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -84,9 +116,10 @@ def main():
         )
         webview.start()
     except Exception as exc:
-        print(f"\nERROR starting the window: {exc}")
-        print("\nIf WebView2 is missing, install the Edge WebView2 Runtime.")
-        input("Press Enter to exit...")
+        show_error(
+            f"The app window could not be opened:\n{exc}\n\n"
+            "If WebView2 is missing, reinstall PLC Sim."
+        )
         sys.exit(1)
     finally:
         server.shutdown()
