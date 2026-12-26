@@ -1,5 +1,24 @@
 # Changelog — PLC Sim ESP32 Bridge
 
+## v3.1 (2026-12-26)
+
+### Fixed
+- **ESP32-C3 erased its WiFi and restarted on every boot.** The reset button was
+  GPIO 0 on all boards, but on the C3 GPIO 0 is output Q0.0: switched off, it
+  reads LOW, like a held button. The C3 now uses its real BOOT button, GPIO 9
+- Board unreachable on networks other than `192.168.1.x`: the static IP is now
+  used only if the router works in that range, otherwise DHCP is kept
+- ESP32-C3 WiFi transmit power lowered, as in the v2.2 sketch, to prevent brownouts
+- Two connected apps could drive the outputs at once; only the newest one does now
+
+### Changed
+- WiFi reset: hold BOOT for 5 s while the board runs and PLC Sim is disconnected.
+  Holding it at power-on starts the chip's upload mode instead of the sketch
+- The Serial Monitor repeats the IP address until PLC Sim connects
+- The setup portal stays open while a phone is connected to it
+
+---
+
 ## v3.0 (2026-12-23)
 
 ### Removed

@@ -1,5 +1,5 @@
 /*
- * PLC Sim ESP32 Bridge — firmware v3.0
+ * PLC Sim ESP32 Bridge — firmware v3.1
  * PLC SIM · https://plc-sim.dev
  * Source: https://github.com/albertjon-0915/plc-sim
  *
@@ -21,7 +21,8 @@
  *   2. Look for AP "PLC-SIM-Setup" on your phone/laptop Wi-Fi.
  *   3. Connect → opens captive portal (auto-redirect to setup page).
  *   4. Enter SSID & password → Save → board reboots into PLC mode.
- *   To change WiFi later: hold BUTTON (GPIO 0) for 5 s at boot → resets config.
+ *   To change WiFi later: with PLC Sim disconnected, hold the BOOT button for 5 s
+ *   while the board is running. It erases the saved WiFi and restarts.
  *
  * SAFETY
  *   Training use only. Outputs switch OFF if browser stops sending
@@ -34,6 +35,8 @@
 
 // --- Network mode ----------------------------------------------------------
 #define USE_STATIC_IP     1   // 1 = static IP, 0 = DHCP
+                              // If the router uses another range than STATIC_GW, the board
+                              // keeps its DHCP address: read it in the Serial Monitor.
 
 // --- Static IP settings (only used when USE_STATIC_IP == 1) ---------------
 const IPAddress STATIC_IP    = IPAddress(192, 168, 1, 100);
@@ -48,13 +51,12 @@ const uint16_t WS_PORT = 81;          // ws://<ip>:81/plc
 // How long to wait in Access Point mode before switching back to STA.
 const unsigned WM_TIMEOUT_S = 120;
 
-// --- Button pin for factory reset (set to -1 to disable) ------------------
-const int RESET_BUTTON_PIN = 0;       // GPIO 0 = BOOT button on most boards
-const unsigned RESET_HOLD_MS = 5000;  // Hold duration to trigger WiFi reset
+// --- WiFi reset: how long to hold the BOOT button --------------------------
+const unsigned long RESET_HOLD_MS = 5000;
 
 // ===========================================================================
 
-#define FW_VERSION "3.0"
+#define FW_VERSION "3.1"
 
 #include <WiFi.h>
 #include <WebSocketsServer.h>
@@ -63,6 +65,8 @@ const unsigned RESET_HOLD_MS = 5000;  // Hold duration to trigger WiFi reset
 // ---------------------------------------------------------------------------
 // Pin maps — safe for each ESP32 variant
 // Every board exposes 8 addresses; unused pins are marked -1 in IN_PINS.
+// BOOT_BUTTON must never be one of the OUT_PINS: an output that is off reads LOW,
+// which looks like a held button.
 const int NUM_IO = 8;
 // ===========================================================================
 
@@ -76,6 +80,7 @@ const int NUM_IO = 8;
   const int OUT_PINS[NUM_IO]  = { 0, 1, 3, 4, 5, 6, 7, 10 };
   const int ONBOARD_LED    = 8;
   const int ONBOARD_LED_ON = LOW;
+  const int BOOT_BUTTON    = 9;     // also I0.0. GPIO 0 is Q0.0 on this chip.
 
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
   const char* BOARD_NAME = "ESP32-S3";
@@ -83,6 +88,7 @@ const int NUM_IO = 8;
   const int OUT_PINS[NUM_IO]  = { 8, 9, 10, 11, 12, 13, 14, 21 };
   const int ONBOARD_LED    = -1;
   const int ONBOARD_LED_ON = HIGH;
+  const int BOOT_BUTTON    = 0;
 
 #else
   // Classic ESP32 DevKit (WROOM-32)
@@ -91,6 +97,7 @@ const int NUM_IO = 8;
   const int OUT_PINS[NUM_IO]  = { 23, 22, 21, 19, 18, 17, 16, 15 };
   const int ONBOARD_LED    = 2;
   const int ONBOARD_LED_ON = HIGH;
+  const int BOOT_BUTTON    = 0;
 #endif
 
 const char* IN_ADDR[NUM_IO] = { "I0.0", "I0.1", "I0.2", "I0.3", "I0.4", "I0.5", "I0.6", "I0.7" };
@@ -104,9 +111,12 @@ int wsClient     = -1;
 
 unsigned long lastRx     = 0;
 unsigned long lastReport = 0;
+unsigned long lastIpPrint = 0;
+unsigned long bootHeldSince = 0;   // 0 = not held
 
 const unsigned long LINK_TIMEOUT_MS = 1500;
 const unsigned long INPUT_REPORT_MS = 50;
+const unsigned long IP_PRINT_MS     = 10000;
 
 // ===========================================================================
 // Helpers
@@ -159,13 +169,13 @@ void handleMessage(const String& msg) {
 // ===========================================================================
 
 void onWsEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
-  (void)num;
   if (type == WStype_CONNECTED) {
     wsClient = num;
     sendWsText(helloJson());
   } else if (type == WStype_DISCONNECTED) {
     if (num == (uint8_t)wsClient) { wsClient = -1; allOutputsOff(); }
-  } else if (type == WStype_TEXT) {
+  } else if (type == WStype_TEXT && num == (uint8_t)wsClient) {
+    // Only the newest connection drives the outputs, never two at once.
     String msg;
     msg.reserve(length);
     for (size_t i = 0; i < length; i++) msg += (char)payload[i];
@@ -174,13 +184,57 @@ void onWsEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
 }
 
 // ===========================================================================
+// WiFi
+// ===========================================================================
+
+// The small antenna and regulator of C3 boards fail at full transmit power.
+// Set again on every start, because the setup portal restarts the radio.
+void limitTxPower(arduino_event_id_t event, arduino_event_info_t info) {
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
+  if (event == ARDUINO_EVENT_WIFI_STA_START || event == ARDUINO_EVENT_WIFI_AP_START)
+    WiFi.setTxPower(WIFI_POWER_8_5dBm);
+#endif
+}
+
+// Use STATIC_IP only if the router works in that range; anywhere else nobody
+// could reach the board.
+void applyStaticIp() {
+#if USE_STATIC_IP
+  uint32_t mask = (uint32_t)STATIC_SUBNET;
+  if (((uint32_t)WiFi.gatewayIP() & mask) == ((uint32_t)STATIC_GW & mask)) {
+    WiFi.config(STATIC_IP, STATIC_GW, STATIC_SUBNET, STATIC_DNS);
+  } else {
+    Serial.println("Router uses another address range: keeping the DHCP address.");
+  }
+#endif
+}
+
+void printAddress() {
+  Serial.print("Ready. Enter this IP in PLC Sim: ");
+  Serial.println(WiFi.localIP());
+}
+
+// Hold BOOT for RESET_HOLD_MS to erase the saved WiFi. Ignored while PLC Sim is
+// connected, because on the C3 this button is also input I0.0.
+void checkWifiReset(unsigned long now) {
+  if (wsClient >= 0 || digitalRead(BOOT_BUTTON) != LOW) { bootHeldSince = 0; return; }
+  if (bootHeldSince == 0) bootHeldSince = now;
+  if (now - bootHeldSince < RESET_HOLD_MS) return;
+  Serial.println("BOOT held: erasing the saved WiFi and restarting.");
+  WiFiManager wm;
+  wm.resetSettings();
+  delay(500);
+  ESP.restart();
+}
+
+// ===========================================================================
 // Setup
 // ===========================================================================
 
 void setup() {
   Serial.begin(115200);   // debug output only; no serial PLC data bridge
-  pinMode(RESET_BUTTON_PIN, INPUT_PULLUP);
 
+  pinMode(BOOT_BUTTON, INPUT_PULLUP);
   for (int i = 0; i < NUM_IO; i++) {
     if (IN_PINS[i]  >= 0) pinMode(IN_PINS[i],  INPUT_PULLUP);
     if (OUT_PINS[i] >= 0) pinMode(OUT_PINS[i], OUTPUT);
@@ -189,62 +243,34 @@ void setup() {
   allOutputsOff();
   delay(200);
 
-  // ---- Factory reset: hold BOOT (LOW with INPUT_PULLUP) for 5 s ------------
-  unsigned long heldFor = 0;
-  while (heldFor < RESET_HOLD_MS && digitalRead(RESET_BUTTON_PIN) == LOW) {
-    delay(50);
-    heldFor += 50;
-  }
-  if (heldFor >= RESET_HOLD_MS) {
-    Serial.println("Factory reset: erasing saved WiFi settings");
-    WiFiManager wm;
-    wm.resetSettings();
+  Serial.println();
+  Serial.print("PLC Sim firmware "); Serial.print(FW_VERSION);
+  Serial.print(" on "); Serial.println(BOARD_NAME);
+
+  // ---- Connect to the saved network, or open the setup portal --------------
+  WiFi.onEvent(limitTxPower);
+  WiFiManager wm;
+  wm.setConnectTimeout(20);             // try the saved network for 20 s
+  wm.setConfigPortalTimeout(WM_TIMEOUT_S);
+  wm.setAPClientCheck(true);            // no timeout while a phone is in the portal
+  wm.setMinimumSignalQuality(30);       // filter weak networks
+  wm.setBreakAfterConfig(true);         // leave the portal after saving
+  wm.setDebugOutput(true);              // debug messages go to Serial
+
+  if (!wm.autoConnect("PLC-SIM-Setup")) {
+    Serial.println("Not connected. Restarting to try again.");
+    delay(1000);
     ESP.restart();
   }
 
-  // ---- Configure WiFiManager -----------------------------------------------
-  WiFiManager wm;
-  wm.setConnectTimeout(10);             // try each saved network for 10 s
-  wm.setConfigPortalTimeout(WM_TIMEOUT_S);
-  wm.setMinimumSignalQuality(30);       // filter weak networks
-  wm.setBreakAfterConfig(true);         // stop AP after saving so it won't loop
-  wm.setClass("inline");                // cleaner captive portal HTML
-
-  wm.setDebugOutput(true);              // debug messages go to Serial
-
-  // ---- Attempt to connect to known network ---------------------------------
-  if (!wm.autoConnect("PLC-SIM-Setup")) {
-    Serial.println("No saved WiFi found. Keeping the setup portal open.");
-    delay(2000);
-    wm.startWebPortal();
-    wm.process();                       // keep portal alive
-    wm.stopWebPortal();
-    ESP.restart();                      // retry after portal closes
-  }
-
-  // ---- Configured & connected =============================================
-  delay(500);
-
-  // Apply the static IP if requested (otherwise keep WiFiManager's DHCP lease)
-#if USE_STATIC_IP
-  WiFi.config(STATIC_IP, STATIC_GW, STATIC_SUBNET, STATIC_DNS);
-  WiFi.reconnect();
-  delay(1000);
-#endif
-
-  String ipStr = WiFi.localIP().toString();
-  Serial.println();
-  Serial.print("WiFi connected. IP: "); Serial.println(ipStr);
-  Serial.print("Board:  "); Serial.println(BOARD_NAME);
-  Serial.print("Firmware: "); Serial.println(FW_VERSION);
-  Serial.println();
+  applyStaticIp();
+  printAddress();
 
   // ---- Start WebSocket server ----------------------------------------------
   ws.begin();
   ws.onEvent(onWsEvent);
 
-  lastRx      = millis();
-  lastReport  = millis();
+  lastRx = lastReport = lastIpPrint = millis();
 }
 
 // ===========================================================================
@@ -260,14 +286,19 @@ void loop() {
   // Report inputs at fixed interval
   if (now - lastReport >= INPUT_REPORT_MS) {
     lastReport = now;
-    String j = inputsJson();
-    sendWsText(j);
+    sendWsText(inputsJson());
   }
 
   // Safety timeout — cut outputs if browser goes silent
-  if (now - lastRx > LINK_TIMEOUT_MS && wsClient >= 0) {
-    allOutputsOff();
+  if (now - lastRx > LINK_TIMEOUT_MS) allOutputsOff();
+
+  // Repeat the address until PLC Sim connects, for a Serial Monitor opened late
+  if (wsClient < 0 && now - lastIpPrint >= IP_PRINT_MS) {
+    lastIpPrint = now;
+    printAddress();
   }
+
+  checkWifiReset(now);
 
   // Small yield to keep RTOS happy
   delay(1);

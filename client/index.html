@@ -1325,7 +1325,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 <div id="fw-overlay" onclick="closeFWModal()">
   <div id="fw-modal" data-board="c3" onclick="event.stopPropagation()" role="dialog" aria-label="ESP32 setup guide">
     <div id="fw-modal-header">
-      <h2>// ESP32 SETUP · FIRMWARE v3.0</h2>
+      <h2>// ESP32 SETUP · FIRMWARE v3.1</h2>
       <button id="fw-close-btn" onclick="closeFWModal()">✕ CLOSE</button>
     </div>
     <div id="fw-tabs" role="tablist" aria-label="Setup steps">
@@ -1367,7 +1367,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <div class="fw-h">Connect</div>
         <ol class="fw-steps">
           <li>On first boot, join the <strong>PLC-SIM-Setup</strong> Wi-Fi network and enter your WiFi credentials in the captive portal (step 4).</li>
-          <li>In the ESP32 bar, choose <strong>WI-FI</strong>, enter the ESP32 IP (default <span class="fw-chip">192.168.1.100</span>), and press <strong>Connect</strong>.</li>
+          <li>In the ESP32 bar, choose <strong>WI-FI</strong>, enter the ESP32 IP (<span class="fw-chip">192.168.1.100</span>, or the one shown in the Serial Monitor), and press <strong>Connect</strong>.</li>
           <li>The dot turns green: <strong style="color:var(--green)">HARDWARE LIVE</strong>.</li>
           <li class="fb" data-show="c3">Press <strong>Blink test</strong>, then <strong>Run</strong>. The blue on-board LED flashes once a second. Press the <strong>BOOT</strong> button and <strong>I0.0</strong> turns on in the device monitor. Your board works, with nothing wired to it.</li>
           <li class="fb" data-show="esp32">Press <strong>Blink test</strong>, then <strong>Run</strong>. The on-board LED flashes once a second. Your board works.</li>
@@ -1397,7 +1397,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <div class="fw-next"><button type="button" class="fw-nav-btn" onclick="switchFWTab('start')">← Quick start</button><span style="flex:1"></span><button type="button" class="fw-nav-btn primary" onclick="switchFWTab('firmware')">Next: Firmware →</button></div></div>
 
       <div class="fw-section" id="fw-firmware">
-        <div class="fw-h">PLC Sim ESP32 Bridge · v3.0 (Wi-Fi only)</div>
+        <div class="fw-h">PLC Sim ESP32 Bridge · v3.1 (Wi-Fi only)</div>
         <p style="margin-bottom:10px;">This is the firmware in <span class="fw-chip">src/main/main.ino</span>. It needs the <strong>WebSockets</strong> and <strong>WiFiManager</strong> libraries, and picks the right pins from <strong>Tools → Board</strong>. Edit <span class="fw-chip">USE_STATIC_IP</span> only if you want DHCP instead of the default fixed address. There is no USB/serial mode.</p>
         <div class="fw-code-wrap">
           <button class="fw-copy-btn" onclick="copyFW()">COPY</button>
@@ -1405,7 +1405,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <a class="fw-copy-btn fw-gh-btn" href="https://github.com/albertjon-0915/plc-sim" target="_blank" rel="noopener">GITHUB ↗</a>
           <!-- Snapshot of src/main/main.ino — keep in sync when the sketch changes. -->
 <pre class="fw-code" id="fw-code-block">/*
- * PLC Sim ESP32 Bridge — firmware v3.0
+ * PLC Sim ESP32 Bridge — firmware v3.1
  * PLC SIM · https://plc-sim.dev
  * Source: https://github.com/albertjon-0915/plc-sim
  *
@@ -1427,7 +1427,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
  *   2. Look for AP "PLC-SIM-Setup" on your phone/laptop Wi-Fi.
  *   3. Connect → opens captive portal (auto-redirect to setup page).
  *   4. Enter SSID &amp; password → Save → board reboots into PLC mode.
- *   To change WiFi later: hold BUTTON (GPIO 0) for 5 s at boot → resets config.
+ *   To change WiFi later: with PLC Sim disconnected, hold the BOOT button for 5 s
+ *   while the board is running. It erases the saved WiFi and restarts.
  *
  * SAFETY
  *   Training use only. Outputs switch OFF if browser stops sending
@@ -1440,6 +1441,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 
 // --- Network mode ----------------------------------------------------------
 #define USE_STATIC_IP     1   // 1 = static IP, 0 = DHCP
+                              // If the router uses another range than STATIC_GW, the board
+                              // keeps its DHCP address: read it in the Serial Monitor.
 
 // --- Static IP settings (only used when USE_STATIC_IP == 1) ---------------
 const IPAddress STATIC_IP    = IPAddress(192, 168, 1, 100);
@@ -1454,13 +1457,12 @@ const uint16_t WS_PORT = 81;          // ws://&lt;ip&gt;:81/plc
 // How long to wait in Access Point mode before switching back to STA.
 const unsigned WM_TIMEOUT_S = 120;
 
-// --- Button pin for factory reset (set to -1 to disable) ------------------
-const int RESET_BUTTON_PIN = 0;       // GPIO 0 = BOOT button on most boards
-const unsigned RESET_HOLD_MS = 5000;  // Hold duration to trigger WiFi reset
+// --- WiFi reset: how long to hold the BOOT button --------------------------
+const unsigned long RESET_HOLD_MS = 5000;
 
 // ===========================================================================
 
-#define FW_VERSION "3.0"
+#define FW_VERSION "3.1"
 
 #include &lt;WiFi.h&gt;
 #include &lt;WebSocketsServer.h&gt;
@@ -1469,6 +1471,8 @@ const unsigned RESET_HOLD_MS = 5000;  // Hold duration to trigger WiFi reset
 // ---------------------------------------------------------------------------
 // Pin maps — safe for each ESP32 variant
 // Every board exposes 8 addresses; unused pins are marked -1 in IN_PINS.
+// BOOT_BUTTON must never be one of the OUT_PINS: an output that is off reads LOW,
+// which looks like a held button.
 const int NUM_IO = 8;
 // ===========================================================================
 
@@ -1482,6 +1486,7 @@ const int NUM_IO = 8;
   const int OUT_PINS[NUM_IO]  = { 0, 1, 3, 4, 5, 6, 7, 10 };
   const int ONBOARD_LED    = 8;
   const int ONBOARD_LED_ON = LOW;
+  const int BOOT_BUTTON    = 9;     // also I0.0. GPIO 0 is Q0.0 on this chip.
 
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
   const char* BOARD_NAME = "ESP32-S3";
@@ -1489,6 +1494,7 @@ const int NUM_IO = 8;
   const int OUT_PINS[NUM_IO]  = { 8, 9, 10, 11, 12, 13, 14, 21 };
   const int ONBOARD_LED    = -1;
   const int ONBOARD_LED_ON = HIGH;
+  const int BOOT_BUTTON    = 0;
 
 #else
   // Classic ESP32 DevKit (WROOM-32)
@@ -1497,6 +1503,7 @@ const int NUM_IO = 8;
   const int OUT_PINS[NUM_IO]  = { 23, 22, 21, 19, 18, 17, 16, 15 };
   const int ONBOARD_LED    = 2;
   const int ONBOARD_LED_ON = HIGH;
+  const int BOOT_BUTTON    = 0;
 #endif
 
 const char* IN_ADDR[NUM_IO] = { "I0.0", "I0.1", "I0.2", "I0.3", "I0.4", "I0.5", "I0.6", "I0.7" };
@@ -1510,9 +1517,12 @@ int wsClient     = -1;
 
 unsigned long lastRx     = 0;
 unsigned long lastReport = 0;
+unsigned long lastIpPrint = 0;
+unsigned long bootHeldSince = 0;   // 0 = not held
 
 const unsigned long LINK_TIMEOUT_MS = 1500;
 const unsigned long INPUT_REPORT_MS = 50;
+const unsigned long IP_PRINT_MS     = 10000;
 
 // ===========================================================================
 // Helpers
@@ -1565,13 +1575,13 @@ void handleMessage(const String&amp; msg) {
 // ===========================================================================
 
 void onWsEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
-  (void)num;
   if (type == WStype_CONNECTED) {
     wsClient = num;
     sendWsText(helloJson());
   } else if (type == WStype_DISCONNECTED) {
     if (num == (uint8_t)wsClient) { wsClient = -1; allOutputsOff(); }
-  } else if (type == WStype_TEXT) {
+  } else if (type == WStype_TEXT &amp;&amp; num == (uint8_t)wsClient) {
+    // Only the newest connection drives the outputs, never two at once.
     String msg;
     msg.reserve(length);
     for (size_t i = 0; i &lt; length; i++) msg += (char)payload[i];
@@ -1580,13 +1590,57 @@ void onWsEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
 }
 
 // ===========================================================================
+// WiFi
+// ===========================================================================
+
+// The small antenna and regulator of C3 boards fail at full transmit power.
+// Set again on every start, because the setup portal restarts the radio.
+void limitTxPower(arduino_event_id_t event, arduino_event_info_t info) {
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
+  if (event == ARDUINO_EVENT_WIFI_STA_START || event == ARDUINO_EVENT_WIFI_AP_START)
+    WiFi.setTxPower(WIFI_POWER_8_5dBm);
+#endif
+}
+
+// Use STATIC_IP only if the router works in that range; anywhere else nobody
+// could reach the board.
+void applyStaticIp() {
+#if USE_STATIC_IP
+  uint32_t mask = (uint32_t)STATIC_SUBNET;
+  if (((uint32_t)WiFi.gatewayIP() &amp; mask) == ((uint32_t)STATIC_GW &amp; mask)) {
+    WiFi.config(STATIC_IP, STATIC_GW, STATIC_SUBNET, STATIC_DNS);
+  } else {
+    Serial.println("Router uses another address range: keeping the DHCP address.");
+  }
+#endif
+}
+
+void printAddress() {
+  Serial.print("Ready. Enter this IP in PLC Sim: ");
+  Serial.println(WiFi.localIP());
+}
+
+// Hold BOOT for RESET_HOLD_MS to erase the saved WiFi. Ignored while PLC Sim is
+// connected, because on the C3 this button is also input I0.0.
+void checkWifiReset(unsigned long now) {
+  if (wsClient &gt;= 0 || digitalRead(BOOT_BUTTON) != LOW) { bootHeldSince = 0; return; }
+  if (bootHeldSince == 0) bootHeldSince = now;
+  if (now - bootHeldSince &lt; RESET_HOLD_MS) return;
+  Serial.println("BOOT held: erasing the saved WiFi and restarting.");
+  WiFiManager wm;
+  wm.resetSettings();
+  delay(500);
+  ESP.restart();
+}
+
+// ===========================================================================
 // Setup
 // ===========================================================================
 
 void setup() {
   Serial.begin(115200);   // debug output only; no serial PLC data bridge
-  pinMode(RESET_BUTTON_PIN, INPUT_PULLUP);
 
+  pinMode(BOOT_BUTTON, INPUT_PULLUP);
   for (int i = 0; i &lt; NUM_IO; i++) {
     if (IN_PINS[i]  &gt;= 0) pinMode(IN_PINS[i],  INPUT_PULLUP);
     if (OUT_PINS[i] &gt;= 0) pinMode(OUT_PINS[i], OUTPUT);
@@ -1595,62 +1649,34 @@ void setup() {
   allOutputsOff();
   delay(200);
 
-  // ---- Factory reset: hold BOOT (LOW with INPUT_PULLUP) for 5 s ------------
-  unsigned long heldFor = 0;
-  while (heldFor &lt; RESET_HOLD_MS &amp;&amp; digitalRead(RESET_BUTTON_PIN) == LOW) {
-    delay(50);
-    heldFor += 50;
-  }
-  if (heldFor &gt;= RESET_HOLD_MS) {
-    Serial.println("Factory reset: erasing saved WiFi settings");
-    WiFiManager wm;
-    wm.resetSettings();
+  Serial.println();
+  Serial.print("PLC Sim firmware "); Serial.print(FW_VERSION);
+  Serial.print(" on "); Serial.println(BOARD_NAME);
+
+  // ---- Connect to the saved network, or open the setup portal --------------
+  WiFi.onEvent(limitTxPower);
+  WiFiManager wm;
+  wm.setConnectTimeout(20);             // try the saved network for 20 s
+  wm.setConfigPortalTimeout(WM_TIMEOUT_S);
+  wm.setAPClientCheck(true);            // no timeout while a phone is in the portal
+  wm.setMinimumSignalQuality(30);       // filter weak networks
+  wm.setBreakAfterConfig(true);         // leave the portal after saving
+  wm.setDebugOutput(true);              // debug messages go to Serial
+
+  if (!wm.autoConnect("PLC-SIM-Setup")) {
+    Serial.println("Not connected. Restarting to try again.");
+    delay(1000);
     ESP.restart();
   }
 
-  // ---- Configure WiFiManager -----------------------------------------------
-  WiFiManager wm;
-  wm.setConnectTimeout(10);             // try each saved network for 10 s
-  wm.setConfigPortalTimeout(WM_TIMEOUT_S);
-  wm.setMinimumSignalQuality(30);       // filter weak networks
-  wm.setBreakAfterConfig(true);         // stop AP after saving so it won't loop
-  wm.setClass("inline");                // cleaner captive portal HTML
-
-  wm.setDebugOutput(true);              // debug messages go to Serial
-
-  // ---- Attempt to connect to known network ---------------------------------
-  if (!wm.autoConnect("PLC-SIM-Setup")) {
-    Serial.println("No saved WiFi found. Keeping the setup portal open.");
-    delay(2000);
-    wm.startWebPortal();
-    wm.process();                       // keep portal alive
-    wm.stopWebPortal();
-    ESP.restart();                      // retry after portal closes
-  }
-
-  // ---- Configured &amp; connected =============================================
-  delay(500);
-
-  // Apply the static IP if requested (otherwise keep WiFiManager's DHCP lease)
-#if USE_STATIC_IP
-  WiFi.config(STATIC_IP, STATIC_GW, STATIC_SUBNET, STATIC_DNS);
-  WiFi.reconnect();
-  delay(1000);
-#endif
-
-  String ipStr = WiFi.localIP().toString();
-  Serial.println();
-  Serial.print("WiFi connected. IP: "); Serial.println(ipStr);
-  Serial.print("Board:  "); Serial.println(BOARD_NAME);
-  Serial.print("Firmware: "); Serial.println(FW_VERSION);
-  Serial.println();
+  applyStaticIp();
+  printAddress();
 
   // ---- Start WebSocket server ----------------------------------------------
   ws.begin();
   ws.onEvent(onWsEvent);
 
-  lastRx      = millis();
-  lastReport  = millis();
+  lastRx = lastReport = lastIpPrint = millis();
 }
 
 // ===========================================================================
@@ -1666,14 +1692,19 @@ void loop() {
   // Report inputs at fixed interval
   if (now - lastReport &gt;= INPUT_REPORT_MS) {
     lastReport = now;
-    String j = inputsJson();
-    sendWsText(j);
+    sendWsText(inputsJson());
   }
 
   // Safety timeout — cut outputs if browser goes silent
-  if (now - lastRx &gt; LINK_TIMEOUT_MS &amp;&amp; wsClient &gt;= 0) {
-    allOutputsOff();
+  if (now - lastRx &gt; LINK_TIMEOUT_MS) allOutputsOff();
+
+  // Repeat the address until PLC Sim connects, for a Serial Monitor opened late
+  if (wsClient &lt; 0 &amp;&amp; now - lastIpPrint &gt;= IP_PRINT_MS) {
+    lastIpPrint = now;
+    printAddress();
   }
+
+  checkWifiReset(now);
 
   // Small yield to keep RTOS happy
   delay(1);
@@ -1688,9 +1719,9 @@ void loop() {
         <ol class="fw-steps">
           <li>Connect your phone or laptop to <strong>PLC-SIM-Setup</strong>; the portal opens at <span class="fw-chip">192.168.4.1</span>.</li>
           <li>Enter your network name and password, then save. The board reboots and connects to your WiFi.</li>
-          <li>By default <span class="fw-chip">USE_STATIC_IP 1</span> sets the board to <span class="fw-chip">192.168.1.100</span>. Set it to <span class="fw-chip">0</span> for DHCP, then read the assigned IP from Serial Monitor (115200 baud).</li>
+          <li>The board uses <span class="fw-chip">192.168.1.100</span> if your router works in the 192.168.1.x range. On any other network, such as a phone hotspot, it keeps the address the router gives it: read it in the Serial Monitor (115200 baud).</li>
           <li>In the ESP32 bar, enter that IP, leave port <span class="fw-chip">81</span>, and press <strong>Connect</strong>.</li>
-          <li>To change WiFi later, hold <strong>BOOT</strong> (GPIO 0) for 5 s at power-on to erase the saved settings.</li>
+          <li>To change WiFi later, press <strong>Disconnect</strong> in PLC Sim, then hold <strong>BOOT</strong> on the running board for 5 s. It erases the saved settings and restarts.</li>
         </ol>
         <div class="fw-tip"><div class="fw-tip-icon">⚠</div><div>The desktop app is served over <span class="fw-chip">http://127.0.0.1:8080</span>, so a plain <span class="fw-chip">ws://</span> connection to the board is allowed. On a hosted <span class="fw-chip">https://</span> page, recent Chrome/Edge allow <span class="fw-chip">ws://</span> to a numeric LAN IP after you approve the <strong>Local Network Access</strong> prompt (Site settings → Local network); Firefox/Safari block it, so use the desktop app. Both devices must be on the same network.</div></div>
       <div class="fw-next"><button type="button" class="fw-nav-btn" onclick="switchFWTab('firmware')">← Firmware</button><span style="flex:1"></span><button type="button" class="fw-nav-btn primary" onclick="switchFWTab('help')">Next: Help →</button></div></div>
@@ -1707,10 +1738,10 @@ void loop() {
         <div class="fw-h">Troubleshooting</div>
         <table class="fw-pin-table">
           <tbody><tr><th>Problem</th><th>Fix</th></tr>
-          <tr><td>Can't reach the board</td><td>Check the IP, that both devices are on the same network, and that the board runs the v3.0 firmware.</td></tr>
+          <tr><td>Can't reach the board</td><td>Check the IP, that both devices are on the same network, and that the board runs the v3.1 firmware.</td></tr>
           <tr><td>No reply from board</td><td>Open Serial Monitor (115200 baud): it prints the IP after WiFi connects. Check that port 81 is free.</td></tr>
-          <tr><td>WiFi setup won't open</td><td>Hold BOOT (GPIO 0) for 5 s at power-on to erase saved credentials and restart the portal.</td></tr>
-          <tr><td>"No reply" in the app</td><td>Re-upload the v3.0 firmware from step 3 and check the IP and port in the ESP32 bar.</td></tr>
+          <tr><td>WiFi setup won't open</td><td>Disconnect PLC Sim, then hold BOOT on the running board for 5 s to erase the saved WiFi and open the portal again.</td></tr>
+          <tr><td>"No reply" in the app</td><td>Re-upload the v3.1 firmware from step 3 and check the IP and port in the ESP32 bar.</td></tr>
           <tr><td>Board keeps rebooting</td><td>Wrong pin map for your chip: select the matching board in Tools → Board before uploading. See the <a href="https://github.com/albertjon-0915/plc-sim" target="_blank" rel="noopener" style="color:#1a5fa8">project on GitHub ↗</a>.</td></tr>
           <tr><td>Outputs flicker off</td><td>The tab went into the background, or the safety timeout tripped. Keep the page visible.</td></tr>
           <tr><td>Input always 1</td><td>The button is wired to 3.3 V instead of GND, or the pin is shorted to GND.</td></tr>
@@ -2846,7 +2877,7 @@ function renderEspPanel() {
       <div class="esp-board ${b.cls}">
         <div class="esp-usb"></div>
         <div class="esp-name">${b.name}</div>
-        <div class="esp-chip">${b.chip}<br>PLC Sim<br>fw 2.2</div>
+        <div class="esp-chip">${b.chip}<br>PLC Sim<br>fw 3.1</div>
         <div class="esp-onboard"><div class="esp-smd pwr"><i></i>PWR</div>${blue}${bootBtn}</div>
       </div>
       <div class="esp-io">
@@ -3077,7 +3108,7 @@ function flashScanDot() {
 // v3.0 — real ESP32 I/O over Wi-Fi (WebSocket) only.
 // Single-line JSON objects per WebSocket frame:
 //   browser → ESP32  {"hello":1}   {"outputs":{"Q0.0":1,...}}
-//   ESP32 → browser  {"hello":"PLC-SIM-ESP32","fw":"3.0","board":"ESP32-C3"}  {"inputs":{"I0.0":0,...}}  {"log":"..."}
+//   ESP32 → browser  {"hello":"PLC-SIM-ESP32","fw":"3.1","board":"ESP32-C3"}  {"inputs":{"I0.0":0,...}}  {"log":"..."}
 // The ladder logic always runs in the browser; the ESP32 is remote I/O.
 // ----------------------------------------------------------------
 let hwMode          = 'wifi';
@@ -3175,7 +3206,7 @@ function connectWiFi() {
       hwReconnectTimer = setTimeout(() => { if (!hwConnected && !hwConnecting) connectWiFi(); }, 3000);
     } else if (hwConnecting) {
       hwConnecting = false; resetHWUI();
-      setHWStatus('error', 'Can’t reach the ESP32. Check the IP, that v3.0 firmware is installed, and that you’re on the same network.' + wsHostedHint());
+      setHWStatus('error', 'Can’t reach the ESP32. Check the IP, that the PLC Sim firmware is installed, and that you’re on the same network.' + wsHostedHint());
     }
   };
 }
@@ -3190,7 +3221,7 @@ function hwStartHandshake(via) {
     if (Date.now() - t0 > 7000) {
       clearInterval(hwHelloTimer);
       disconnectHW(true);
-      setHWStatus('error', 'No reply. Is the ESP32 powered on, connected to the same network, and running v3.0+ firmware?');
+      setHWStatus('error', 'No reply. Is the ESP32 powered on, connected to the same network, and running the PLC Sim firmware?');
       return;
     }
     hwSend({ hello: 1 });

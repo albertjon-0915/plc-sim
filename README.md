@@ -23,7 +23,9 @@ This is the only firmware sketch in the repo. Nothing else needs editing: it pic
 2. Connect your phone/computer to the setup AP: **`PLC-SIM-Setup`**.
 3. The captive portal opens (or browse to `192.168.4.1`); enter your network credentials and save.
 
-By default `USE_STATIC_IP` is `1` and the board uses `192.168.1.100`, so enter that in the app. Set `USE_STATIC_IP` to `0` in the sketch for DHCP (then read the IP from the Serial Monitor). Hold the BOOT button (GPIO 0) for 5 s at boot to erase saved WiFi settings.
+The board uses `192.168.1.100` if your router works in the `192.168.1.x` range. On any other network, such as a phone hotspot, it keeps the address the router gives it: read it in the Serial Monitor (115200 baud) and enter that in the app. To force DHCP, set `USE_STATIC_IP` to `0`.
+
+To change the WiFi later, disconnect PLC Sim, then hold the BOOT button on the running board for 5 s.
 
 ### 3. Install & Run the Desktop App
 
