@@ -32,3 +32,6 @@ build/
 
 # Local commit checks (kept on this PC only)
 git-hooks/
+
+# AI assistant rules (kept on this PC only)
+.opencode/
