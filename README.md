@@ -84,13 +84,8 @@ Real ESP32 I/O from an `https://` page depends on the browser:
 | `client/files/requirements.txt` | Python dependencies |
 | `src/main/main.ino` | ESP32 firmware (Arduino sketch folder) |
 | `docs/CHANGELOG.md` | Firmware version history |
-| `git-hooks/` | Pre-commit / post-merge checks |
 
-`venv/`, `build/`, `dist/`, `*.exe` and build-script output are gitignored. Enable the hooks in a fresh clone with:
-
-```bat
-git config core.hooksPath git-hooks
-```
+`venv/`, `build/`, `dist/`, `*.exe` and build-script output are gitignored.
 
 To check firmware changes without hardware:
 

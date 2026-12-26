@@ -29,3 +29,6 @@ build/
 # Arduino IDE saved copies
 *.bak
 *.save
+
+# Local commit checks (kept on this PC only)
+git-hooks/
