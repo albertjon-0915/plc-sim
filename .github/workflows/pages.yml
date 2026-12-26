@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p _site/assets
           cp client/index.html _site/index.html
-          cp client/assets/pickettechlogo.png _site/assets/
+          cp client/assets/itronics-icon.png _site/assets/
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

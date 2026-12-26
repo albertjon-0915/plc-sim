@@ -1,10 +1,13 @@
 ; Inno Setup script for PLC-Sim-Setup.exe. Compiled by build.bat, after the app
-; and build\icon.ico exist. Paths are relative to this file.
+; and the pictures in build\ exist. Paths are relative to this file.
 
 #define AppName "PLC Sim"
 ; Increase this for every release.
-#define AppVersion "3.0.0"
+#define AppVersion "3.0.1"
 #define AppExe "PLC_Sim_ESP32_Bridge.exe"
+; Windows caches icons by file name. A new name per version makes shortcuts
+; show a changed logo right after an upgrade.
+#define ShortcutIcon "PLC-Sim-" + AppVersion + ".ico"
 
 [Setup]
 ; Never change AppId: Windows uses it to recognise upgrades.
@@ -27,19 +30,25 @@ SetupIconFile=..\..\build\icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 WizardStyle=modern
+WizardImageFile=..\..\build\wizard-large.bmp
+WizardSmallImageFile=..\..\build\wizard-small.bmp
 OutputDir=..\..
 OutputBaseFilename=PLC-Sim-Setup
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"
 
+[InstallDelete]
+Type: files; Name: "{app}\PLC-Sim-*.ico"
+
 [Files]
 ; The exe already contains index.html and assets.
 Source: "..\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\build\icon.ico"; DestDir: "{app}"; DestName: "{#ShortcutIcon}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#ShortcutIcon}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#ShortcutIcon}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Open {#AppName} now"; Flags: nowait postinstall skipifsilent

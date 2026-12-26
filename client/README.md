@@ -9,11 +9,10 @@ root: see [../README.md](../README.md).
 |------|---------|
 | `main.py` | Serves `index.html` over localhost and opens it in pywebview |
 | `index.html` | Browser UI: ladder editor, simulation, help and firmware guides |
-| `assets/pickettechlogo.png` | Local favicon used by `index.html` |
+| `assets/itronics-icon.png` | Logo: favicon, app icon and installer; replace it to change them all |
 | `PLC_Sim_ESP32_Bridge.exe` | The built app (created by `build.bat`, not committed) |
 | `files/installer.iss` | Inno Setup script for `PLC-Sim-Setup.exe`; holds the app version |
-| `files/icon.png` | App and installer icon; replace it to change the icon |
-| `files/make_icon.py` | Converts `icon.png` to `.ico` during the build |
+| `files/make_icon.py` | Makes the `.ico` and installer pictures from the logo during the build |
 | `files/build.spec` | PyInstaller single-file build config |
 | `files/requirements.txt` | Python dependencies (used by `build.bat` and source mode) |
 

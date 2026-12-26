@@ -56,7 +56,7 @@ if errorlevel 1 (
 echo [4/5] Building the app...
 "%PY%" client\files\make_icon.py
 if errorlevel 1 (
-    echo ERROR: Could not convert client\files\icon.png to an icon.
+    echo ERROR: Could not convert client\assets\itronics-icon.png to an icon.
     goto :fail
 )
 REM The exe goes straight into client\, next to the index.html and assets it uses.
