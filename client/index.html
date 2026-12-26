@@ -805,7 +805,8 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 
 /* ---------- header and ESP32 status ---------- */
 #header, #esp32-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 14px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
-#appTitle { flex-shrink: 0; padding: 7px 14px; border-bottom: 1px solid var(--line); background: var(--head); font-size: 17px; line-height: 22px; font-weight: 600; }
+#titleBar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 14px; border-bottom: 1px solid var(--line); background: var(--head); flex-shrink: 0; }
+#appTitle { flex: 1 1 200px; font-size: 17px; line-height: 22px; font-weight: 600; }
 #header label { color: var(--dim); }
 #hw-wifi-fields { display: flex; align-items: center; gap: 8px; }
 #esp32-ip, #esp32-port { font-family: var(--kv-mono) !important; }
@@ -1032,7 +1033,16 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 <div id="app">
 
   <!-- ===================== HEADER ===================== -->
-  <h1 id="appTitle">PLC Simulation by iTronics</h1>
+  <div id="titleBar">
+    <h1 id="appTitle">PLC Simulation by iTronics</h1>
+    <!-- Browser only: the link always gives the newest GitHub release. -->
+    <a id="installBtn" hidden target="_blank" rel="noopener" href="https://github.com/albertjon-0915/plc-sim/releases/latest/download/PLC-Sim-Setup.exe" title="Download the setup installer (Windows 10 or 11)" onclick="document.getElementById('installNote').hidden = false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2V11M5 7.5L9 11.5L13 7.5M2.5 12.5V15.5H15.5V12.5"></path></svg>Install on desktop</a>
+    <button id="helpBtn" type="button" onclick="openHelp()">Help</button>
+    <button id="themeBtn" type="button" onclick="toggleTheme()" title="Switch to light" aria-label="Switch to light">
+      <svg id="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      <svg id="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"></path></svg>
+    </button>
+  </div>
   <header id="header">
     <button id="runBtn" type="button" onclick="toggleRun()">Run</button>
     <span id="modeLabel">Editor</span>
@@ -1044,13 +1054,6 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <input id="esp32-port" type="text" placeholder="81" value="81" spellcheck="false" autocomplete="off">
     </span>
     <button id="hw-connect-btn" type="button" onclick="toggleHWConnect()">Connect</button>
-    <button id="helpBtn" type="button" onclick="openHelp()">Help</button>
-    <button id="themeBtn" type="button" onclick="toggleTheme()" title="Switch between light and dark" aria-label="Switch between light and dark">
-      <svg id="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-      <svg id="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"></path></svg>
-    </button>
-    <!-- Browser only: the link always gives the newest GitHub release. -->
-    <a id="installBtn" hidden target="_blank" rel="noopener" href="https://github.com/albertjon-0915/plc-sim/releases/latest/download/PLC-Sim-Setup.exe" title="Download the setup installer (Windows 10 or 11)" onclick="document.getElementById('installNote').hidden = false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2V11M5 7.5L9 11.5L13 7.5M2.5 12.5V15.5H15.5V12.5"></path></svg>Install on desktop</a>
   </header>
   <div id="installNote" role="status" hidden><span>The setup installer is downloading. Open it when it finishes to install the desktop app.</span><button type="button" onclick="this.parentNode.hidden = true">Close</button></div>
   <script>
@@ -3837,6 +3840,8 @@ document.addEventListener('keydown', e => {
 /* ---------- theme (html[data-theme], default light) ---------- */
 function setThemeIcon(isDark) {
     const m = document.getElementById('icon-moon'), s = document.getElementById('icon-sun');
+    const tip = isDark ? 'Switch to light' : 'Switch to dark', b = document.getElementById('themeBtn');
+    if (b) { b.title = tip; b.setAttribute('aria-label', tip); }
     if (m) m.style.display = isDark ? 'none' : 'block';
     if (s) s.style.display = isDark ? 'block' : 'none';
 }
