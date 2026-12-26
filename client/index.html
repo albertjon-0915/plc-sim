@@ -924,14 +924,25 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 .esp-status.live { color: var(--note); border-color: var(--note); background: none; }
 
 /* ---------- device monitor ---------- */
-#ioEmpty { padding: 14px; color: var(--dim); }
-.io-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px 62px; align-items: center; gap: 6px; min-height: 42px; padding: 0 10px 0 14px; border-bottom: 1px solid var(--grid); }
-.io-addr { font: 600 14px var(--kv-mono); }
-.io-name { color: var(--note); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.io-val { padding: 3px 0; text-align: center; background: var(--head); font: 600 13px var(--kv-mono); }
+#ioPanel { flex: 1 0 auto; display: flex; flex-direction: column; }
+#ioRows { flex: 1 1 150px; min-height: 150px; overflow-y: auto; }
+#ioEmpty { flex: 1 1 150px; padding: 14px; color: var(--dim); }
+#addDeviceForm { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--head); }
+#app #addDeviceForm > * { min-width: 0; width: 100%; }
+#addAddr { font-family: var(--kv-mono) !important; text-transform: uppercase; }
+#addError { grid-column: 1 / -1; color: var(--cur); font-weight: 600; }
+#addError:empty { display: none; }
+.io-row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 6px; min-height: 44px; padding: 2px 8px 2px 14px; border-bottom: 1px solid var(--grid); }
+.io-addr { flex: 0 0 44px; font: 600 14px var(--kv-mono); }
+.io-name { flex: 1 1 56px; min-width: 0; overflow-wrap: anywhere; line-height: 17px; color: var(--note); }
+.io-name small { display: block; font-size: 12px; color: var(--dim); }
+.io-controls { flex: none; display: flex; align-items: center; gap: 5px; min-width: 117px; }
+.io-val { width: 54px; padding: 3px 0; text-align: center; background: var(--head); font: 600 13px var(--kv-mono); }
 .io-val.on { background: var(--onfill); }
-.io-tag { font-size: 12px; color: var(--dim); text-align: center; }
-#app .io-btn { padding: 0; }
+.io-tag { width: 58px; font-size: 12px; color: var(--dim); text-align: center; }
+#app .io-remove { width: 30px; min-height: 30px; padding: 0; border-color: transparent; background: transparent; }
+.io-remove svg { display: block; width: 14px; height: 14px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; }
+#app .io-btn { width: 58px; padding: 0; }
 #app .io-btn.held { background: var(--onfill); border-color: var(--on); }
 
 #statusBar { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 4px 14px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; flex-shrink: 0; }
@@ -1112,7 +1123,20 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <section id="ioPanel">
         <h2 class="panel-title">Device monitor</h2>
         <div id="ioRows"></div>
-        <p id="ioEmpty" hidden>Devices appear here when you use them in the ladder.</p>
+        <p id="ioEmpty" hidden>Devices appear here when you use them in the ladder, or add them below.</p>
+        <form id="addDeviceForm" aria-label="Add a device" onsubmit="addDevice(event)">
+          <select id="addType" aria-label="Device type" onchange="suggestAddress()">
+            <option value="I">Input (I)</option>
+            <option value="Q">Output (Q)</option>
+            <option value="MR">Relay (MR)</option>
+            <option value="T">Timer (T)</option>
+            <option value="C">Counter (C)</option>
+          </select>
+          <input id="addAddr" aria-label="Address" maxlength="8" spellcheck="false" autocomplete="off">
+          <input id="addName" aria-label="Name" placeholder="Name" maxlength="24" autocomplete="off">
+          <button type="submit" class="kv-primary">Add</button>
+          <span id="addError" role="alert"></span>
+        </form>
       </section>
     </aside>
   </div>
@@ -1255,7 +1279,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <!-- ═══════════════════ DEVICES ═══════════════════ -->
       <div class="help-section" id="help-io">
         <div class="help-h">Device Monitor</div>
-        <div class="help-p">Lists every device used in the open program with its comment and live value. A device appears when you use it in the ladder, and goes when you remove it.</div>
+        <div class="help-p">Lists every device in the open program with its comment, type and live value. A device appears when you use it in the ladder, and goes when you remove it.</div>
+        <div class="help-p">To plan your devices first, add them at the bottom: choose the type, check the address, type a name and press <span class="help-chip">Add</span>. The name is then filled in when you place that device. Devices you added can be removed with <span class="help-chip">✕</span> while the ladder does not use them.</div>
         <table class="help-table"><tbody>
           <tr><th>Shown</th><th>Meaning</th></tr>
           <tr><td>ON / OFF</td><td>The state of an input, output or relay.</td></tr>
@@ -1800,7 +1825,8 @@ function devicesFor(t) {
 
 // ================================================================
 // 2. PROGRAMS
-//    A program: { id, name, scene, prog, saved, undo }
+//    A program: { id, name, scene, prog, vars, saved, undo }
+//    vars holds the devices added by hand in the device monitor: addr -> name
 //    prog is an array of rungs: { branches, elements }
 //      branches  parallel (OR) lines, each a series (AND) of contacts
 //      elements  outputs, all driven side by side by the rung
@@ -1862,10 +1888,11 @@ let selectedRung = 0;
 let sideForm = '';         // '', 'name' or 'delete'
 
 const openProgram = () => programs.find(p => p.id === openId);
-const snapshotOf  = p => JSON.stringify([p.prog, p.scene]);
+// vars only count when there are any, so programs saved before they existed still match.
+const snapshotOf  = p => JSON.stringify([p.prog, p.scene, ...(Object.keys(p.vars).length ? [p.vars] : [])]);
 const isDirty     = p => snapshotOf(p) !== p.saved;
-function makeProgram(name, scene, prog) {
-  const p = { id: 'p' + nextId++, name, scene, prog, undo: [] };
+function makeProgram(name, scene, prog, vars = {}) {
+  const p = { id: 'p' + nextId++, name, scene, prog, vars, undo: [] };
   p.saved = snapshotOf(p);
   return p;
 }
@@ -1884,7 +1911,7 @@ function loadPrograms() {
   try {
     const data = JSON.parse(raw);
     if (data && data.version === 1 && data.programs.length && data.programs.every(p => p.id && p.name && Array.isArray(p.prog) && p.prog.every(r => r.branches.length && r.elements))) {
-      programs = data.programs.map(p => ({ ...p, scene: SCENES[p.scene] ? p.scene : 'leds', undo: [] }));
+      programs = data.programs.map(p => ({ ...p, vars: p.vars || {}, scene: SCENES[p.scene] ? p.scene : 'leds', undo: [] }));
       nextId = data.nextId;
       return data.openId;
     }
@@ -1914,6 +1941,8 @@ function openProgramById(id) {
   cursor = { row: 0, col: 0 };
   sideForm = '';
   clearDevices();
+  suggestAddress();
+  document.getElementById('addName').value = '';
   showScene(hwConnected ? 'esp32' : p.scene);
   renderLadder();
   ladderEl.scrollTop = 0;
@@ -1928,7 +1957,7 @@ function freeName(base) {
 }
 function addProgram(copy) {
   const from = openProgram();
-  const p = copy ? makeProgram(freeName(from.name.slice(0, 32) + ' copy'), from.scene, JSON.parse(JSON.stringify(from.prog)))
+  const p = copy ? makeProgram(freeName(from.name.slice(0, 32) + ' copy'), from.scene, JSON.parse(JSON.stringify(from.prog)), { ...from.vars })
     : makeProgram(freeName('New program'), from.scene, [emptyRung()]);
   programs.splice(copy ? programs.indexOf(from) + 1 : programs.length, 0, p);
   openProgramById(p.id);
@@ -2266,6 +2295,7 @@ function finishEdit() {
   closeEntry();
   renderLadder();
   renderDevices();
+  suggestAddress();
   programsChanged();
   focusCursor();
 }
@@ -2390,7 +2420,7 @@ function commitEntry() {
   const { type, at, mode, editing } = entry, kinds = devicesFor(type), count = type === 'CTR';
   const read = id => entryField(id).value.trim().toUpperCase();
   const fail = (id, text) => { entryField('Error').textContent = text; entryField(id).focus(); };
-  const addr = read('Addr'), label = entryField('Label').value.trim(), preset = Number(entryField('Preset').value), reset = read('Reset');
+  const addr = read('Addr'), label = entryField('Label').value.trim() || deviceComment(read('Addr')), preset = Number(entryField('Preset').value), reset = read('Reset');
 
   if (!kinds.some(k => DEVICES[k].re.test(addr))) return fail('Addr', 'Use ' + kinds.map(k => DEVICES[k].eg).join(', ').replace(/, ([^,]*)$/, ' or $1'));
   if (count && !(Number.isInteger(preset) && preset >= 1 && preset <= 9999)) return fail('Preset', 'Use a whole number, 1 to 9999');
@@ -2523,20 +2553,59 @@ function moveRung(dir) {
 }
 
 // ================================================================
-// 7. DEVICE MONITOR — every device used in the ladder, with its live value
+// 7. DEVICE MONITOR — every device used in the ladder or added by hand,
+//    with its live value
 // ================================================================
 function programElements() { return program.flatMap(r => [...r.branches.flat(), ...r.elements]); }
 
-// addr -> { label, preset }. The comment on an output wins over those on contacts.
+// addr -> { label, preset, extra }. The comment on an output wins over those on
+// contacts, then the name given by hand. extra: added by hand and not in the ladder.
 function programDevices() {
-  const found = new Map();
+  const found = new Map(), vars = openProgram().vars;
   for (const e of [...program.flatMap(r => r.elements), ...program.flatMap(r => r.branches.flat())]) {
     const d = found.get(e.addr);
     if (!d) found.set(e.addr, { label: e.label || '', preset: e.preset });
     else if (!d.label) d.label = e.label || '';
   }
-  for (const e of programElements()) if (e.reset && !found.has(e.reset)) found.set(e.reset, { label: 'Reset' });
+  for (const e of programElements()) if (e.reset && !found.has(e.reset)) found.set(e.reset, { label: vars[e.reset] || 'Reset' });
+  for (const [addr, name] of Object.entries(vars)) {
+    const d = found.get(addr);
+    if (!d) found.set(addr, { label: name, extra: true });
+    else if (!d.label) d.label = name;
+  }
   return found;
+}
+
+// Fill in the first address of the chosen type that the program does not use yet.
+function suggestAddress() {
+  const type = document.getElementById('addType').value, taken = programDevices();
+  const nth = i => type === 'MR' ? 'MR' + Math.floor(i / 16) + String(i % 16).padStart(2, '0')
+    : isTimeOrCount(type) ? type + i : type + Math.floor(i / 8) + '.' + (i % 8);
+  let i = 0;
+  while (taken.has(nth(i))) i++;
+  document.getElementById('addAddr').value = nth(i);
+  document.getElementById('addError').textContent = '';
+}
+function addDevice(e) {
+  e.preventDefault();
+  const type = document.getElementById('addType').value;
+  const addr = document.getElementById('addAddr').value.trim().toUpperCase(), name = document.getElementById('addName').value.trim();
+  const error = !DEVICES[type].re.test(addr) ? 'Use an address like ' + DEVICES[type].eg
+    : programDevices().has(addr) ? addr + ' is already in the list' : !name ? 'Give ' + addr + ' a name' : '';
+  document.getElementById('addError').textContent = error;
+  if (error) { document.getElementById(error.startsWith('Give') ? 'addName' : 'addAddr').focus(); return; }
+  openProgram().vars[addr] = name;
+  document.getElementById('addName').value = '';
+  suggestAddress();
+  renderDevices();
+  programsChanged();
+}
+function removeDevice(addr) {
+  delete openProgram().vars[addr];
+  delete plcState[addr];
+  suggestAddress();
+  renderDevices();
+  programsChanged();
 }
 
 // Hold a button with the mouse, a finger, or Space / Enter.
@@ -2579,10 +2648,12 @@ function renderDevices() {
     deviceRows = list.map(([addr, d]) => {
       const row = document.createElement('div');
       row.className = 'io-row';
-      const part = (cls, text) => { const n = document.createElement('span'); n.className = cls; n.textContent = text; row.append(n); return n; };
+      const part = (cls, text, parent = row) => { const n = document.createElement('span'); n.className = cls; n.textContent = text; parent.append(n); return n; };
       part('io-addr', addr);
-      part('io-name', d.label).title = d.label;
-      const value = part('io-val', '');
+      const kind = document.createElement('small');
+      kind.textContent = DEVICES[deviceType(addr)].title;
+      part('io-name', d.label).append(kind);
+      const controls = part('io-controls', ''), value = part('io-val', '', controls);
       let btn = null;
       if (deviceType(addr) === 'I' && !(scene.sensors || []).includes(addr)) {
         btn = document.createElement('button');
@@ -2592,13 +2663,24 @@ function renderDevices() {
         btn.setAttribute('aria-label', btn.textContent + ' ' + addr);
         if (scene.toggles) btn.addEventListener('click', () => flipInput(addr));
         else holdButton(btn, () => pressInput(addr, btn), () => releaseInput(addr));
-        row.append(btn);
-      } else {
-        part('io-tag', deviceType(addr) === 'I' ? 'Sensor' : '');
+        controls.append(btn);
+      } else if (deviceType(addr) === 'I') {
+        part('io-tag', 'Sensor', controls);
+      }
+      if (d.extra) {
+        const x = document.createElement('button');
+        x.type = 'button';
+        x.className = 'io-remove';
+        x.title = 'Remove ' + addr;
+        x.setAttribute('aria-label', x.title);
+        x.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13"></path></svg>';
+        x.onclick = () => removeDevice(addr);
+        controls.append(x);
       }
       return { addr, preset: d.preset, row, value, btn };
     });
     document.getElementById('ioRows').replaceChildren(...deviceRows.map(r => r.row));
+    document.getElementById('ioRows').hidden = !deviceRows.length;
     document.getElementById('ioEmpty').hidden = deviceRows.length > 0;
   }
   for (const r of deviceRows) {
