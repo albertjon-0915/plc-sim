@@ -39,7 +39,7 @@ Needs 64-bit Windows 10 or 11. Python and admin rights are not required. If WebV
 
 **Instructors — build the installer:** run `build.bat`, then share the `PLC-Sim-Setup.exe` it creates. Needs Python 3.10+ and [Inno Setup 6](https://jrsoftware.org/isdl.php) (the script offers to install it).
 
-- **Change the logo:** replace the pictures in `client/assets/` and run `build.bat`: `itronics-icon.png` is used for icons (square, 256×256 or larger), `itronics-official.png` in the installer.
+- **Change the logo:** replace `client/assets/itronics-icon.png` (square, 256×256 or larger looks best) and run `build.bat`.
 - **Release a new version:** increase `AppVersion` in `client/files/installer.iss` and run `build.bat`. Installing it upgrades the old version.
 
 **Developers — run from source (from the project root):**
@@ -95,6 +95,7 @@ Real ESP32 I/O from an `https://` page depends on the browser:
 | `client/files/requirements.txt` | Python dependencies |
 | `src/main/main.ino` | ESP32 firmware (Arduino sketch folder) |
 | `docs/CHANGELOG.md` | Firmware version history |
+| `docs/itronics-official.png` | Original iTronics artwork; not used by the app |
 
 `venv/`, `build/`, `*.exe` and build-script output are gitignored.
 

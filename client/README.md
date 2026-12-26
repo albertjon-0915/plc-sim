@@ -9,8 +9,7 @@ root: see [../README.md](../README.md).
 |------|---------|
 | `main.py` | Serves `index.html` over localhost and opens it in pywebview |
 | `index.html` | Browser UI: ladder editor, simulation, help and firmware guides |
-| `assets/itronics-official.png` | Full logo: last page of the installer |
-| `assets/itronics-icon.png` | The iT symbol on the PLC chip: browser tab, app, shortcuts and installer |
+| `assets/itronics-icon.png` | The logo, used everywhere: browser tab, app, shortcuts and installer |
 | `PLC_Sim_ESP32_Bridge.exe` | The built app (created by `build.bat`, not committed) |
 | `files/installer.iss` | Inno Setup script for `PLC-Sim-Setup.exe`; holds the app version |
 | `files/make_icon.py` | Makes the `.ico` and installer pictures from the logo during the build |
