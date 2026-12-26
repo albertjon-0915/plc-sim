@@ -576,7 +576,6 @@ button.fw-tab.active .fw-tab-n { background: #04160c; color: var(--green); }
 #siminfo-body::-webkit-scrollbar { width: 5px; }
 #siminfo-body::-webkit-scrollbar-thumb { background: #c8b89a; border-radius: 3px; }
 .siminfo-section { margin-bottom: 14px; }
-.siminfo-icon { font-size: 2.2rem; text-align: center; margin-bottom: 8px; }
 .siminfo-desc {
   font-family: var(--sans);
   font-size: 0.84rem;
@@ -821,25 +820,27 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 #hw-status-text.connected { color: var(--note); font-weight: 600; }
 #hw-status-text.error { color: var(--cur); font-weight: 600; }
 .hw-check { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-#hw-dot, .motor-led, .s-dot, #scanDot { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--dim); }
-#hw-dot.connected, .motor-led.on, .s-dot.on, #scanDot.on { background: var(--on); border-color: var(--on); }
+#hw-dot, #scanDot { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--dim); }
+#hw-dot.connected, #scanDot.on { background: var(--on); border-color: var(--on); }
 #hw-dot.connecting { background: var(--onfill); }
 #hw-dot.error { background: var(--cur); border-color: var(--cur); }
 
 /* ---------- instruction toolbar ---------- */
 #toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 14px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
-#toolButtons { display: flex; flex-wrap: wrap; gap: 4px; }
+.kv-tools { margin-right: 8px; }
+.kv-tools > span { display: block; margin-bottom: 3px; font-size: 12px; line-height: 15px; color: var(--dim); }
+.kv-tools > div { display: flex; flex-wrap: wrap; gap: 4px; }
 #app .kv-tool { width: 66px; height: 60px; padding: 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; cursor: grab; }
 .kv-tool span { font-size: 12px; line-height: 14px; }
 .kv-tool small, .kv-action small { font-size: 11px; line-height: 13px; min-height: 13px; color: var(--dim); }
 #app .kv-tool.selected { background: var(--sel); border-color: var(--on); }
 .kv-tool svg { fill: none; stroke: currentColor; stroke-width: 3.5; }
 .kv-tool svg text { fill: currentColor; stroke: none; font-size: 16px; font-weight: 600; text-anchor: middle; }
-.kv-sep { width: 1px; margin: 0 6px; background: var(--line); }
-#app .kv-action { height: 60px; padding: 0 6px; background: transparent; border-color: transparent; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.kv-sep { width: 1px; margin: 0 6px 0 0; background: var(--line); }
+#app .kv-action { align-self: flex-end; height: 60px; padding: 0 6px; background: transparent; border-color: transparent; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
 
 /* ---------- workspace ---------- */
-#workspace { flex: 1 1 auto; min-height: 0; display: flex; --split: 72%; }
+#workspace { flex: 1 1 0; min-width: 0; display: flex; --split: 74%; }
 #ladderPanel { flex: 0 1 var(--split); min-width: 0; display: flex; flex-direction: column; background: var(--canvas); }
 #rightPanel { flex: 1 0 310px; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; background: var(--panel); }
 #splitDivider { flex: 0 0 7px; cursor: col-resize; background: var(--head); border-inline: 1px solid var(--line); touch-action: none; }
@@ -853,9 +854,11 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 #entryAddr { width: 92px; font-family: var(--kv-mono) !important; text-transform: uppercase; }
 #entryLabel { width: 150px; }
 #entryPreset { width: 80px; }
-#entryPresetField { display: flex; align-items: center; gap: 10px; }
-#app #entryBar button[type="submit"] { min-width: 60px; border-color: #0b63d8; background: #0b63d8; color: #ffffff; font-weight: 600; }
-#entryError { color: var(--cur); font-weight: 600; }
+#entryPresetField, #entryResetField { display: flex; align-items: center; gap: 10px; }
+#entryReset { width: 92px; font-family: var(--kv-mono) !important; text-transform: uppercase; }
+#entryTypes { display: flex; gap: 4px; }
+#app #entryTypes button { min-width: 36px; padding: 0 6px; font: 600 14px var(--kv-mono); }
+#app #entryTypes button[aria-pressed="true"] { background: var(--onfill); border-color: var(--on); }
 
 /* ---------- ladder grid ---------- */
 #ladderScroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
@@ -881,7 +884,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 .ld-cell .fill { fill: var(--onfill); stroke: none; }
 .ld-cell span { position: absolute; left: 2px; right: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .ld-addr { top: 2px; font: 600 13px/16px var(--kv-mono); }
-.ld-mark { top: 30px; font: 600 12px/16px var(--kv-mono); }
+.ld-mark { top: 31px; font: 600 12px/14px var(--kv-mono); white-space: pre-line !important; }
+.ld-mark.box { top: 24px; }
 .ld-note { top: 58px; font-size: 12px; line-height: 16px; color: var(--note); }
 .ld-cell.drop-before { box-shadow: inset 4px 0 0 var(--cur); }
 .ld-cell.drop-here { box-shadow: inset 0 0 0 2px var(--on); background: var(--sel); }
@@ -891,28 +895,27 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 
 /* ---------- simulation ---------- */
 #simPanel { flex: 0 0 auto; display: flex; flex-direction: column; }
-#animSelect { flex: 1 1 0; min-width: 0; font-weight: 400 !important; }
+#simPanel .panel-title { flex-wrap: wrap; }
+#simTitleText { margin-right: auto; }
+#animSelect { order: 1; flex: 1 1 100%; min-width: 0; font-weight: 400 !important; }
 #simShowBtn { display: none; margin-left: auto; }
 #motorBar, .sensor-row { display: flex; align-items: center; gap: 8px; padding: 6px 14px; font-size: 13px; color: var(--dim); }
-#motorStatusText { margin-left: auto; color: var(--ink); font-weight: 600; }
+#motorStatusText { color: var(--ink); }
 #canvasArea { padding: 6px 14px 0; }
 #cv { display: block; width: 100%; max-width: 460px; margin: 0 auto; aspect-ratio: 320 / 206; }
 .sensor-row { padding: 6px 0; }
+#app [hidden] { display: none !important; }
 .sim-collapsed #simPanel > :not(.panel-title), .sim-collapsed #animSelect, .sim-collapsed #simInfoBtn, .sim-collapsed #simCloseBtn { display: none !important; }
 .sim-collapsed #simShowBtn { display: block; }
 
 #ledPanel { display: none; padding: 12px 14px; }
-#ledPanel.visible { display: block; }
-.led-section-title { margin: 4px 0 6px; font-size: 13px; color: var(--dim); }
-.led-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; margin-bottom: 10px; }
-.led-item { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 6px 2px; border: 1px solid var(--line); border-radius: 3px; }
-#app .led-item.input-led { cursor: pointer; }
-.led-item.input-led:hover { background: var(--sel); }
-.led-bulb { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); }
-.led-bulb.on { background: var(--on); }
-.led-addr { font: 600 13px var(--kv-mono); }
-.led-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--note); }
-.led-click-hint { display: none; }
+#ledPanel.visible { display: grid; gap: 14px; }
+.led-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.led-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 600 13px var(--kv-mono) !important; }
+#app button.led-item { min-height: 46px; padding: 2px; }
+#app button.led-item.on { background: var(--onfill); border-color: var(--on); }
+.led-bulb { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: var(--field); }
+.led-item.on .led-bulb { background: var(--on); }
 
 /* the ESP32 board keeps its realistic parts on a plain panel */
 #espPanel { background: var(--panel); color: var(--ink); flex: none; }
@@ -921,8 +924,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 .esp-status.live { color: var(--note); border-color: var(--note); background: none; }
 
 /* ---------- device monitor ---------- */
-#ioPanel { flex: 1 0 auto; display: flex; flex-direction: column; }
-.io-row { display: grid; grid-template-columns: 50px minmax(0, 1fr) 54px 72px 30px; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border-bottom: 1px solid var(--grid); }
+#ioEmpty { padding: 14px; color: var(--dim); }
+.io-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px 62px; align-items: center; gap: 6px; min-height: 42px; padding: 0 10px 0 14px; border-bottom: 1px solid var(--grid); }
 .io-addr { font: 600 14px var(--kv-mono); }
 .io-name { color: var(--note); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .io-val { padding: 3px 0; text-align: center; background: var(--head); font: 600 13px var(--kv-mono); }
@@ -930,15 +933,36 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 .io-tag { font-size: 12px; color: var(--dim); text-align: center; }
 #app .io-btn { padding: 0; }
 #app .io-btn.held { background: var(--onfill); border-color: var(--on); }
-#app .io-del-btn { min-height: 28px; padding: 0; border-color: transparent; background: transparent; color: var(--dim); }
-#app .io-del-btn:hover { color: var(--cur); }
-.io-add-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding: 8px 14px; background: var(--head); }
-.io-add-bar input { flex: 1 1 70px; min-width: 0; }
-.io-add-bar .bad { border-color: var(--cur) !important; }
 
 #statusBar { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 4px 14px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; flex-shrink: 0; }
 #scanDot { margin-right: 6px; }
 .kv-hint { margin-left: auto; }
+
+/* ---------- program sidebar ---------- */
+#work { flex: 1 1 auto; min-height: 0; display: flex; }
+#openName { overflow-wrap: anywhere; }
+#programSideClosed { flex: none; padding: 4px; background: var(--panel); border-right: 1px solid var(--line); }
+#programSide { flex: 0 0 224px; min-width: 0; display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid var(--line); }
+#programSide .panel-title { padding-right: 5px; }
+#programSide h2 { flex: 1; font-size: 14px; font-weight: 600; }
+#app .kv-icon { width: 34px; padding: 0; }
+#app .kv-icon.plain { border-color: transparent; background: transparent; }
+.kv-icon svg { display: block; width: 18px; height: 18px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; }
+#programList { flex: 1 1 120px; min-height: 100px; overflow-y: auto; }
+#app #programList button { display: block; width: 100%; padding: 6px 14px; border: 0; border-bottom: 1px solid var(--grid); border-radius: 0; background: transparent; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+#app #programList button:hover { background: var(--grid); }
+#app #programList button[aria-current="true"] { background: var(--sel); }
+#programList strong { display: block; font-weight: 400; }
+#programList [aria-current="true"] strong { font-weight: 600; }
+#programList small { font-size: 12px; color: var(--dim); }
+.side-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); }
+.side-form > label, .side-form > input, .side-form > span { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; }
+#programNameError, #entryError { color: var(--cur); font-weight: 600; }
+#app .kv-primary { border-color: #0b63d8; background: #0b63d8; color: #ffffff; font-weight: 600; }
+#app .kv-danger { border-color: #b3261e; background: #b3261e; color: #ffffff; font-weight: 600; }
+
+@media (max-width: 1000px) { #programSide { flex-basis: 180px; } }
+@media (max-width: 760px) { #work { flex-direction: column; } #programSide { flex: none; } #programList { max-height: 200px; } #programSideClosed { border-right: 0; } }
 
 @media (max-width: 760px) {
   html, body { overflow: auto; }
@@ -961,6 +985,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
     <h1>PLC Sim</h1>
     <button id="runBtn" type="button" onclick="toggleRun()">Run</button>
     <span id="modeLabel">Editor</span>
+    <span id="openName"></span>
     <span class="kv-gap"></span>
     <span id="hw-wifi-fields">
       <label for="esp32-ip">ESP32 IP</label>
@@ -988,7 +1013,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 
   <!-- Instruction buttons are built from INSTRUCTIONS in the script. -->
   <div id="toolbar" role="toolbar" aria-label="Ladder instructions">
-    <div id="toolButtons"></div>
+    <div class="kv-tools" role="group" aria-label="Inputs"><span>Inputs</span><div id="toolInputs"></div></div>
+    <div class="kv-tools" role="group" aria-label="Outputs"><span>Outputs</span><div id="toolOutputs"></div></div>
     <span class="kv-sep" aria-hidden="true"></span>
     <button type="button" class="kv-action" onclick="openEntry('NO', cursorCell(), 'branch')">OR branch</button>
     <button type="button" class="kv-action" onclick="addRung()">Add rung</button>
@@ -997,25 +1023,59 @@ body.resizing-split { cursor: col-resize; user-select: none; }
     <button type="button" class="kv-action" onclick="moveRung(1)">Move down</button>
     <button type="button" class="kv-action" onclick="deleteAtCursor()">Delete<small>Del</small></button>
     <button type="button" class="kv-action" onclick="undoEdit()">Undo<small>Ctrl+Z</small></button>
-    <button type="button" class="kv-action" id="cleanSlateBtn" onclick="cleanSlate()" title="Empty ladder, empty device monitor, simulation hidden">Clean slate</button>
   </div>
 
-  <!-- ===================== WORKSPACE ===================== -->
-  <main id="workspace">
+  <!-- ===================== PROGRAMS + WORKSPACE ===================== -->
+  <main id="work">
+    <div id="programSideClosed" hidden>
+      <button type="button" class="kv-icon" aria-label="Show programs" title="Show programs" onclick="toggleSide(true)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4L13 10L7 16"></path></svg></button>
+    </div>
+    <nav id="programSide" aria-label="Programs">
+      <div class="panel-title">
+        <h2>Programs</h2>
+        <button type="button" class="kv-icon" aria-label="New program" title="New program" onclick="addProgram(false)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3V17M3 10H17"></path></svg></button>
+        <button type="button" class="kv-icon plain" aria-label="Hide programs" title="Hide programs" onclick="toggleSide(false)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4L7 10L13 16"></path></svg></button>
+      </div>
+      <div id="programList"></div>
+      <div id="programActions" class="side-form">
+        <button type="button" onclick="saveProgram()" title="Ctrl+S"><b>Save</b></button>
+        <button type="button" onclick="showSideForm('name')">Rename</button>
+        <button type="button" onclick="addProgram(true)">Duplicate</button>
+        <button type="button" onclick="showSideForm('delete')">Delete</button>
+      </div>
+      <form id="programNameForm" class="side-form" onsubmit="commitName(event)" onkeydown="if (event.key === 'Escape') showSideForm('')" hidden>
+        <label for="programName">Program name</label>
+        <input id="programName" maxlength="40" autocomplete="off">
+        <span id="programNameError" role="alert"></span>
+        <button type="submit" class="kv-primary">OK</button>
+        <button type="button" onclick="showSideForm('')">Cancel</button>
+      </form>
+      <div id="programDeleteForm" class="side-form" hidden>
+        <span id="programDeleteText"></span>
+        <button type="button" class="kv-danger" onclick="deleteProgram()">Delete</button>
+        <button type="button" onclick="showSideForm('')">Keep</button>
+      </div>
+    </nav>
+  <div id="workspace">
 
     <section id="ladderPanel" aria-label="Ladder program">
-      <form id="entryBar" hidden>
+      <form id="entryBar" novalidate hidden>
         <strong id="entryTitle"></strong>
+        <span id="entryTypes" role="group" aria-label="Device type"></span>
         <label for="entryAddr">Device</label>
         <input id="entryAddr" list="entryDevices" maxlength="8" spellcheck="false" autocomplete="off">
         <datalist id="entryDevices"></datalist>
         <label for="entryLabel">Comment</label>
         <input id="entryLabel" maxlength="24" autocomplete="off">
         <span id="entryPresetField">
-          <label for="entryPreset">Seconds</label>
-          <input id="entryPreset" type="number" min="0.1" max="3600" step="0.1">
+          <label for="entryPreset" id="entryPresetName">Seconds</label>
+          <input id="entryPreset" type="number">
         </span>
-        <button type="submit">OK</button>
+        <span id="entryResetField">
+          <label for="entryReset">Reset by</label>
+          <input id="entryReset" list="entryDevices" maxlength="8" spellcheck="false" autocomplete="off">
+        </span>
+        <button type="submit" class="kv-primary">OK</button>
         <button type="button" onclick="closeEntry(true)">Cancel</button>
         <span id="entryError" role="alert"></span>
       </form>
@@ -1028,7 +1088,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <section id="simPanel">
         <div class="panel-title">
           <label for="animSelect" id="simTitleText">Simulation</label>
-          <select id="animSelect" onchange="switchAnimation(this.value)">
+          <select id="animSelect" onchange="chooseScene(this.value)">
             <option value="conveyor">Conveyor Belt</option>
             <option value="tank">Tank Fill / Drain</option>
             <option value="traffic" selected>Traffic Light Sequencer</option>
@@ -1040,10 +1100,10 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <button id="simCloseBtn" type="button" onclick="toggleSimPanel()" title="Hide the simulation (the device monitor gets the space)">Hide</button>
           <button id="simShowBtn" type="button" onclick="toggleSimPanel()">Show</button>
         </div>
-        <div id="motorBar"><span class="motor-led" id="motorLed"></span><span id="motorBarLabel"></span><span id="motorStatusText"></span></div>
+        <div id="motorBar">Machine: <strong id="motorStatusText"></strong></div>
         <div id="canvasArea">
           <canvas id="cv" role="img" aria-label="Simulation picture; its state is described in the lines above and below"></canvas>
-          <div class="sensor-row"><span class="s-dot" id="sDot"></span><span id="sensorText"></span></div>
+          <div class="sensor-row" id="sensorText"></div>
         </div>
         <div id="ledPanel"></div>
         <div id="espPanel"></div>
@@ -1051,19 +1111,11 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 
       <section id="ioPanel">
         <h2 class="panel-title">Device monitor</h2>
-        <div id="ioScroll"><div id="ioRows"></div><div id="timerRows"></div></div>
-        <div class="io-add-bar">
-          <select id="ioAddType" aria-label="Device type">
-            <option value="I">Input (I)</option>
-            <option value="Q">Output (Q)</option>
-            <option value="M">Memory (M)</option>
-          </select>
-          <input id="ioAddAddr" aria-label="Device" placeholder="e.g. I0.3" maxlength="8">
-          <input id="ioAddName" aria-label="Comment" placeholder="Comment" maxlength="14">
-          <button type="button" onclick="addIO()">Add</button>
-        </div>
+        <div id="ioRows"></div>
+        <p id="ioEmpty" hidden>Devices appear here when you use them in the ladder.</p>
       </section>
     </aside>
+  </div>
   </main>
 
   <footer id="statusBar"><span id="statusMode"></span><span><i id="scanDot"></i>Scan 100 ms</span><span id="statusCursor"></span><span class="kv-hint">Double-click a symbol to edit it</span></footer>
@@ -1076,7 +1128,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 <div id="help-overlay" onclick="closeHelp()">
   <div id="help-modal" onclick="event.stopPropagation()">
     <div id="help-modal-header">
-      <h2>// PLC Sim HELP · v2.7</h2>
+      <h2>// PLC Sim HELP</h2>
       <button id="help-close-btn" onclick="closeHelp()">✕ CLOSE</button>
     </div>
     <div id="help-tabs">
@@ -1084,7 +1136,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <div class="help-tab" onclick="switchHelpTab('instructions', event)">INSTRUCTIONS</div>
       <div class="help-tab" onclick="switchHelpTab('workflow', event)">WORKFLOW</div>
       <div class="help-tab" onclick="switchHelpTab('simulations', event)">SIMULATIONS</div>
-      <div class="help-tab" onclick="switchHelpTab('io', event)">I/O TABLE</div>
+      <div class="help-tab" onclick="switchHelpTab('io', event)">DEVICES</div>
       <div class="help-tab" onclick="switchHelpTab('esp32', event)">ESP32</div>
       <div class="help-tab" onclick="switchHelpTab('tips', event)">TIPS</div>
     </div>
@@ -1093,422 +1145,178 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <!-- ═══════════════════ OVERVIEW ═══════════════════ -->
       <div class="help-section active" id="help-overview">
         <div class="help-h">What is PLC Sim?</div>
-        <div class="help-p">PLC Sim is a free browser-based Ladder Logic simulator. Build, edit, and run PLC programs visually — no hardware, no install, no account required. Ladder Logic is the standard programming language used in industrial automation to control motors, conveyors, pumps, and machinery worldwide.</div>
+        <div class="help-p">PLC Sim lets you build, run and test ladder logic programs without a PLC. Try them on a simulated machine, or connect an ESP32 for real inputs and outputs. For training use only.</div>
 
         <div class="help-h">Key Concepts</div>
         <div class="help-concept-grid">
-          <div class="help-concept-card">
-            <div class="help-concept-title">⚡ Rung</div>
-            <div class="help-concept-body">A horizontal circuit in the ladder. One logical rule. Power flows left-to-right when all conditions are satisfied. Lights up blue when energized.</div>
-          </div>
-          <div class="help-concept-card">
-            <div class="help-concept-title">─┤ ├─ Contact</div>
-            <div class="help-concept-body">A condition check on the left side of the rung. Passes power if the linked I/O bit matches the expected state (ON or OFF).</div>
-          </div>
-          <div class="help-concept-card">
-            <div class="help-concept-title">─( )─ Coil</div>
-            <div class="help-concept-body">An output action on the right column. When the rung energizes, the coil writes a bit in memory or drives a physical output.</div>
-          </div>
-          <div class="help-concept-card">
-            <div class="help-concept-title">🔄 Scan Cycle</div>
-            <div class="help-concept-body">Every 100 ms the PLC reads all inputs, evaluates every rung top-to-bottom, then writes all outputs. The scan light in the bottom bar flashes each cycle.</div>
-          </div>
-          <div class="help-concept-card">
-            <div class="help-concept-title">⬇ Parallel Branches</div>
-            <div class="help-concept-body">Multiple branch rows inside one rung are OR'd together — if any branch passes, the rung energizes. Used for seal-in and alternative conditions.</div>
-          </div>
-          <div class="help-concept-card">
-            <div class="help-concept-title">⏱ Timer</div>
-            <div class="help-concept-body">TON counts up while the rung is energized. TOF counts after de-energize. Use a TDN contact on a later rung to act on the Done bit.</div>
-          </div>
+          <div class="help-concept-card"><div class="help-concept-title">Rung</div><div class="help-concept-body">One rule. Power flows from left to right, and reaches the outputs when the contacts on the way pass it. Live wires turn blue.</div></div>
+          <div class="help-concept-card"><div class="help-concept-title">Contact (input)</div><div class="help-concept-body">A condition. It passes power when its device is on (NO) or off (NC).</div></div>
+          <div class="help-concept-card"><div class="help-concept-title">Output</div><div class="help-concept-body">What the rung does: switch a device, run a timer or count. A rung can drive several outputs, all at the same time.</div></div>
+          <div class="help-concept-card"><div class="help-concept-title">Scan</div><div class="help-concept-body">Every 100 ms the PLC reads all inputs, solves every rung from top to bottom, then writes all outputs.</div></div>
         </div>
 
         <div class="help-h">Quick Start</div>
         <div class="help-flow">
-          <div class="help-flow-step"><div class="help-flow-step-num">STEP 1</div><div class="help-flow-step-label">Click a cell in the ladder</div></div>
+          <div class="help-flow-step"><div class="help-flow-step-num">STEP 1</div><div class="help-flow-step-label">Open <strong>Traffic Light</strong> in the program list</div></div>
           <div class="help-flow-arrow">›</div>
-          <div class="help-flow-step"><div class="help-flow-step-num">STEP 2</div><div class="help-flow-step-label">Pick an instruction, or press <span class="help-chip">F5</span></div></div>
+          <div class="help-flow-step"><div class="help-flow-step-num">STEP 2</div><div class="help-flow-step-label">Press <span class="help-chip">Run</span></div></div>
           <div class="help-flow-arrow">›</div>
-          <div class="help-flow-step"><div class="help-flow-step-num">STEP 3</div><div class="help-flow-step-label">Pick I/O address</div></div>
+          <div class="help-flow-step"><div class="help-flow-step-num">STEP 3</div><div class="help-flow-step-label">Hold <span class="help-chip">Press</span> next to I0.0 (Start)</div></div>
           <div class="help-flow-arrow">›</div>
-          <div class="help-flow-step"><div class="help-flow-step-num">STEP 4</div><div class="help-flow-step-label">Press <span class="help-chip">Run</span></div></div>
-          <div class="help-flow-arrow">›</div>
-          <div class="help-flow-step"><div class="help-flow-step-num">STEP 5</div><div class="help-flow-step-label">Press inputs in I/O table</div></div>
+          <div class="help-flow-step"><div class="help-flow-step-num">STEP 4</div><div class="help-flow-step-label">Watch the lights and the ladder</div></div>
         </div>
-
-        <div class="help-tip blue">
-          <div class="help-tip-icon">💡</div>
-          <div class="help-tip-text">PLC Sim opens on the <strong>Traffic Light Sequencer</strong> with its program loaded. Press <strong>Run</strong>, then <strong>PRESS I0.0 (Start)</strong>: the lights cycle red, green, amber on three timers. Press <strong>I0.1 (Stop)</strong> to halt. For the classic <strong>Seal-In Motor Start/Stop</strong>, pick <strong>Conveyor Belt</strong> in the simulation list.</div>
-        </div>
-
-        <div class="help-tip">
-          <div class="help-tip-icon">🖱</div>
-          <div class="help-tip-text"><strong>Two ways to build:</strong> click a cell and pick an instruction (or use the keyboard), or drag an instruction straight onto the ladder. Drag anything already placed to move it. Use <span class="help-chip">OR branch</span> for OR logic. See the other help tabs for instructions, timers and worked examples.</div>
-        </div>
-
-        <div class="help-tip">
-          <div class="help-tip-icon">🧰</div>
-          <div class="help-tip-text"><strong>Handy controls:</strong> <span class="help-chip">Undo</span> takes back ladder edits, <span class="help-chip">Clean slate</span> starts from one empty rung, and <span class="help-chip">Hide</span> next to the simulation picker hides the simulation (<span class="help-chip">Show</span> brings it back). The button at the top right switches between light and dark.</div>
-        </div>
+        <div class="help-tip green"><div class="help-tip-icon">💡</div><div class="help-tip-text">Press <strong>I0.1 (Stop)</strong> to end the sequence. To build your own, press <span class="help-chip">+</span> next to Programs.</div></div>
       </div>
 
       <!-- ═══════════════════ INSTRUCTIONS ═══════════════════ -->
       <div class="help-section" id="help-instructions">
-        <div class="help-h">Contact Instructions — Conditions (Left Side)</div>
-        <div class="help-instr-grid">
-          <div class="help-instr-card">
-            <div class="help-instr-sym">─┤&nbsp;&nbsp;├─</div>
-            <div class="help-instr-name">NO — Normally Open</div>
-            <div class="help-instr-tag">CONTACT</div>
-            <div class="help-instr-desc">Passes power when bit = 1 (ON). Most common instruction. Used for start buttons and sensor triggers.</div>
-          </div>
-          <div class="help-instr-card">
-            <div class="help-instr-sym">─┤/├─</div>
-            <div class="help-instr-name">NC — Normally Closed</div>
-            <div class="help-instr-tag">CONTACT</div>
-            <div class="help-instr-desc">Passes power when bit = 0 (OFF). Used for stop buttons, E-stops, and safety interlocks.</div>
-          </div>
-          <div class="help-instr-card">
-            <div class="help-instr-sym">─┤↑├─</div>
-            <div class="help-instr-name">POS — Positive Edge</div>
-            <div class="help-instr-tag">CONTACT</div>
-            <div class="help-instr-desc">Passes power for exactly one scan on the 0→1 transition. Good for one-shot triggers on button press.</div>
-          </div>
-          <div class="help-instr-card">
-            <div class="help-instr-sym">─┤↓├─</div>
-            <div class="help-instr-name">NEG — Negative Edge</div>
-            <div class="help-instr-tag">CONTACT</div>
-            <div class="help-instr-desc">Passes power for exactly one scan on the 1→0 transition. Triggers on button release.</div>
-          </div>
-          <div class="help-instr-card">
-            <div class="help-instr-sym">─┤T├─</div>
-            <div class="help-instr-name">TDN — Timer Done Contact</div>
-            <div class="help-instr-tag">CONTACT</div>
-            <div class="help-instr-desc">Passes power when a timer's .DN bit is set. Place after a TON or TOF to act on completion. Address must match the timer block.</div>
-          </div>
-        </div>
-
-        <div class="help-h">Coil Instructions — Actions (Right Column)</div>
-        <div class="help-p">Coils always live in the <strong>right column</strong> of a rung, next to the right rail. They are written when the rung is energized. Multiple coils can stack vertically in one rung — all fire together.</div>
-        <div class="help-instr-grid">
-          <div class="help-instr-card">
-            <div class="help-instr-sym">─( )─</div>
-            <div class="help-instr-name">OUT — Output Coil</div>
-            <div class="help-instr-tag g">OUTPUT</div>
-            <div class="help-instr-desc">Sets bit to 1 while rung is energized. Cleared to 0 automatically when rung de-energizes. Standard output for motors, lights, solenoids.</div>
-          </div>
-          <div class="help-instr-card">
-            <div class="help-instr-sym">─(/)─</div>
-            <div class="help-instr-name">NOT — Negated Coil</div>
-            <div class="help-instr-tag g">OUTPUT</div>
-            <div class="help-instr-desc">Inverse of OUT. Bit is 0 while rung energized, 1 when de-energized. Useful for fail-safe outputs.</div>
-          </div>
-          <div class="help-instr-card">
-            <div class="help-instr-sym">─(S)─</div>
-            <div class="help-instr-name">SET — Latch Coil</div>
-            <div class="help-instr-tag y">LATCH</div>
-            <div class="help-instr-desc">Sets bit to 1 on rung energize. Bit stays ON even after rung de-energizes — requires a RST coil to clear it.</div>
-          </div>
-          <div class="help-instr-card">
-            <div class="help-instr-sym">─(R)─</div>
-            <div class="help-instr-name">RST — Reset (Unlatch)</div>
-            <div class="help-instr-tag r">UNLATCH</div>
-            <div class="help-instr-desc">Clears bit to 0 on rung energize. Use with a SET coil on a separate rung to build latching (retentive) circuits.</div>
-          </div>
-        </div>
-
-        <div class="help-h">Timer Instructions</div>
-        <table class="help-table">
-          <tbody><tr><th>Type</th><th>Name</th><th>Behaviour</th></tr>
-          <tr><td>TON</td><td>Timer On-Delay</td><td>Counts up while rung is energized. DN bit goes ON when accumulator reaches preset. Resets to 0 when rung de-energizes.</td></tr>
-          <tr><td>TOF</td><td>Timer Off-Delay</td><td>DN bit stays ON while rung is energized. Starts counting when rung de-energizes; DN bit clears after preset elapses.</td></tr>
-          <tr><td>TDN</td><td>Timer Done Contact</td><td>A contact that reads the .DN bit of a named timer. Place on a separate rung to trigger actions after the timer completes.</td></tr>
+        <div class="help-h">Inputs (Contacts)</div>
+        <table class="help-table"><tbody>
+          <tr><th>Instruction</th><th>Passes power</th></tr>
+          <tr><td>NO</td><td>While its device is on.</td></tr>
+          <tr><td>NC</td><td>While its device is off.</td></tr>
+          <tr><td>Rising</td><td>For one scan, when its device turns on. Good for counting.</td></tr>
+          <tr><td>Falling</td><td>For one scan, when its device turns off.</td></tr>
         </tbody></table>
-        <div class="help-tip">
-          <div class="help-tip-icon">⚠</div>
-          <div class="help-tip-text">Add a timer with <strong>TON</strong> or <strong>TOF</strong> — it sits after the contacts, in series with them. Then use a <strong>TDN</strong> contact on a separate rung to read its Done bit. The timer address (e.g. <span class="help-chip">T0</span>) must match in both instructions.</div>
-        </div>
+
+        <div class="help-h">Outputs</div>
+        <table class="help-table"><tbody>
+          <tr><th>Instruction</th><th>What it does</th></tr>
+          <tr><td>NO output</td><td>On while the rung has power.</td></tr>
+          <tr><td>NC output</td><td>Off while the rung has power, on without it.</td></tr>
+          <tr><td>Timer (T)</td><td>Counts seconds while the rung has power. Contacts on the timer, such as T0, turn on when the time is up. Losing power resets it to 0.</td></tr>
+          <tr><td>Counter (C)</td><td>Adds 1 each time the rung gets power. Contacts on the counter, such as C0, turn on at the set count. Its reset device puts it back to 0.</td></tr>
+          <tr><td>Delay ON</td><td>Turns its Q or MR on after the rung has had power for the set time, and off at once without power.</td></tr>
+          <tr><td>Delay OFF</td><td>Turns its Q or MR on at once, and keeps it on for the set time after the rung loses power.</td></tr>
+        </tbody></table>
+        <div class="help-tip blue"><div class="help-tip-icon">💡</div><div class="help-tip-text">Open the <strong>Instruction Demo</strong> program to try each one with switches and LEDs.</div></div>
+
+        <div class="help-h">Devices</div>
+        <table class="help-table"><tbody>
+          <tr><th>Device</th><th>Example</th><th>Used for</th></tr>
+          <tr><td>I</td><td>I0.0</td><td>Inputs: buttons and sensors. The last digit is 0 to 7.</td></tr>
+          <tr><td>Q</td><td>Q0.0</td><td>Outputs: motors, valves and lights. The last digit is 0 to 7.</td></tr>
+          <tr><td>MR</td><td>MR000</td><td>Internal relays: memory inside the PLC. The last two digits are 00 to 15.</td></tr>
+          <tr><td>T</td><td>T0</td><td>Timers.</td></tr>
+          <tr><td>C</td><td>C0</td><td>Counters.</td></tr>
+        </tbody></table>
       </div>
 
       <!-- ═══════════════════ WORKFLOW ═══════════════════ -->
       <div class="help-section" id="help-workflow">
-        <div class="help-tip green"><div class="help-tip-icon">✋</div><div class="help-tip-text"><strong>Drag and drop:</strong> drop a contact on a symbol to insert it before that symbol, or on an empty cell to add it to the end of that line. Drop it on the <strong>bottom edge</strong> of a rung to start an OR branch. Coils and timers find their own place on the right. On touch screens, tap a cell and then tap an instruction.</div></div>
-        <div class="help-h">Adding Instructions to a Rung</div>
-        <div class="help-p">Click a cell to put the cursor there, then click an instruction. A bar opens above the ladder: type the device (such as <span class="help-chip">I0.0</span>) and a comment, then press <span class="help-chip">Enter</span>. A contact placed on an existing contact replaces it. Contacts go on the <strong>left</strong>; coils always go to the <strong>right output column</strong>.</div>
+        <div class="help-h">Programs</div>
+        <table class="help-table"><tbody>
+          <tr><th>Action</th><th>How</th></tr>
+          <tr><td>Open</td><td>Click a program in the list. Your changes to the last one are kept.</td></tr>
+          <tr><td>New program</td><td>Press <span class="help-chip">+</span> next to Programs.</td></tr>
+          <tr><td>Save</td><td>Press <span class="help-chip">Save</span> or <span class="help-chip">Ctrl+S</span>. "Unsaved changes" shows which programs differ from their saved version.</td></tr>
+          <tr><td>Rename, Duplicate, Delete</td><td>Use the buttons under the list. They act on the open program.</td></tr>
+        </tbody></table>
+        <div class="help-p">Programs are stored on this computer, for this Windows user. They are not in the project folder or online.</div>
 
-        <div class="help-h">Editing &amp; Deleting Elements</div>
-        <table class="help-table">
-          <tbody><tr><th>Action</th><th>How</th></tr>
-          <tr><td>Delete element</td><td>Click it, then press <span class="help-chip">Del</span>.</td></tr>
-          <tr><td>Delete an OR branch</td><td>Delete the contacts in it. An empty branch disappears.</td></tr>
-          <tr><td>Reorder elements</td><td>Drag any contact or coil to its new place. Works within a branch or across rungs.</td></tr>
-          <tr><td>Edit an element</td><td>Double-click it, or press <span class="help-chip">Enter</span> on it.</td></tr>
-          <tr><td>Select a rung</td><td>Click any cell in it, or its line number on the left (e.g. <span class="help-chip">00001</span>). A rung with branches uses one line for each.</td></tr>
+        <div class="help-h">Placing Instructions</div>
+        <div class="help-p">Click a cell to put the cursor there, then click an instruction. A bar opens above the ladder: choose the device, type a comment, then press <span class="help-chip">Enter</span>. A contact placed on an existing contact replaces it. Outputs always go to the right-hand column.</div>
+        <div class="help-tip green"><div class="help-tip-icon">✋</div><div class="help-tip-text"><strong>Drag and drop:</strong> drop a contact on a symbol to insert it before that symbol, or on an empty cell to add it to the end of that line. Drop it on the <strong>bottom edge</strong> of a rung to start an OR branch. On touch screens, tap a cell and then tap an instruction.</div></div>
+
+        <div class="help-h">Editing</div>
+        <table class="help-table"><tbody>
+          <tr><th>Action</th><th>How</th></tr>
+          <tr><td>Edit a symbol</td><td>Double-click it, or press <span class="help-chip">Enter</span> on it.</td></tr>
+          <tr><td>Delete a symbol</td><td>Click it, then press <span class="help-chip">Del</span>. A branch disappears with its last contact.</td></tr>
+          <tr><td>Move a symbol</td><td>Drag it to its new place, in the same rung or another one.</td></tr>
+          <tr><td>OR branch</td><td>Click a cell in the rung, then <span class="help-chip">OR branch</span>. The rung gets power if any branch passes it.</td></tr>
+          <tr><td>Add, delete or move a rung</td><td>Use the buttons in the toolbar. They act on the rung with the cursor.</td></tr>
+          <tr><td>Undo</td><td><span class="help-chip">Ctrl+Z</span> takes back ladder edits, up to 50 steps.</td></tr>
         </tbody></table>
 
-        <div class="help-h">Managing Rungs</div>
-        <table class="help-table">
-          <tbody><tr><th>Button</th><th>Action</th></tr>
-          <tr><td>Add rung</td><td>Adds an empty rung below the selected one. To add one at the end, click <span class="help-chip">New rung</span> under the last rung, or drop an instruction on it.</td></tr>
-          <tr><td>Delete rung</td><td>Deletes the currently selected rung.</td></tr>
-          <tr><td>Move up / Move down</td><td>Reorders the selected rung up or down one position.</td></tr>
-          <tr><td>Undo</td><td>Takes back the last ladder edit, up to 50 steps.</td></tr>
-          <tr><td>Clean slate</td><td>Starts over: one empty rung, an empty I/O table and the simulation hidden. Add your own addresses with <span class="help-chip">Add</span>, or type one when you place an instruction and it is added for you.</td></tr>
-        </tbody></table>
+        <div class="help-h">Start and Stop with a Seal-In</div>
+        <div class="help-p">The first rung of most examples: Start (I0.0) and Stop (I0.1) drive the relay MR000. A second branch with MR000 itself keeps the rung on after you let go of Start. Stop breaks both branches.</div>
 
-        <div class="help-h">Rung Layout — Traditional PLC Format</div>
-        <div class="help-p">Each rung has three zones: the <strong>left power rail</strong>, the <strong>contact/logic area</strong> (where conditions are placed), and the <strong>right coil column</strong> (where outputs live). This matches the layout of real Allen-Bradley and Siemens PLC programming software. Multiple coils stack vertically in the right column and all fire simultaneously when the rung is energized.</div>
-
-        <div class="help-h">Parallel Branches (OR Logic)</div>
-        <div class="help-p">Branch rows stacked in one rung are evaluated as OR logic — the rung energizes if <em>any</em> branch passes. To add one, click a cell in the rung and choose <span class="help-chip">OR branch</span>, or drop a contact on the bottom edge of the rung. Then add more contacts to that branch in series. A timer works in series: coils on the same rung wait for it. The conveyor's Seal-In circuit uses this: Branch A is the Start path, Branch B is the Seal path. Both share the same Stop NC contact.</div>
-
-        <div class="help-h">Seal-In (Motor Latch) Circuit</div>
-        <div class="help-p">The most common PLC pattern, loaded when you pick <strong>Conveyor Belt</strong>. Branch A: Start (NO) in series with Stop (NC). Branch B: Seal bit M0.0 (NO) in series with Stop (NC). Both branches drive Q0.0 Motor and M0.0 Seal coils. Pressing Start sets M0.0, which keeps Branch B alive even after Start is released. Pressing Stop breaks both branches.</div>
-
-        <div class="help-h">Memory Bits (M addresses)</div>
-        <table class="help-table">
-          <tbody><tr><th>Pattern</th><th>How it works</th></tr>
-          <tr><td>Seal-in</td><td>M0.0 NO contact in parallel branch drives M0.0 OUT coil — holds itself ON after trigger is released.</td></tr>
-          <tr><td>Step sequencer</td><td>M0.0 → M0.1 → M0.2: each rung fires when the previous M bit is ON, sets the next bit, resets itself.</td></tr>
-          <tr><td>Interlock / Fault</td><td>Set M bit on fault condition. Use NC contact of that M bit on any rung that must stop when fault is active.</td></tr>
-          <tr><td>One-shot</td><td>POS edge contact sets an M bit for exactly one scan — use to trigger a timer without re-triggering every cycle.</td></tr>
-        </tbody></table>
-
-        <div class="help-tip">
-          <div class="help-tip-icon">⚠</div>
-          <div class="help-tip-text"><strong>OUT coils</strong> are cleared each scan then re-written by the coil instruction. <strong>SET coils</strong> are retentive — they persist until a <strong>RST</strong> coil explicitly clears them. Use SET/RST when the bit must survive after the trigger condition goes away.</div>
-        </div>
-
-        <div class="help-h">Running &amp; Stopping</div>
-        <div class="help-p">Press <span class="help-chip">Run</span> to start the scan cycle. The ladder switches to <strong>Monitor</strong>: live wires and active symbols turn blue. The scan light flashes every 100 ms. Toggle inputs in the I/O table using the <span class="help-chip">Press</span> buttons. Press <span class="help-chip r">Stop</span> to halt — all outputs and memory bits are cleared on stop.</div>
-        <div class="help-p">With an <strong>ESP32</strong> connected, real buttons act as the inputs and real LEDs or relay modules follow the outputs. See the <strong>ESP32</strong> tab in this help for how to connect one.</div>
+        <div class="help-h">Running</div>
+        <div class="help-p"><span class="help-chip">Run</span> starts the scan and the ladder switches to <strong>Monitor</strong>: live wires and active symbols turn blue. <span class="help-chip">Stop</span> turns every output, relay, timer and counter off.</div>
       </div>
 
       <!-- ═══════════════════ SIMULATIONS ═══════════════════ -->
       <div class="help-section" id="help-simulations">
-        <div class="help-h">Choose a Simulation</div>
-        <div class="help-anim-grid">
-          <div class="help-anim-card">
-            <div class="help-anim-icon">🏭</div>
-            <div class="help-anim-name">Conveyor Belt</div>
-            <div class="help-anim-desc">Belt moves when <span class="help-chip">Q0.0</span> is ON. Box sensor <span class="help-chip">I0.2</span> triggers automatically when a package passes the detection point.</div>
-          </div>
-          <div class="help-anim-card">
-            <div class="help-anim-icon">🛢️</div>
-            <div class="help-anim-name">Tank Fill / Drain</div>
-            <div class="help-anim-desc">Pump <span class="help-chip">Q0.0</span> fills the tank. HIGH level sensor <span class="help-chip">I0.2</span> fires at 82% fill. Tank drains slowly at all times.</div>
-          </div>
-          <div class="help-anim-card">
-            <div class="help-anim-icon">🚦</div>
-            <div class="help-anim-name">Traffic Light Sequencer</div>
-            <div class="help-anim-desc">Drive <span class="help-chip">Q0.0</span> RED, <span class="help-chip">Q0.1</span> AMBER, <span class="help-chip">Q0.2</span> GREEN with chained TON timers. A classic timing sequence exercise.</div>
-          </div>
-          <div class="help-anim-card">
-            <div class="help-anim-icon">⚗️</div>
-            <div class="help-anim-name">Batch Mixer Process</div>
-            <div class="help-anim-desc">3-step sequence: <span class="help-chip">Q0.0</span> FILL until FULL <span class="help-chip">I0.2</span>, <span class="help-chip">Q0.1</span> MIX for a timed period, then <span class="help-chip">Q0.2</span> DRAIN until EMPTY <span class="help-chip">I0.3</span>.</div>
-          </div>
-          <div class="help-anim-card">
-            <div class="help-anim-icon">💡</div>
-            <div class="help-anim-name">I/O LED Panel</div>
-            <div class="help-anim-desc">All I/O addresses shown as LEDs. Click an input to switch it. Outputs and memory bits follow your ladder. Good for testing logic without a visual process.</div>
-          </div>
-          <div class="help-anim-card">
-            <div class="help-anim-icon">🔌</div>
-            <div class="help-anim-name">ESP32 Board</div>
-            <div class="help-anim-desc">A virtual ESP32 on a breadboard. Hold the push-buttons to drive <span class="help-chip">I0.x</span>; the LEDs follow <span class="help-chip">Q0.x</span>, labelled with the real GPIO pins. Choose C3 SuperMini, S3 or classic DevKit (it shares the choice with the setup guide). With an ESP32 connected it mirrors the real board.</div>
-          </div>
-        </div>
-
-        <div class="help-h">I/O Mapping</div>
-        <table class="help-table">
-          <tbody><tr><th>Address</th><th>Conveyor</th><th>Tank Fill</th><th>LED Panel</th></tr>
-          <tr><td><span class="help-chip g">Q0.0</span></td><td>Motor — runs belt</td><td>Pump — fills tank</td><td>Output LED</td></tr>
-          <tr><td><span class="help-chip">I0.0</span></td><td>Start button (manual)</td><td>Start button (manual)</td><td>Input LED (click)</td></tr>
-          <tr><td><span class="help-chip">I0.1</span></td><td>Stop button (manual)</td><td>Stop button (manual)</td><td>Input LED (click)</td></tr>
-          <tr><td><span class="help-chip">I0.2</span></td><td>Box position sensor (auto)</td><td>HIGH level sensor (auto)</td><td>Input LED (click)</td></tr>
+        <div class="help-h">Machines</div>
+        <div class="help-p">Pick a machine in the Simulation list. The choice belongs to the program, and changing it leaves your ladder alone.</div>
+        <table class="help-table"><tbody>
+          <tr><th>Simulation</th><th>Outputs</th><th>Sensors</th></tr>
+          <tr><td>Conveyor Belt</td><td>Q0.0 belt motor, Q0.1 filling lamp</td><td>I0.2 box at the filling point</td></tr>
+          <tr><td>Tank Fill / Drain</td><td>Q0.0 fill valve, Q0.1 drain valve</td><td>I0.2 on from 15%, I0.3 on from 85%</td></tr>
+          <tr><td>Traffic Light</td><td>Q0.0 red, Q0.1 amber, Q0.2 green</td><td>None</td></tr>
+          <tr><td>Batch Mixer</td><td>Q0.0 fill valve, Q0.1 mixer, Q0.2 drain valve</td><td>I0.2 on from 15%, I0.3 on from 85%</td></tr>
+          <tr><td>I/O LED Panel</td><td>Q0.0 to Q0.7 as LEDs</td><td>I0.0 to I0.7 as switches</td></tr>
+          <tr><td>ESP32 Board</td><td>LEDs on the board's output pins</td><td>Buttons on its input pins</td></tr>
         </tbody></table>
-
-        <div class="help-h">Timer Simulations — I/O Mapping</div>
-        <table class="help-table">
-          <tbody><tr><th>Address</th><th>🚦 Traffic Light</th><th>⚗️ Batch Mixer</th></tr>
-          <tr><td><span class="help-chip g">Q0.0</span></td><td>RED light</td><td>FILL valve</td></tr>
-          <tr><td><span class="help-chip g">Q0.1</span></td><td>AMBER light</td><td>MIXER motor</td></tr>
-          <tr><td><span class="help-chip g">Q0.2</span></td><td>GREEN light</td><td>DRAIN valve</td></tr>
-          <tr><td><span class="help-chip">I0.2</span></td><td>—</td><td>FULL sensor (auto, fires at 88%)</td></tr>
-          <tr><td><span class="help-chip">I0.3</span></td><td>—</td><td>EMPTY sensor (auto, fires at 4%)</td></tr>
-        </tbody></table>
-        <div class="help-tip blue">
-          <div class="help-tip-icon">💡</div>
-          <div class="help-tip-text">Switching to the Traffic Light or Batch Mixer sim <strong>auto-adds</strong> the extra Q and I addresses to your I/O table, so they're ready to use right away.</div>
-        </div>
-
-        <div class="help-h">Practice Exercises</div>
-        <table class="help-table">
-          <tbody><tr><th>Exercise</th><th>Goal</th><th>Best Animation</th></tr>
-          <tr><td>Motor Start/Stop</td><td>Hold Start (I0.0), release — motor stays on via seal. Press Stop (I0.1) to kill it.</td><td>Conveyor</td></tr>
-          <tr><td>Level Control</td><td>Pump ON below 20%, pump OFF above 82%. Hysteresis using two rungs and M bits.</td><td>Tank</td></tr>
-          <tr><td>Traffic Sequence</td><td>RED 5s → GREEN 5s → AMBER 2s → repeat. Chain three TON timers, each TDN resetting the cycle.</td><td>Traffic Light</td></tr>
-          <tr><td>Batch Sequence</td><td>FILL until I0.2 → MIX (TON 5s) → DRAIN until I0.3 → idle. Use SET/RST M bits for each step.</td><td>Batch Mixer</td></tr>
-          <tr><td>Timed Output</td><td>Trigger a TON timer from I0.0. Use TDN contact to turn ON Q0.1 after 3 seconds.</td><td>LED Panel</td></tr>
-          <tr><td>Seal with Interlock</td><td>Motor runs via seal-in. Add an M bit fault flag — NC contact of it on the motor rung locks it out.</td><td>Conveyor</td></tr>
-          <tr><td>SET / RST Latch</td><td>Use SET coil on one rung (trigger: I0.0) and RST coil on another (trigger: I0.1). Bit stays on between presses.</td><td>LED Panel</td></tr>
-        </tbody></table>
-
-        <div class="help-h">🚦 How to Build the Traffic Light</div>
-        <div class="help-p">A simple non-repeating version to start: hold <span class="help-chip">I0.0</span> to run the sequence.</div>
-        <table class="help-table">
-          <tbody><tr><th>Rung</th><th>Logic</th></tr>
-          <tr><td>001</td><td>I0.0 (NO) → <strong>TON T0</strong> (5000ms) and OUT Q0.0 RED. Red is on while timing.</td></tr>
-          <tr><td>002</td><td>TDN T0 (NO) → <strong>TON T1</strong> (5000ms) and OUT Q0.2 GREEN. Green after red completes.</td></tr>
-          <tr><td>003</td><td>TDN T1 (NO) → <strong>TON T2</strong> (2000ms) and OUT Q0.1 AMBER. Amber after green completes.</td></tr>
-        </tbody></table>
-        <div class="fw-tip" style="margin:6px 0 14px">
-          <div class="help-tip-icon">⏱</div>
-          <div class="help-tip-text">For a <strong>repeating</strong> cycle, add a rung where TDN T2 resets the whole sequence using a SET/RST M bit that gates rung 001.</div>
-        </div>
-
-        <div class="help-h">⚗️ How to Build the Batch Mixer</div>
-        <table class="help-table">
-          <tbody><tr><th>Rung</th><th>Logic</th></tr>
-          <tr><td>001</td><td>I0.0 (NO Start) → <strong>SET M0.0</strong> (Fill step active)</td></tr>
-          <tr><td>002</td><td>M0.0 (NO) + I0.2 (NC, not full) → OUT Q0.0 FILL</td></tr>
-          <tr><td>003</td><td>M0.0 (NO) + I0.2 (NO, full) → RST M0.0, <strong>SET M0.1</strong> (Mix step)</td></tr>
-          <tr><td>004</td><td>M0.1 (NO) → <strong>TON T0</strong> (5000ms) and OUT Q0.1 MIX</td></tr>
-          <tr><td>005</td><td>TDN T0 (NO) → RST M0.1, <strong>SET M0.2</strong> (Drain step)</td></tr>
-          <tr><td>006</td><td>M0.2 (NO) + I0.3 (NC, not empty) → OUT Q0.2 DRAIN</td></tr>
-          <tr><td>007</td><td>I0.3 (NO, empty) → RST M0.2 (cycle complete)</td></tr>
-        </tbody></table>
-
-        <div class="help-tip green">
-          <div class="help-tip-icon">✅</div>
-          <div class="help-tip-text">Switch animations any time using the dropdown above the simulation panel — your ladder program keeps running unchanged. The <span class="help-chip">Hide</span> button next to it hides the simulation to give the I/O table more room; <span class="help-chip">Show</span> brings it back.</div>
-        </div>
+        <div class="help-tip blue"><div class="help-tip-icon">💡</div><div class="help-tip-text">Each machine has an example program. <span class="help-chip">Hide</span> closes the simulation to give the device monitor more room.</div></div>
       </div>
 
-      <!-- ═══════════════════ I/O TABLE ═══════════════════ -->
+      <!-- ═══════════════════ DEVICES ═══════════════════ -->
       <div class="help-section" id="help-io">
-        <div class="help-h">Address Types</div>
-        <table class="help-table">
-          <tbody><tr><th>Prefix</th><th>Type</th><th>Description</th></tr>
-          <tr><td><span class="help-chip">I</span></td><td>Input</td><td>Physical field devices — push buttons, sensors, limit switches. Toggle manually with PRESS or driven automatically by a simulation.</td></tr>
-          <tr><td><span class="help-chip g">Q</span></td><td>Output</td><td>Physical actuators — motors, solenoids, indicator lights. Written by coil instructions in your ladder program.</td></tr>
-          <tr><td><span class="help-chip y">M</span></td><td>Memory</td><td>Internal bits with no physical connection. Used for seal bits, step flags, interlocks, and intermediate logic.</td></tr>
+        <div class="help-h">Device Monitor</div>
+        <div class="help-p">Lists every device used in the open program with its comment and live value. A device appears when you use it in the ladder, and goes when you remove it.</div>
+        <table class="help-table"><tbody>
+          <tr><th>Shown</th><th>Meaning</th></tr>
+          <tr><td>ON / OFF</td><td>The state of an input, output or relay.</td></tr>
+          <tr><td>1.6 s</td><td>Elapsed time of a timer. It turns blue when the time is up.</td></tr>
+          <tr><td>3/5</td><td>A counter: the count so far and its target.</td></tr>
+          <tr><td>Press</td><td>Hold it to turn the input on, like a push-button. The PLC must be running.</td></tr>
+          <tr><td>Switch</td><td>On the LED panel, inputs stay where you put them.</td></tr>
+          <tr><td>Sensor</td><td>The simulated machine drives this input.</td></tr>
         </tbody></table>
-
-        <div class="help-h">Pressing Inputs</div>
-        <div class="help-p">Each Input (I) row has a <span class="help-chip">Press</span> button. Hold it down to activate the input — release to deactivate. This simulates a momentary push button. The PLC must be <strong>running</strong> for the ladder logic to respond.</div>
-        <div class="help-p">With an ESP32 connected, on-screen inputs still work alongside the real buttons (see the <strong>ESP32</strong> tab). The <span class="help-chip">Hide</span> button next to the simulation picker hides the simulation so the I/O table gets the space.</div>
-
-        <div class="help-h">Adding Custom Addresses</div>
-        <div class="help-p">Use the bar at the bottom of the I/O table. Select the type (I / Q / M), type an address like <span class="help-chip">I0.3</span>, add an optional name, then click <span class="help-chip">Add</span>. You can also type a new address when you place an instruction: it is added to the table for you.</div>
-
-        <div class="help-h">Removing Addresses</div>
-        <div class="help-p">Every row has a <span class="help-chip">✕</span>, including the starter rows. If the address is used in your ladder, PLC Sim asks first; those instructions then read 0. Picking the conveyor, tank or mixer simulation puts back the sensor it needs. To clear everything at once, use <span class="help-chip">Clean slate</span> in the toolbar.</div>
-
-        <div class="help-h">Address Naming Convention</div>
-        <table class="help-table">
-          <tbody><tr><th>Range</th><th>Type</th><th>Example</th></tr>
-          <tr><td>I0.0 – I0.7</td><td>Input bits</td><td>I0.0 = Start, I0.1 = Stop, I0.2 = Sensor</td></tr>
-          <tr><td>Q0.0 – Q0.7</td><td>Output bits</td><td>Q0.0 = Motor, Q0.1 = Lamp</td></tr>
-          <tr><td>M0.0 – M9.7</td><td>Memory bits</td><td>M0.0 = Seal, M0.1 = Fault</td></tr>
-          <tr><td>T0, T1, T2…</td><td>Timer addresses</td><td>T0 = 3 s delay, T1 = 10 s hold</td></tr>
-        </tbody></table>
-
-        <div class="help-tip blue">
-          <div class="help-tip-icon">💡</div>
-          <div class="help-tip-text">Output (Q) and Memory (M) bits are <strong>read-only</strong> in the I/O table — they are written entirely by your ladder program coils. Watch their values and status dots update in real time as the scan cycle runs.</div>
-        </div>
       </div>
 
       <!-- ═══════════════════ ESP32 ═══════════════════ -->
       <div class="help-section" id="help-esp32">
         <div class="help-h">Drive Real Hardware</div>
-        <div class="help-p">Your ladder program runs in the browser; an <strong>ESP32</strong> acts as remote I/O. Real push-buttons become inputs and real LEDs or relay modules follow the outputs. Supported boards: <strong>ESP32-C3 SuperMini</strong>, classic <strong>ESP32 DevKit</strong> and <strong>ESP32-S3</strong>.</div>
+        <div class="help-p">Your ladder runs on this computer; an <strong>ESP32</strong> acts as remote I/O over Wi-Fi. Real push-buttons become inputs, and real LEDs or relay modules follow the outputs. Supported boards: <strong>ESP32-C3 SuperMini</strong>, classic <strong>ESP32 DevKit</strong> and <strong>ESP32-S3</strong>.</div>
         <div class="help-flow">
           <div class="help-flow-step"><div class="help-flow-step-num">STEP 1</div><div class="help-flow-step-label">Upload the firmware once</div></div>
           <div class="help-flow-arrow">›</div>
-          <div class="help-flow-step"><div class="help-flow-step-num">STEP 2</div><div class="help-flow-step-label">Plug in, press <span class="help-chip">Connect</span></div></div>
+          <div class="help-flow-step"><div class="help-flow-step-num">STEP 2</div><div class="help-flow-step-label">Enter its IP, press <span class="help-chip">Connect</span></div></div>
           <div class="help-flow-arrow">›</div>
-          <div class="help-flow-step"><div class="help-flow-step-num">STEP 3</div><div class="help-flow-step-label">BLINK TEST, then <span class="help-chip">Run</span></div></div>
+          <div class="help-flow-step"><div class="help-flow-step-num">STEP 3</div><div class="help-flow-step-label"><span class="help-chip">Blink test</span>, then <span class="help-chip">Run</span></div></div>
         </div>
-        <div class="help-p">The step-by-step guide, pin tables and firmware download are in the <strong>📄 FIRMWARE</strong> button on the ESP32 bar.</div>
-
-        <div class="help-h">The ESP32 Bar</div>
-        <table class="help-table">
-          <tbody><tr><th>Control</th><th>What it does</th></tr>
-          <tr><td>WI-FI</td><td>Connect via WiFi after uploading v3.0 firmware copy of this page.</td></tr>
-          <tr><td>Connect</td><td>Pick the board's port. The status line turns green when it is live. Press again to disconnect: all outputs switch off first.</td></tr>
-          <tr><td>Sensors from animation</td><td>When ticked, I0.2 and I0.3 keep coming from the conveyor, tank or mixer animation even with a board connected.</td></tr>
-          <tr><td>Blink test</td><td>Loads a four-rung program that flashes Q0.0 once a second: the quickest way to prove the board works.</td></tr>
+        <div class="help-p">The step-by-step guide, pin tables and firmware download are behind the <span class="help-chip">Firmware</span> button.</div>
+        <table class="help-table"><tbody>
+          <tr><th>Control</th><th>What it does</th></tr>
+          <tr><td>Connect</td><td>Connects to the board. Press again to disconnect: all outputs switch off first.</td></tr>
+          <tr><td>Sensors from animation</td><td>When ticked, I0.2 and I0.3 keep coming from the conveyor, tank or mixer even with a board connected.</td></tr>
+          <tr><td>Blink test</td><td>Opens a two-rung program that flashes Q0.0: the quickest way to prove the board works.</td></tr>
         </tbody></table>
 
         <div class="help-h">While Connected</div>
-        <div class="help-p">The simulation switches to the <strong>ESP32 Board</strong> view, which mirrors the real LEDs and buttons. Inputs work from <strong>both</strong> places: an input is ON when its real button <em>or</em> its on-screen <span class="help-chip">Press</span> button is pressed. So you can add an input in the I/O table, use it in a rung, and switch the real outputs from the screen.</div>
+        <div class="help-p">The <strong>ESP32 Board</strong> view mirrors the real LEDs and buttons. An input is on when its real button <em>or</em> its on-screen button is pressed. Opening another program stops the PLC first, so real outputs never switch by surprise.</div>
 
         <div class="help-h">No Board Yet?</div>
-        <div class="help-p">Pick <strong>🔌 ESP32 Board</strong> in the simulation list. It is a virtual board on a breadboard: hold its push-buttons to drive the inputs and watch the LEDs follow your outputs, on the same GPIO pins as the real firmware. Choose C3 SuperMini, S3 or classic DevKit; the choice is shared with the setup guide.</div>
+        <div class="help-p">Pick <strong>ESP32 Board</strong> in the simulation list. It is a virtual board with the same pins as the real firmware: hold its buttons and watch the LEDs follow your outputs.</div>
       </div>
 
       <!-- ═══════════════════ TIPS ═══════════════════ -->
       <div class="help-section" id="help-tips">
         <div class="help-h">Keyboard Shortcuts</div>
-        <table class="help-table">
-          <tbody><tr><th>Key</th><th>Action</th></tr>
-          <tr><td><span class="help-chip">Enter</span></td><td>Place the instruction you are typing, or edit the symbol at the cursor.</td></tr>
-          <tr><td><span class="help-chip">Escape</span></td><td>Cancel the instruction you are typing, or close an open window.</td></tr>
-          <tr><td><span class="help-chip">F5</span> / <span class="help-chip">Shift+F5</span></td><td>NO contact / NC contact at the cursor.</td></tr>
-          <tr><td><span class="help-chip">F7</span> / <span class="help-chip">Shift+F7</span></td><td>Coil / NOT coil.</td></tr>
-          <tr><td>Arrow keys</td><td>Move the cursor in the ladder.</td></tr>
-          <tr><td><span class="help-chip">Del</span> / <span class="help-chip">Ctrl+Z</span></td><td>Delete the symbol at the cursor / undo.</td></tr>
-          <tr><td><span class="help-chip">Space</span> / <span class="help-chip">Enter</span></td><td>On a focused ESP32 Board push-button, presses it.</td></tr>
+        <table class="help-table"><tbody>
+          <tr><th>Key</th><th>Action</th></tr>
+          <tr><td>F5 / Shift+F5</td><td>NO contact / NC contact at the cursor</td></tr>
+          <tr><td>F7 / Shift+F7</td><td>NO output / NC output</td></tr>
+          <tr><td>Arrow keys</td><td>Move the cursor in the ladder</td></tr>
+          <tr><td>Enter</td><td>Edit the symbol at the cursor, or place the one you are typing</td></tr>
+          <tr><td>Del</td><td>Delete the symbol at the cursor</td></tr>
+          <tr><td>Ctrl+Z / Ctrl+S</td><td>Undo / save the program</td></tr>
+          <tr><td>Escape</td><td>Cancel, or close a window</td></tr>
         </tbody></table>
 
-        <div class="help-h">Drag &amp; Drop Tips</div>
-        <div class="help-p">While you drag, a mark shows where the symbol will land: a bar on the left edge inserts before that symbol, and a bar along the bottom starts an OR branch. Drop on <span class="help-chip">New rung</span> to start a new rung. Coils always end up in the output column, wherever you drop them.</div>
-
-        <div class="help-tip blue">
-          <div class="help-tip-icon">💡</div>
-          <div class="help-tip-text">You can drag a symbol from one rung into a different rung entirely. Drag a contact to the bottom edge of a rung to move it into its own new branch.</div>
-        </div>
-
-        <div class="help-h">Common Mistakes</div>
-        <table class="help-table">
-          <tbody><tr><th>Problem</th><th>Cause</th><th>Fix</th></tr>
-          <tr><td>Rung never energizes</td><td>An NC contact's bit is ON, blocking power flow</td><td>Check the I/O table — the bit driving that NC contact may already be 1</td></tr>
-          <tr><td>Motor won't stay on after releasing Start</td><td>No seal-in branch — the rung needs a parallel M bit</td><td>Choose <span class="help-chip">OR branch</span> and enter M0.0, add an NC I0.1 after it, and add an M0.0 OUT coil</td></tr>
-          <tr><td>Timer never fires</td><td>TDN contact address doesn't match the TON/TOF address</td><td>Both must use the same timer address, e.g. <span class="help-chip">T0</span></td></tr>
-          <tr><td>Nothing happens when you press inputs</td><td>The PLC is stopped, so no logic runs</td><td>Press <span class="help-chip">Run</span> — PRESS buttons only update bits; logic only runs during the scan cycle</td></tr>
-          <tr><td>An output behaves strangely</td><td>Two rungs drive the same coil, so the last rung wins</td><td>Use one rung with OR branches instead of two rungs</td></tr>
-          <tr><td>ESP32 won't connect</td><td>No firmware, wrong browser, or the port is busy</td><td>Open the setup guide (<strong>Connect a real ESP32</strong> → Open setup), and use Chrome or Edge on a computer</td></tr>
+        <div class="help-h">If Something Doesn't Work</div>
+        <table class="help-table"><tbody>
+          <tr><th>Problem</th><th>Likely cause</th><th>Fix</th></tr>
+          <tr><td>Nothing happens when you press an input</td><td>The PLC is stopped</td><td>Press <span class="help-chip">Run</span></td></tr>
+          <tr><td>The motor stops when you release Start</td><td>No seal-in branch</td><td>Choose <span class="help-chip">OR branch</span> and add the relay's own NO contact</td></tr>
+          <tr><td>An output behaves strangely</td><td>Two rungs drive the same output, so the last one wins</td><td>Use one rung with OR branches</td></tr>
+          <tr><td>A timer never finishes</td><td>The rung loses power before the time is up</td><td>Hold the rung on with a relay</td></tr>
+          <tr><td>A counter stays at 0</td><td>Its reset device is on</td><td>Check the reset device in the monitor</td></tr>
         </tbody></table>
-
-        <div class="help-h">Learning Resources</div>
-        <div class="help-concept-grid">
-          <div class="help-concept-card">
-            <div class="help-concept-title">🏭 Start Here</div>
-            <div class="help-concept-body">Pick Conveyor Belt to load the seal-in. Press RUN → hold I0.0 Start → release → press I0.1 Stop. Understand the seal-in before building anything new.</div>
-          </div>
-          <div class="help-concept-card">
-            <div class="help-concept-title">⏱ Timer Exercise</div>
-            <div class="help-concept-body">Add a TON timer to rung 001 (T0, 3 seconds). Add rung 002 with a TDN contact (T0) and an OUT coil for Q0.1. Press RUN and hold I0.0 — Q0.1 fires after 3 s.</div>
-          </div>
-          <div class="help-concept-card">
-            <div class="help-concept-title">🔒 SET/RST Pattern</div>
-            <div class="help-concept-body">Rung 001: I0.0 NO → SET M0.0. Rung 002: I0.1 NO → RST M0.0. Rung 003: M0.0 NO → OUT Q0.0. The output latches on I0.0 and only clears on I0.1.</div>
-          </div>
-          <div class="help-concept-card">
-            <div class="help-concept-title">🛢️ Tank Hysteresis</div>
-            <div class="help-concept-body">Rung 001: I0.2 NC (HIGH sensor) → OUT Q0.0 Pump. This turns the pump off when the tank is full. Add a second rung for low-level restart using M bits.</div>
-          </div>
-        </div>
-
-        <div class="help-tip green">
-          <div class="help-tip-icon">✅</div>
-          <div class="help-tip-text">Use the help tabs above for instruction reference and worked examples, and the <strong>📄 FIRMWARE</strong> button on the ESP32 bar for the setup guide and firmware download. The desktop app works entirely offline.</div>
-        </div>
       </div>
-
     </div>
   </div>
 </div>
@@ -1561,7 +1369,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <li>On first boot, join the <strong>PLC-SIM-Setup</strong> Wi-Fi network and enter your WiFi credentials in the captive portal (step 4).</li>
           <li>In the ESP32 bar, choose <strong>WI-FI</strong>, enter the ESP32 IP (default <span class="fw-chip">192.168.1.100</span>), and press <strong>Connect</strong>.</li>
           <li>The dot turns green: <strong style="color:var(--green)">HARDWARE LIVE</strong>.</li>
-          <li class="fb" data-show="c3">Press <strong>Blink test</strong>, then <strong>Run</strong>. The blue on-board LED flashes once a second. Press the <strong>BOOT</strong> button and <strong>I0.0</strong> lights up in the I/O table. Your board works, with nothing wired to it.</li>
+          <li class="fb" data-show="c3">Press <strong>Blink test</strong>, then <strong>Run</strong>. The blue on-board LED flashes once a second. Press the <strong>BOOT</strong> button and <strong>I0.0</strong> turns on in the device monitor. Your board works, with nothing wired to it.</li>
           <li class="fb" data-show="esp32">Press <strong>Blink test</strong>, then <strong>Run</strong>. The on-board LED flashes once a second. Your board works.</li>
           <li class="fb" data-show="s3">Wire an LED to <strong>GPIO 8</strong> (see step 2 · Wiring), then press <strong>Blink test</strong> and <strong>Run</strong>. It flashes once a second. The S3's own LED isn't used by the firmware.</li>
         </ol>
@@ -1931,228 +1739,299 @@ void loop() {
 <div class="run-tooltip" id="runTooltip">Press Run first to activate the PLC</div>
 
 <script>
-/* ================================================================
-   PLC Sim v2 — Full Script
-   Sections:
-     1. PLC State (memory table)
-     2. Program Data Model (rungs + elements)
-     3. Scan Cycle (logic engine)
-     4. Ladder Renderer (DOM builder)
-     5. Tool Selection & Insertion
-     6. I/O Table Renderer
-     7. Conveyor Animation
-     8. Run/Stop Control
-     9. Init
-================================================================ */
+// PLC Sim: ladder editor, scan engine, simulations and ESP32 link.
 
 // ================================================================
-// 1. PLC STATE — single source of truth for all bit values
+// 1. DEVICES
+//    I = inputs, Q = outputs, MR = internal relays, T = timers, C = counters.
+//    plcState holds one bit per device; a device that was never written is 0.
+//    timerState holds elapsed time or count: { acc, dn, was }.
 // ================================================================
-const plcState = {
-  // Built-in I/O (always present)
-  'I0.0': 0,   // Start button
-  'I0.1': 0,   // Stop button
-  'I0.2': 0,   // Box sensor (set by animation)
-  'Q0.0': 0,   // Motor output
-  'M0.0': 0,   // Seal bit
-  // Edge detection previous values (for POS/NEG edge instructions)
-  _prev: {}
+const plcState = {};
+let timerState = {};
+function getBit(addr) { return plcState[addr] ? 1 : 0; }
+
+const DEVICES = {
+  I:  { re: /^I\d+\.[0-7]$/, eg: 'I0.0',  title: 'Input' },
+  MR: { re: /^MR\d{0,3}(0\d|1[0-5])$/, eg: 'MR000', title: 'Internal relay' },
+  Q:  { re: /^Q\d+\.[0-7]$/, eg: 'Q0.0',  title: 'Output' },
+  T:  { re: /^T\d+$/,        eg: 'T0',    title: 'Timer' },
+  C:  { re: /^C\d+$/,        eg: 'C0',    title: 'Counter' }
 };
+const deviceType = addr => (addr.startsWith('MR') ? 'MR' : addr[0]);
+const isTimeOrCount = addr => /^[TC]/.test(addr);
 
-// ----------------------------------------------------------------
-// TIMER STATE
-//   Each timer T0, T1, T2... has its own object here.
-//   acc  = accumulated time in ms
-//   dn   = done bit (1 when acc >= preset)
-//   en   = enabled bit (rung energized)
-//   preset = target ms (set when timer is placed)
-//   type = 'TON' or 'TOF'
-//   lastScanTime = timestamp of last scan (for elapsed calc)
-// ----------------------------------------------------------------
-const timerState = {};
+function isContact(t) { return ['NO', 'NC', 'POS', 'NEG'].includes(t); }
+function isBox(t)     { return ['TMR', 'CTR', 'ONDL', 'OFDL'].includes(t); }
+function devicesFor(t) {
+  return t === 'TMR' ? ['T'] : t === 'CTR' ? ['C'] : isContact(t) ? ['I', 'MR', 'Q', 'T', 'C'] : ['Q', 'MR'];
+}
 
-// Get or create a timer state object
-function getTimer(addr) {
-  if (!timerState[addr]) {
-    timerState[addr] = { acc: 0, dn: 0, en: 0, preset: 3000, type: 'TON', lastScanTime: null };
+// ================================================================
+// 2. PROGRAMS
+//    A program: { id, name, scene, prog, saved, undo }
+//    prog is an array of rungs: { branches, elements }
+//      branches  parallel (OR) lines, each a series (AND) of contacts
+//      elements  outputs, all driven side by side by the rung
+//    An instruction: { type, addr, label, preset, reset }
+//      preset is seconds, or a count for CTR; reset is the counter's reset device
+// ================================================================
+const el = (type, addr, label, preset, reset) => ({ type, addr, label, ...(preset ? { preset } : {}), ...(reset ? { reset } : {}) });
+const no = (addr, label) => el('NO', addr, label), nc = (addr, label) => el('NC', addr, label), coil = (addr, label) => el('OUT', addr, label);
+const rung = (branches, ...elements) => ({ branches, elements });
+const emptyRung = () => rung([[]]);
+const runBit = () => no('MR000', 'Run');
+const latch = () => rung([[no('I0.0', 'Start'), nc('I0.1', 'Stop')], [runBit(), nc('I0.1', 'Stop')]], coil('MR000', 'Run'));
+
+const EXAMPLES = [
+  { name: 'Traffic Light', scene: 'traffic', prog: [latch(),
+    rung([[runBit(), nc('T2', 'Amber time')]], el('TMR', 'T0', 'Red time', 5)),
+    rung([[no('T0', 'Red time')]], el('TMR', 'T1', 'Green time', 5)),
+    rung([[no('T1', 'Green time')]], el('TMR', 'T2', 'Amber time', 2)),
+    rung([[runBit(), nc('T0', 'Red time')]], coil('Q0.0', 'Red')),
+    rung([[no('T0', 'Red time'), nc('T1', 'Green time')]], coil('Q0.2', 'Green')),
+    rung([[no('T1', 'Green time')]], coil('Q0.1', 'Amber'))] },
+  { name: 'Conveyor Fill', scene: 'conveyor', prog: [latch(),
+    rung([[runBit(), nc('I0.2', 'Box sensor')], [runBit(), no('T0', 'Fill time')]], coil('Q0.0', 'Belt motor')),
+    rung([[no('I0.2', 'Box sensor')]], el('TMR', 'T0', 'Fill time', 2)),
+    rung([[runBit(), no('I0.2', 'Box sensor'), nc('Q0.0', 'Belt motor')]], coil('Q0.1', 'Filling')),
+    rung([[el('POS', 'I0.2', 'Box sensor')]], el('CTR', 'C0', 'Boxes', 5, 'MR001')),
+    rung([[no('C0', 'Boxes')]], coil('Q0.2', 'Batch full'), el('ONDL', 'MR001', 'New batch', 2))] },
+  { name: 'Tank Level', scene: 'tank', prog: [latch(),
+    rung([[runBit(), nc('I0.2', 'Low level'), nc('I0.3', 'High level')], [runBit(), no('MR001', 'Fill step'), nc('I0.3', 'High level')]], coil('MR001', 'Fill step')),
+    rung([[no('MR001', 'Fill step')]], coil('Q0.0', 'Fill valve')),
+    rung([[runBit(), nc('MR001', 'Fill step')]], coil('Q0.1', 'Drain valve'))] },
+  { name: 'Batch Mixer', scene: 'mixer', prog: [latch(),
+    rung([[runBit(), nc('I0.3', 'High level'), nc('MR002', 'Drain step')]], coil('Q0.0', 'Fill valve')),
+    rung([[runBit(), no('I0.3', 'High level'), nc('T0', 'Mix time'), nc('MR002', 'Drain step')]], coil('MR001', 'Mix step'), coil('Q0.1', 'Mixer')),
+    rung([[no('MR001', 'Mix step')]], el('TMR', 'T0', 'Mix time', 4)),
+    rung([[runBit(), no('T0', 'Mix time')], [runBit(), no('MR002', 'Drain step'), no('I0.2', 'Low level')]], coil('MR002', 'Drain step'), coil('Q0.2', 'Drain valve'))] },
+  { name: 'Instruction Demo', scene: 'leds', prog: [
+    rung([[no('I0.0', 'Switch 0')]], coil('Q0.0', 'NO output')),
+    rung([[no('I0.1', 'Switch 1')]], el('NOT-COIL', 'Q0.1', 'NC output')),
+    rung([[no('I0.2', 'Switch 2'), no('I0.3', 'Switch 3')]], coil('Q0.2', 'Both on')),
+    rung([[no('I0.4', 'Switch 4')], [no('I0.5', 'Switch 5')]], coil('Q0.3', 'Either on')),
+    rung([[no('I0.6', 'Switch 6')]], el('ONDL', 'Q0.4', 'Delay ON', 2)),
+    rung([[no('I0.7', 'Switch 7')]], el('OFDL', 'Q0.5', 'Delay OFF', 2)),
+    rung([[el('POS', 'I0.0', 'Switch 0')]], el('CTR', 'C0', 'Flips', 3, 'I0.1')),
+    rung([[no('C0', 'Flips')]], coil('Q0.6', 'Count done')),
+    rung([[el('NEG', 'I0.0', 'Switch 0')]], el('OFDL', 'Q0.7', 'Off pulse', 1))] },
+  { name: 'ESP32 Blink', scene: 'esp32', prog: [latch(),
+    rung([[runBit()]], coil('Q0.0', 'LED 1')),
+    rung([[runBit(), nc('T1', 'Lit time')]], el('TMR', 'T0', 'Dark time', 1)),
+    rung([[no('T0', 'Dark time')]], el('TMR', 'T1', 'Lit time', 1), coil('Q0.1', 'LED 2')),
+    rung([[no('I0.0', 'Start')]], el('OFDL', 'Q0.2', 'LED 3', 2))] }
+];
+
+const STORE_KEY = 'plcPrograms';
+let programs = [], openId = '', nextId = 1;
+let program = [];          // rungs of the open program
+let undoStack = [];        // JSON copies of those rungs
+let selectedRung = 0;
+let sideForm = '';         // '', 'name' or 'delete'
+
+const openProgram = () => programs.find(p => p.id === openId);
+const snapshotOf  = p => JSON.stringify([p.prog, p.scene]);
+const isDirty     = p => snapshotOf(p) !== p.saved;
+function makeProgram(name, scene, prog) {
+  const p = { id: 'p' + nextId++, name, scene, prog, undo: [] };
+  p.saved = snapshotOf(p);
+  return p;
+}
+function setRungs(rungs) { program = openProgram().prog = rungs; }
+
+// Programs are kept in this browser, with unsaved changes, so closing the app loses nothing.
+function storePrograms() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ version: 1, openId, nextId, programs: programs.map(({ undo, ...p }) => p) }));
+  } catch (e) {
+    document.getElementById('statusMode').textContent = 'Your programs could not be stored on this computer';
   }
-  return timerState[addr];
+}
+function loadPrograms() {
+  const raw = localStorage.getItem(STORE_KEY);
+  try {
+    const data = JSON.parse(raw);
+    if (data && data.version === 1 && data.programs.length && data.programs.every(p => p.id && p.name && Array.isArray(p.prog) && p.prog.every(r => r.branches.length && r.elements))) {
+      programs = data.programs.map(p => ({ ...p, scene: SCENES[p.scene] ? p.scene : 'leds', undo: [] }));
+      nextId = data.nextId;
+      return data.openId;
+    }
+    if (raw) localStorage.setItem(STORE_KEY + '-unreadable', raw);
+  } catch (e) {
+    try { localStorage.setItem(STORE_KEY + '-unreadable', raw); } catch (_) {}
+  }
+  programs = EXAMPLES.map(x => makeProgram(x.name, x.scene, x.prog));
+  return programs[0].id;
 }
 
-// Get a bit value from state (defaults to 0 if not found)
-function getBit(addr) {
-  return plcState[addr] !== undefined ? plcState[addr] : 0;
+// Call after anything that changes the program list or the open program.
+function programsChanged() {
+  renderPrograms();
+  storePrograms();   // at once: closing the desktop window gives no last chance to save
 }
 
-// Write a bit (only writes if address exists)
-function setBit(addr, val) {
-  if (addr in plcState) plcState[addr] = val ? 1 : 0;
-}
-
-// Element type classification helpers — defined early so all functions can use them
-function isContact(t) { return ['NO','NC','POS','NEG','TDN'].includes(t); }
-function isCoil(t)    { return ['OUT','NOT-COIL','SET','RST'].includes(t); }
-function isTimer(t)   { return ['TON','TOF'].includes(t); }
-
-// ================================================================
-// 2. PROGRAM DATA MODEL
-//    A program is an array of rungs.
-//    Each rung has an array of elements.
-//    Elements: { type, addr, label }
-//
-//    Types: NO, NC, POS, NEG, OUT, NOT-COIL, SET, RST
-//    Coils should be at the end of a rung (right side).
-//
-//    We also track selected rung index.
-// ================================================================
-let program = [];           // array of rungs
-let selectedRung = -1;      // index of currently selected rung
-
-// Build the default starter program with proper seal-in latch using parallel branches
-function buildDefaultProgram() {
-  // Classic seal-in start/stop (same as the conveyor sample).
-  // v2.0: removed the old second rung, which also drove Q0.0 (a "double coil").
-  program = sampleConveyor();
+function openProgramById(id) {
+  const p = programs.find(x => x.id === id) || programs[0];
+  // Never let a different program take over real outputs while it runs.
+  if (plcRunning && hwConnected) toggleRun();
+  closeEntry();
+  openId = p.id;
+  program = p.prog;
+  undoStack = p.undo;
   selectedRung = 0;
+  cursor = { row: 0, col: 0 };
+  sideForm = '';
+  clearDevices();
+  showScene(hwConnected ? 'esp32' : p.scene);
+  renderLadder();
+  ladderEl.scrollTop = 0;
+  programsChanged();
 }
 
-// Unique ID generators
-let _rungCtr = 0, _elCtr = 0;
-const rungId = () => 'r' + (_rungCtr++);
-const elId   = () => 'e' + (_elCtr++);
+function freeName(base) {
+  const taken = new Set(programs.map(p => p.name.toLowerCase()));
+  let name = base;
+  for (let n = 2; taken.has(name.toLowerCase()); n++) name = base + ' ' + n;
+  return name;
+}
+function addProgram(copy) {
+  const from = openProgram();
+  const p = copy ? makeProgram(freeName(from.name.slice(0, 32) + ' copy'), from.scene, JSON.parse(JSON.stringify(from.prog)))
+    : makeProgram(freeName('New program'), from.scene, [emptyRung()]);
+  programs.splice(copy ? programs.indexOf(from) + 1 : programs.length, 0, p);
+  openProgramById(p.id);
+  showSideForm('name');
+}
+function saveProgram() {
+  const p = openProgram();
+  p.saved = snapshotOf(p);
+  renderPrograms();
+  storePrograms();
+}
+function deleteProgram() {
+  const i = programs.findIndex(p => p.id === openId);
+  programs.splice(i, 1);
+  if (!programs.length) programs.push(makeProgram('New program', 'leds', [emptyRung()]));
+  openProgramById(programs[Math.min(i, programs.length - 1)].id);
+}
+function commitName(e) {
+  e.preventDefault();
+  const name = document.getElementById('programName').value.trim();
+  const error = !name ? 'Type a name'
+    : programs.some(p => p.id !== openId && p.name.toLowerCase() === name.toLowerCase()) ? 'Another program has this name' : '';
+  document.getElementById('programNameError').textContent = error;
+  if (error) return;
+  openProgram().name = name;
+  sideForm = '';
+  programsChanged();
+}
+function showSideForm(form) {
+  sideForm = form;
+  renderPrograms();
+  if (form !== 'name') return;
+  const box = document.getElementById('programName');
+  box.value = openProgram().name;
+  document.getElementById('programNameError').textContent = '';
+  box.focus();
+  box.select();
+}
+function toggleSide(open) {
+  document.getElementById('programSide').hidden = !open;
+  document.getElementById('programSideClosed').hidden = open;
+  try { localStorage.setItem('plcSideHidden', open ? '0' : '1'); } catch (e) {}
+}
+function renderPrograms() {
+  const open = openProgram();
+  document.getElementById('openName').textContent = open.name + (isDirty(open) ? ', unsaved changes' : '');
+  document.getElementById('programList').replaceChildren(...programs.map(p => {
+    const b = document.createElement('button'), name = document.createElement('strong'), state = document.createElement('small');
+    b.type = 'button';
+    b.setAttribute('aria-current', String(p.id === openId));
+    b.onclick = () => { if (p.id !== openId) openProgramById(p.id); };
+    name.textContent = p.name;
+    state.textContent = isDirty(p) ? 'Unsaved changes' : 'Saved';
+    b.append(name, state);
+    return b;
+  }));
+  document.getElementById('programActions').hidden = !!sideForm;
+  document.getElementById('programNameForm').hidden = sideForm !== 'name';
+  document.getElementById('programDeleteForm').hidden = sideForm !== 'delete';
+  document.getElementById('programDeleteText').textContent = 'Delete ' + open.name + '? This can\u2019t be undone.';
+}
 
 // ================================================================
-// 3. SCAN CYCLE — Logic Engine
-//    Evaluates each rung in order.
-//    For each rung: scan contacts left-to-right, track power flow.
-//    Contacts: NO passes if bit=1, NC passes if bit=0, etc.
-//    When rung is energized, write coil outputs.
+// 3. SCAN CYCLE
+//    Every 100 ms: read the inputs, solve every rung from top to bottom,
+//    write the outputs. Contacts on bits use the values from the start of the
+//    scan; contacts on timers and counters see changes made higher up.
 // ================================================================
 let plcRunning   = false;
 let scanInterval = null;
-let rungStates   = [];     // boolean array — is each rung energized?
-let edgeBits     = { before: {}, now: {} };   // input values of the last two scans
+let lastScan     = 0;
+let edgeBits     = { before: {}, now: {} };   // bits at the start of the last two scans
+
+// Delay outputs time under their own key, because their device is the bit they drive.
+const timeKey = e => (e.type === 'ONDL' ? 'ON:' : e.type === 'OFDL' ? 'OFF:' : '') + e.addr;
+
+function contactOn(e, bits, times) {
+  if (e.type === 'POS') return !!edgeBits.now[e.addr] && !edgeBits.before[e.addr];
+  if (e.type === 'NEG') return !edgeBits.now[e.addr] && !!edgeBits.before[e.addr];
+  const on = isTimeOrCount(e.addr) ? !!(times[e.addr] && times[e.addr].dn) : !!bits[e.addr];
+  return e.type === 'NC' ? !on : on;
+}
+const rungOn = (r, bits, times) => r.branches.some(b => b.length > 0 && b.every(e => contactOn(e, bits, times)));
 
 function scanCycle() {
   flashScanDot();
+  if (hwConnected) hwApplyInputs();
+  const now = Date.now(), elapsed = Math.min(500, now - lastScan);
+  lastScan = now;
 
-  const now = Date.now();
+  const bits = { ...plcState };
+  edgeBits = { before: edgeBits.now, now: bits };
 
-  // 1. Snapshot — read contacts from this frozen copy so that output-clearing
-  //    in step 2 does not affect contacts evaluated later in the same scan.
-  const snapshot = {};
-  for (const k of Object.keys(plcState)) {
-    if (k !== '_prev') snapshot[k] = plcState[k];
-  }
-  // Edge contacts compare this scan with the one before it.
-  edgeBits = { before: plcState._prev, now: snapshot };
-  plcState._prev = snapshot;
+  // Everything except inputs is worked out again each scan, so a deleted rung
+  // cannot leave its output on.
+  for (const addr of Object.keys(plcState)) if (deviceType(addr) !== 'I') delete plcState[addr];
+  const times = { ...timerState }, used = {};
 
-  // 2. Clear non-latching outputs (OUT, NOT-COIL) before re-evaluating.
-  //    SET/RST coils are latching and keep their value between scans.
-  for (const rung of program) {
-    for (const el of rung.elements) {
-      if ((el.type === 'OUT' || el.type === 'NOT-COIL') && el.addr in plcState) {
-        plcState[el.addr] = el.type === 'NOT-COIL' ? 1 : 0;
+  for (const r of program) {
+    const on = rungOn(r, bits, times);
+    for (const e of r.elements) {
+      if (e.type === 'OUT')      { plcState[e.addr] = on ? 1 : 0; continue; }
+      if (e.type === 'NOT-COIL') { plcState[e.addr] = on ? 0 : 1; continue; }
+      const key = timeKey(e), was = times[key] || { acc: 0, dn: 0, was: 0 }, full = Math.round(e.preset * 1000);
+      let next;
+      if (e.type === 'CTR') {
+        const clear = isTimeOrCount(e.reset) ? times[e.reset] && times[e.reset].dn : bits[e.reset];
+        const acc = clear ? 0 : Math.min(e.preset, was.acc + (on && !was.was ? 1 : 0));
+        next = { acc, dn: acc >= e.preset ? 1 : 0, was: on ? 1 : 0 };
+      } else if (e.type === 'OFDL') {
+        const acc = on ? 0 : Math.min(full, was.acc + elapsed);
+        next = { acc, dn: on || (was.dn && acc < full) ? 1 : 0 };
+      } else {
+        const acc = on ? Math.min(full, was.acc + elapsed) : 0;
+        next = { acc, dn: on && acc >= full ? 1 : 0 };
       }
-    }
-  }
-
-  rungStates = [];
-
-  for (const rung of program) {
-    // A rung has:
-    //   rung.branches  — array of branch arrays (each branch = series contacts)
-    //                    branches are OR'd together → any one passing = power flows
-    //   rung.timers    — timer elements (evaluated after contacts)
-    //   rung.elements  — legacy flat list; if branches absent, treated as single branch
-    //
-    // Coils are always in rung.elements regardless of branch structure.
-
-    const coils   = rung.elements.filter(e => isCoil(e.type));
-    const timers  = rung.elements.filter(e => isTimer(e.type));
-
-    // Build branch list from rung structure
-    // If rung has .branches use that; otherwise treat all non-coil, non-timer elements
-    // as a single branch (backwards compatible with flat rungs)
-    let branches;
-    if (rung.branches && rung.branches.length > 0) {
-      branches = rung.branches.filter(b => b.length > 0);
-    } else {
-      const contacts = rung.elements.filter(e => isContact(e.type));
-      branches = contacts.length > 0 ? [contacts] : [];
-    }
-
-    // ---- Evaluate branches (OR logic) ----
-    // Each branch is evaluated in series (AND). If ANY branch passes, power flows.
-    let power = false;
-
-    if (branches.length === 0 && timers.length === 0) {
-      power = false;
-    } else if (branches.length === 0) {
-      power = true; // timer-only rung: contact power = true, timer decides output
-    } else {
-      for (const branch of branches) {
-        let branchPower = true;
-        for (const el of branch) {
-          const bit  = snapshot[el.addr] !== undefined ? snapshot[el.addr] : 0;
-          const prev = edgeBits.before[el.addr] !== undefined ? edgeBits.before[el.addr] : 0;
-          if (el.type === 'NO')  branchPower = branchPower && (bit === 1);
-          if (el.type === 'NC')  branchPower = branchPower && (bit === 0);
-          if (el.type === 'POS') branchPower = branchPower && (bit === 1 && prev === 0);
-          if (el.type === 'NEG') branchPower = branchPower && (bit === 0 && prev === 1);
-          if (el.type === 'TDN') branchPower = branchPower && (getTimer(el.addr).dn === 1);
-          if (!branchPower) break;
-        }
-        if (branchPower) { power = true; break; } // OR: first passing branch wins
-      }
-    }
-
-    // ---- Evaluate timers (in series after contact OR result) ----
-    const contactPower = power;
-    for (const el of timers) {
-      const tmr     = getTimer(el.addr);
-      if (el.preset !== undefined) tmr.preset = el.preset;
-      tmr.type      = el.type;
-      const elapsed = tmr.lastScanTime ? Math.min(now - tmr.lastScanTime, 500) : 100;
-      tmr.lastScanTime = now;
-
-      if (el.type === 'TON') {
-        tmr.en = contactPower ? 1 : 0;
-        tmr.acc = contactPower ? Math.min(tmr.preset, tmr.acc + elapsed) : 0;
-        tmr.dn  = tmr.acc >= tmr.preset ? 1 : 0;
-        power   = tmr.dn === 1;
-      } else if (el.type === 'TOF') {
-        tmr.en = contactPower ? 1 : 0;
-        if (contactPower) { tmr.acc = 0; tmr.dn = 1; }
-        else { tmr.acc = Math.min(tmr.preset, tmr.acc + elapsed); tmr.dn = tmr.acc >= tmr.preset ? 0 : 1; }
-        power = tmr.dn === 1;
-      }
-    }
-
-    rungStates.push(power);
-
-    // ---- Write output coils ----
-    // OUT/NOT-COIL track the rung every scan (already cleared above, so only
-    // set them here when energized). SET and RST are latching: SET writes 1 and
-    // RST writes 0, and BOTH act on the rising/held energized rung — matching
-    // real PLC behavior and the help documentation.
-    if (power) {
-      for (const el of coils) {
-        if (!(el.addr in plcState)) continue;
-        if (el.type === 'OUT')      plcState[el.addr] = 1;
-        if (el.type === 'NOT-COIL') plcState[el.addr] = 0;
-        if (el.type === 'SET')      plcState[el.addr] = 1;
-        if (el.type === 'RST')      plcState[el.addr] = 0;
-      }
+      times[key] = used[key] = next;
+      plcState[e.addr] = next.dn;
     }
   }
+  timerState = used;
 
   renderLadder();
-  renderIOTable();
+  renderDevices();
   updateSimDisplay();
 }
 
+// Back to the power-on state. Switches on the LED panel stay where they are.
+function clearDevices(keepInputs) {
+  for (const addr of Object.keys(plcState)) if (!(keepInputs && deviceType(addr) === 'I')) delete plcState[addr];
+  timerState = {};
+  edgeBits = { before: {}, now: {} };
+  lastScan = Date.now();
+}
 
 // ================================================================
 // 4. LADDER EDITOR — a grid of cells, one line per branch or output
@@ -2160,8 +2039,7 @@ function scanCycle() {
 //    renderLadder() rebuilds the grid only when its shape changes; otherwise
 //    it patches the cells, so live monitoring never interrupts a click or drag.
 //
-//    Columns: contacts from the left, then timers in series, then the output
-//    column on the right. A timer sits in the output column if it ends the rung.
+//    Contacts fill the columns from the left; outputs share the last column.
 // ================================================================
 const MIN_COLS = 8;
 const BARS = 'M42 25V51M62 25V51', ARCS = 'M41 25Q29 38 41 51M63 25Q75 38 63 51', BOX = 'M12 23H92V53H12Z';
@@ -2171,116 +2049,78 @@ const INSTRUCTIONS = {
   'NC':       { name: 'NC',         title: 'Normally closed contact', key: 'Shift+F5', d: BARS + 'M39 54L65 22' },
   'POS':      { name: 'Rising',     title: 'Rising edge contact',     d: BARS + 'M52 49V27M47 32L52 27L57 32' },
   'NEG':      { name: 'Falling',    title: 'Falling edge contact',    d: BARS + 'M52 27V49M47 44L52 49L57 44' },
-  'TDN':      { name: 'Timer done', title: 'Timer done contact',      d: BARS, mark: 'T' },
-  'OUT':      { name: 'Coil',       title: 'Output coil',             key: 'F7',       d: ARCS },
-  'NOT-COIL': { name: 'NOT coil',   title: 'Inverted output coil',    key: 'Shift+F7', d: ARCS + 'M42 54L62 22' },
-  'SET':      { name: 'Set',        title: 'Set coil (latch)',        d: ARCS, mark: 'S' },
-  'RST':      { name: 'Reset',      title: 'Reset coil (unlatch)',    d: ARCS, mark: 'R' },
-  'TON':      { name: 'On delay',   title: 'On-delay timer',          d: BOX,  mark: 'TON' },
-  'TOF':      { name: 'Off delay',  title: 'Off-delay timer',         d: BOX,  mark: 'TOF' }
+  'OUT':      { name: 'NO output',  title: 'Normally open output',    key: 'F7',       d: ARCS },
+  'NOT-COIL': { name: 'NC output',  title: 'Normally closed output',  key: 'Shift+F7', d: ARCS + 'M42 54L62 22' },
+  'TMR':      { name: 'Timer',      title: 'Timer, in seconds',       d: BOX, mark: 'T' },
+  'CTR':      { name: 'Counter',    title: 'Counter',                 d: BOX, mark: 'C' },
+  'ONDL':     { name: 'Delay ON',   title: 'Output delay ON',         d: BOX, mark: 'ON' },
+  'OFDL':     { name: 'Delay OFF',  title: 'Output delay OFF',        d: BOX, mark: 'OFF' }
 };
 
 const ladderEl = document.getElementById('ladderScroll');
 let cursor = { row: 0, col: 0 };   // cell inside the selected rung
-let undoStack = [];                // JSON copies of the program
 let toolDrag  = null;              // instruction type being dragged from the toolbar
 let dragState = null;              // { rungIdx, row, col } of a dragged symbol
 let ladderShape = '';              // what the current grid was built for
 let ladderCells = [];              // cell nodes with their position
 
-// Put a rung in its one standard form: contacts in branches, the rest in elements.
-function normalizeRung(rung) {
-  if (!rung.branches || !rung.branches.length) {
-    rung.branches = [rung.elements.filter(e => isContact(e.type))];
-    rung.elements = rung.elements.filter(e => !isContact(e.type));
-  }
-  rung.branches = rung.branches.map(branch => {
-    rung.elements.push(...branch.filter(e => !isContact(e.type)));
-    return branch.filter(e => isContact(e.type));
-  });
-}
-
-function rungLayout(rung) {
-  const coils  = rung.elements.filter(e => isCoil(e.type));
-  const timers = rung.elements.filter(e => isTimer(e.type));
-  const outs   = coils.length ? coils : timers.slice(-1);
-  const inline = coils.length ? timers : timers.slice(0, -1);
-  const join   = Math.max(...rung.branches.map(b => b.length));   // column where branches meet
-  return { rows: rung.branches, outs, inline, timers, join, height: Math.max(rung.branches.length, outs.length) };
+function rungLayout(r) {
+  return { rows: r.branches, outs: r.elements, join: Math.max(...r.branches.map(b => b.length)),   // column where branches meet
+    height: Math.max(r.branches.length, r.elements.length) };
 }
 
 // Always leaves one free column after the longest branch, to add a contact.
-function ladderCols() {
-  return Math.max(MIN_COLS, ...program.map(r => { const l = rungLayout(r); return l.join + 1 + l.inline.length + 1; }));
-}
+function ladderCols() { return Math.max(MIN_COLS, ...program.map(r => rungLayout(r).join + 2)); }
 
-function elementAt(layout, row, col, cols) {
-  if (col === cols - 1) return layout.outs[row];
-  const t = col - (cols - 1 - layout.inline.length);
-  if (t >= 0) return row === 0 ? layout.inline[t] : undefined;
-  return (layout.rows[row] || [])[col];
-}
+function elementAt(layout, row, col, cols) { return col === cols - 1 ? layout.outs[row] : (layout.rows[row] || [])[col]; }
 
 function cursorCell() { return { rungIdx: selectedRung, row: cursor.row, col: cursor.col }; }
 function elementAtCell(c) { return elementAt(rungLayout(program[c.rungIdx]), c.row, c.col, ladderCols()); }
 
 // Would this contact pass power, using the values of the last scan?
-function contactPasses(el) {
-  const a = el.addr;
-  if (el.type === 'NC')  return !getBit(a);
-  if (el.type === 'POS') return !!edgeBits.now[a] && !edgeBits.before[a];
-  if (el.type === 'NEG') return !edgeBits.now[a] && !!edgeBits.before[a];
-  if (el.type === 'TDN') return !!(timerState[a] && timerState[a].dn);
-  return !!getBit(a);
-}
+const contactPasses = e => contactOn(e, plcState, timerState);
 
 // Everything one cell shows. "live" is true while the PLC runs.
 function cellView(layout, row, col, cols, live) {
-  const { rows, outs, inline, timers, join } = layout;
-  const el = elementAt(layout, row, col, cols), items = rows[row] || [], last = cols - 1;
-  const firstTimer = last - inline.length;
-  const branchOn = live && rows.some(b => b.length && b.every(contactPasses));
-  const contactOn = branchOn || (live && !join && timers.length > 0);
-  const timerOn = t => !!(timerState[t.addr] && timerState[t.addr].dn);
-  const outOn = inline.length ? live && timerOn(inline[inline.length - 1]) : contactOn;
-  let into, outOf, wired;
+  const { rows, outs, join } = layout, last = cols - 1;
+  const el = elementAt(layout, row, col, cols), items = rows[row] || [];
+  const on = live && rows.some(b => b.length && b.every(contactPasses));
+  let into = on, outOf = on, wired;
 
   if (col === last) {
-    into = outOn; outOf = isTimer(el?.type) ? live && timerOn(el) : outOn; wired = !!el;
-  } else if (col >= firstTimer && row === 0) {
-    const i = col - firstTimer;
-    into = i ? live && timerOn(inline[i - 1]) : contactOn; outOf = live && timerOn(el); wired = true;
+    wired = !!el;
   } else if (col < join) {
     into = live && items.length > 0 && items.slice(0, col).every(contactPasses);
-    outOf = into && (!el || contactPasses(el)); wired = items.length > 0;
+    outOf = into && (!el || contactPasses(el));
+    wired = items.length > 0;
   } else {
-    into = outOf = contactOn; wired = row === 0 && (join > 0 || timers.length > 0);
+    wired = row === 0 && join > 0;
   }
 
-  // Vertical wires: branches joining on the right, or outputs in parallel.
-  let link = '', linkOn = branchOn;
-  if (col === join - 1 && col < last) {
+  // Vertical wires: branches joining on the right, or outputs side by side.
+  let link = '';
+  if (col === join - 1) {
     const lowest = rows.reduce((n, b, i) => (b.length ? i : n), 0);
     if (lowest > 0) link = (row > 0 && row <= lowest ? 'M103 0V38' : '') + (row < lowest ? 'M103 38V78' : '');
   } else if (col === last && el && outs.length > 1) {
-    link = (row > 0 ? 'M1 0V38' : '') + (row < outs.length - 1 ? 'M1 38V78' : ''); linkOn = outOn;
+    link = (row > 0 ? 'M1 0V38' : '') + (row < outs.length - 1 ? 'M1 38V78' : '');
   }
 
-  if (!el) {
-    return { addr: '', mark: '', note: '', symbol: '', fill: '', active: false, link, linkOn, into, outOf,
-      wireIn: wired ? 'M0 38H52' : '', wireOut: wired ? 'M52 38H104' : '', label: 'Empty cell, column ' + (col + 1) };
-  }
-  const spec = INSTRUCTIONS[el.type], box = isTimer(el.type), tmr = timerState[el.addr];
-  const edge = box ? 12 : isCoil(el.type) ? 35 : 42;
-  const active = live && !!(box ? tmr && (tmr.en || tmr.dn)
-    : el.type === 'NOT-COIL' ? !getBit(el.addr)
-    : isCoil(el.type) ? getBit(el.addr) : contactPasses(el));
-  const seconds = (el.preset || 3000) / 1000;
-  const mark = box ? el.type + ' ' + (live ? ((tmr ? Math.min(tmr.acc, el.preset || 3000) : 0) / 1000).toFixed(1) + '/' : '') + seconds + 's' : spec.mark || '';
-  return { addr: el.addr, mark, note: el.label || '', symbol: spec.d, active, link, linkOn, into, outOf,
+  const view = { addr: '', mark: '', note: '', symbol: '', fill: '', box: false, active: false, link, linkOn: on, into, outOf };
+  if (!el) return { ...view, wireIn: wired ? 'M0 38H52' : '', wireOut: wired ? 'M52 38H104' : '', label: 'Empty cell, column ' + (col + 1) };
+
+  const spec = INSTRUCTIONS[el.type], box = isBox(el.type), time = box && timerState[timeKey(el)];
+  const edge = box ? 12 : isContact(el.type) ? 42 : 35;
+  const active = live && !!(box ? time && time.dn
+    : isContact(el.type) ? contactPasses(el)
+    : el.type === 'NOT-COIL' ? !getBit(el.addr) : getBit(el.addr));
+  const count = el.type === 'CTR', acc = time ? time.acc : 0;
+  const mark = box ? el.type + '\n' + (live ? (count ? acc : (acc / 1000).toFixed(1)) + '/' : '') + el.preset + (count ? '' : 's') : '';
+  const note = (el.label || '') + (count ? (el.label ? ', ' : '') + 'R ' + el.reset : '');
+  return { ...view, addr: el.addr, mark, note, box, active, symbol: spec.d,
     fill: active ? (box ? BOX : 'M43 25H61V51H43Z') : '',
     wireIn: 'M0 38H' + edge, wireOut: 'M' + (104 - edge) + ' 38H104',
-    label: spec.title + ' ' + el.addr + (el.label ? ', ' + el.label : '') + (active ? ', on' : '') };
+    label: spec.title + ' ' + el.addr + (note ? ', ' + note : '') + (active ? ', on' : '') };
 }
 
 function buildLadderGrid(layouts, cols) {
@@ -2329,7 +2169,6 @@ function buildLadderGrid(layouts, cols) {
 }
 
 function renderLadder() {
-  program.forEach(normalizeRung);
   const layouts = program.map(rungLayout), cols = ladderCols();
   selectedRung = Math.max(0, Math.min(program.length - 1, selectedRung));
   cursor.row = Math.min(cursor.row, layouts[selectedRung].height - 1);
@@ -2349,6 +2188,7 @@ function renderLadder() {
     if (was.linkOn !== v.linkOn) c.part.link.setAttribute('class', v.linkOn ? 'on' : '');
     if (was.active !== v.active) c.part.symbol.setAttribute('class', 'sym' + (v.active ? ' on' : ''));
     for (const p of ['addr', 'mark', 'note']) if (was[p] !== v[p]) c.part[p].textContent = v[p];
+    if (was.box !== v.box) c.part.mark.classList.toggle('box', v.box);
     if (was.label !== v.label) c.cell.setAttribute('aria-label', v.label);
     if (was.symbol !== v.symbol) { c.cell.classList.toggle('filled', !!v.symbol); c.cell.draggable = !!v.symbol; }
     if (was.isCursor !== isCursor) { c.cell.classList.toggle('cursor', isCursor); c.cell.tabIndex = isCursor ? 0 : -1; }
@@ -2387,9 +2227,15 @@ function rememberForUndo() {
 }
 function undoEdit() {
   if (!undoStack.length) return;
+  setRungs(JSON.parse(undoStack.pop()));
+  finishEdit();
+}
+// Show the result of an edit everywhere.
+function finishEdit() {
   closeEntry();
-  program = JSON.parse(undoStack.pop());
   renderLadder();
+  renderDevices();
+  programsChanged();
   focusCursor();
 }
 
@@ -2409,13 +2255,11 @@ function placeElement(el, at, mode) {
     rung.branches[row].splice(col, mode === 'replace' ? 1 : 0, el);
     col++;
   } else {
-    const same = isCoil(el.type) ? isCoil : isTimer;
-    const old = mode === 'replace' ? elementAt(rungLayout(rung), at.row, at.col, cols) : null;
-    if (old && same(old.type)) rung.elements[rung.elements.indexOf(old)] = el;
-    else rung.elements.push(el);
-    const layout = rungLayout(rung), last = ladderCols() - 1, t = layout.inline.indexOf(el);
-    row = Math.max(0, layout.outs.indexOf(el));
-    col = t < 0 ? last : last - layout.inline.length + t;
+    // Outputs only replace the one under the cursor; otherwise they join the column.
+    const replace = mode === 'replace' && at.col === cols - 1 && at.row < rung.elements.length;
+    row = replace ? at.row : rung.elements.length;
+    col = cols - 1;
+    rung.elements[row] = el;
   }
   selectedRung = at.rungIdx;
   cursor = { row, col: Math.min(col, ladderCols() - 1) };
@@ -2432,18 +2276,15 @@ function deleteAtCursor() {
   const el = elementAtCell(cursorCell());
   if (!el) return;
   rememberForUndo();
-  closeEntry();
   removeElement(program[selectedRung], el);
   dropEmptyBranches(program[selectedRung]);
-  renderLadder();
-  focusCursor();
+  finishEdit();
 }
 
 function moveElement(from, at, mode) {
   const el = elementAtCell(from), target = program[at.rungIdx];
   if (!el) return;
   rememberForUndo();
-  closeEntry();
   let to = at;
   if (isContact(el.type) && mode !== 'branch') {
     // Taking the symbol out shifts the cells after it one to the left.
@@ -2454,45 +2295,57 @@ function moveElement(from, at, mode) {
   placeElement(el, to, mode === 'branch' ? 'branch' : 'insert');
   dropEmptyBranches(program[from.rungIdx]);
   dropEmptyBranches(target);
-  renderLadder();
-  focusCursor();
+  finishEdit();
 }
 
 // ---------------------------------------------------------------- entry bar
 let entry = null;   // { type, at, mode, editing }
 const entryField = id => document.getElementById('entry' + id);
 
-function programElements() { return program.flatMap(r => [...(r.branches || []).flat(), ...r.elements]); }
-
-function suggestDevice(type) {
-  const timers = programElements().filter(e => isTimer(e.type)).map(e => e.addr);
-  if (type === 'TDN') return timers[timers.length - 1] || 'T0';
-  if (isTimer(type)) { let n = 0; while (timers.includes('T' + n)) n++; return 'T' + n; }
-  const want = isCoil(type) ? 'Q' : 'I';
-  return [...builtinIO, ...userIO].find(r => r.type === want)?.addr || want + '0.0';
+// First free timer or counter, else the first device of the type.
+function suggestDevice(kind) {
+  if (!isTimeOrCount(kind)) return DEVICES[kind].eg;
+  const taken = new Set(program.flatMap(r => r.elements).map(e => e.addr));
+  let n = 0;
+  while (taken.has(kind + n)) n++;
+  return kind + n;
 }
-function deviceComment(addr) {
-  return [...builtinIO, ...userIO].find(r => r.addr === addr)?.label
-    || programElements().find(e => e.addr === addr && isTimer(e.type))?.label || '';
-}
+const deviceComment = addr => programDevices().get(addr)?.label || '';
 
 function openEntry(type, at, mode = 'replace', editing = null) {
   entry = { type, at, mode, editing };
-  const timer = isTimer(type) || type === 'TDN';
-  const known = timer ? programElements().filter(e => isTimer(e.type)).map(e => ({ addr: e.addr, label: e.label }))
-    : [...builtinIO, ...userIO].filter(r => !isCoil(type) || r.type !== 'I');
-  entryField('Devices').replaceChildren(...known.map(r => { const o = document.createElement('option'); o.value = r.addr; o.label = r.addr + '  ' + r.label; return o; }));
+  const kinds = devicesFor(type), count = type === 'CTR';
+  entryField('Types').replaceChildren(...kinds.map(kind => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = kind; b.title = DEVICES[kind].title; b.dataset.kind = kind;
+    b.onclick = () => { entryField('Addr').value = isContact(type) ? DEVICES[kind].eg : suggestDevice(kind); deviceTyped(); entryField('Addr').focus(); entryField('Addr').select(); };
+    return b;
+  }));
+  entryField('Devices').replaceChildren(...[...programDevices()].filter(([addr]) => kinds.includes(deviceType(addr)) || count).map(([addr, d]) => {
+    const o = document.createElement('option'); o.value = addr; o.label = addr + '  ' + d.label; return o;
+  }));
   entryField('Title').textContent = INSTRUCTIONS[type].name + (mode === 'branch' ? ', OR branch' : '');
-  entryField('Addr').value = editing ? editing.addr : suggestDevice(type);
-  entryField('Label').value = editing ? editing.label || '' : deviceComment(entryField('Addr').value);
+  entryField('Addr').value = editing ? editing.addr : suggestDevice(kinds[0]);
+  entryField('Label').value = editing ? editing.label || '' : '';
   entryField('Label').dataset.typed = editing ? '1' : '';
-  entryField('PresetField').hidden = !isTimer(type);
-  entryField('Preset').value = ((editing && editing.preset) || 3000) / 1000;
-  entryField('Error').textContent = '';
+  entryField('PresetField').hidden = !isBox(type);
+  entryField('PresetName').textContent = count ? 'Count' : 'Seconds';
+  Object.assign(entryField('Preset'), count ? { min: '1', max: '9999', step: '1' } : { min: '0.1', max: '3600', step: '0.1' });
+  entryField('Preset').value = (editing && editing.preset) || 3;
+  entryField('ResetField').hidden = !count;
+  entryField('Reset').value = (editing && editing.reset) || 'I0.1';
+  deviceTyped();
   entryField('Bar').hidden = false;
   document.querySelectorAll('.kv-tool').forEach(b => b.classList.toggle('selected', b.dataset.tool === type));
   entryField('Addr').focus();
   entryField('Addr').select();
+}
+// Keep the type buttons and the suggested comment in step with the device box.
+function deviceTyped() {
+  const addr = entryField('Addr').value.trim().toUpperCase(), kind = addr && deviceType(addr);
+  entryField('Error').textContent = '';
+  for (const b of entryField('Types').children) b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
+  if (!entryField('Label').dataset.typed) entryField('Label').value = deviceComment(addr);
 }
 function closeEntry(backToLadder) {
   entry = null;
@@ -2501,52 +2354,31 @@ function closeEntry(backToLadder) {
   if (backToLadder) focusCursor();
 }
 
-// Make a device usable by the scan: timers get their state, bits get a monitor row.
-function registerDevice(type, addr, label, preset) {
-  if (isTimer(type)) {
-    timerState[addr] = Object.assign(timerState[addr] || { acc: 0, dn: 0, en: 0, lastScanTime: null }, { preset, type });
-  } else if (type !== 'TDN' && ![...builtinIO, ...userIO].some(r => r.addr === addr)) {
-    if (!(addr in plcState)) plcState[addr] = 0;
-    const kind = addr[0];
-    userIO.push({ addr, label: label || addr, type: kind, manual: kind === 'I', autoLabel: kind === 'Q' ? 'Output' : kind === 'M' ? 'Internal' : null });
-  }
-}
-
 function commitEntry() {
   if (!entry) return;
-  const { type, at, mode, editing } = entry;
-  const addr = entryField('Addr').value.trim().toUpperCase(), label = entryField('Label').value.trim();
-  const timer = isTimer(type) || type === 'TDN';
-  const valid = timer ? /^T\d+$/ : isCoil(type) ? /^[QM]\d+\.[0-7]$/ : /^[IQM]\d+\.[0-7]$/;
-  if (!valid.test(addr)) {
-    entryField('Error').textContent = timer ? 'Use a timer, such as T0' : isCoil(type) ? 'Use Q or M, such as Q0.0' : 'Use I, Q or M, such as I0.0';
-    entryField('Addr').focus();
-    return;
-  }
-  const seconds = Number(entryField('Preset').value);
-  if (isTimer(type) && !(seconds >= 0.1 && seconds <= 3600)) {
-    entryField('Error').textContent = 'Use 0.1 to 3600 seconds';
-    entryField('Preset').focus();
-    return;
-  }
-  const preset = Math.round(seconds * 1000);
+  const { type, at, mode, editing } = entry, kinds = devicesFor(type), count = type === 'CTR';
+  const read = id => entryField(id).value.trim().toUpperCase();
+  const fail = (id, text) => { entryField('Error').textContent = text; entryField(id).focus(); };
+  const addr = read('Addr'), label = entryField('Label').value.trim(), preset = Number(entryField('Preset').value), reset = read('Reset');
+
+  if (!kinds.some(k => DEVICES[k].re.test(addr))) return fail('Addr', 'Use ' + kinds.map(k => DEVICES[k].eg).join(', ').replace(/, ([^,]*)$/, ' or $1'));
+  if (count && !(Number.isInteger(preset) && preset >= 1 && preset <= 9999)) return fail('Preset', 'Use a whole number, 1 to 9999');
+  if (isBox(type) && !count && !(preset >= 0.1 && preset <= 3600)) return fail('Preset', 'Use 0.1 to 3600 seconds');
+  if (count && !Object.values(DEVICES).some(d => d.re.test(reset))) return fail('Reset', 'Give the reset a device, such as I0.1');
+  if (count && reset === addr) return fail('Reset', 'A counter cannot reset itself');
+
+  const next = el(type, addr, label, isBox(type) ? preset : 0, count ? reset : '');
   rememberForUndo();
-  registerDevice(type, addr, label, preset);
-  if (editing) Object.assign(editing, { addr, label }, isTimer(type) ? { preset } : {});
-  else placeElement({ id: elId(), type, addr, label, ...(isTimer(type) ? { preset } : {}) }, at, mode);
-  closeEntry();
-  renderLadder();
-  renderIOTable();
-  focusCursor();
+  if (editing) Object.assign(editing, next);
+  else placeElement(next, at, mode);
+  finishEdit();
 }
 
 entryField('Bar').addEventListener('submit', e => { e.preventDefault(); commitEntry(); });
 entryField('Bar').addEventListener('keydown', e => { if (e.key === 'Escape') closeEntry(true); });
 entryField('Label').addEventListener('input', () => { entryField('Label').dataset.typed = '1'; });
-entryField('Addr').addEventListener('input', () => {
-  entryField('Error').textContent = '';
-  if (!entryField('Label').dataset.typed) entryField('Label').value = deviceComment(entryField('Addr').value.trim().toUpperCase());
-});
+entryField('Addr').addEventListener('input', deviceTyped);
+entryField('Reset').addEventListener('input', () => { entryField('Error').textContent = ''; });
 
 // ================================================================
 // 5. MOUSE, DRAG AND DROP, KEYBOARD
@@ -2602,14 +2434,14 @@ document.addEventListener('dragend', endDrag);
 
 (function buildToolButtons() {
   for (const [type, spec] of Object.entries(INSTRUCTIONS)) {
-    const b = document.createElement('button'), box = isTimer(type), edge = isCoil(type) ? 35 : 42;
+    const b = document.createElement('button'), box = isBox(type), edge = isContact(type) ? 42 : 35;
     b.type = 'button'; b.className = 'kv-tool'; b.dataset.tool = type; b.draggable = true;
     b.title = spec.title + '. Click to place it at the cursor, or drag it onto the ladder.';
     const d = box ? 'M24 20H80V56H24Z' : `M22 38H${edge}M${104 - edge} 38H82${spec.d}`;
     b.innerHTML = `<svg width="52" height="24" viewBox="20 14 64 48" aria-hidden="true"><path d="${d}"></path><text x="52" y="43">${spec.mark || ''}</text></svg><span>${spec.name}</span><small>${spec.key || ''}</small>`;
     b.addEventListener('click', () => openEntry(type, cursorCell()));
     b.addEventListener('dragstart', e => { toolDrag = type; e.dataTransfer.setData('text/plain', type); e.dataTransfer.effectAllowed = 'copy'; });
-    document.getElementById('toolButtons').append(b);
+    document.getElementById(isContact(type) ? 'toolInputs' : 'toolOutputs').append(b);
   }
 })();
 
@@ -2617,6 +2449,7 @@ document.addEventListener('keydown', e => {
   // F5 would reload the page and lose the program, wherever the focus is.
   if (e.key === 'F5') e.preventDefault();
   if (document.querySelector('#help-overlay.show, #fw-overlay.show, #siminfo-overlay.show')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveProgram(); return; }
   if (e.target.closest?.('input, select, textarea')) return;
   const inLadder = ladderEl.contains(e.target);
   const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
@@ -2635,683 +2468,308 @@ document.addEventListener('keydown', e => {
 // ================================================================
 function addRung() {
   rememberForUndo();
-  closeEntry();
-  program.splice(selectedRung + 1, 0, { id: rungId(), branches: [[]], elements: [] });
-  moveCursorTo({ rungIdx: selectedRung + 1, row: 0, col: 0 });
+  program.splice(selectedRung + 1, 0, emptyRung());
+  selectedRung++;
+  cursor = { row: 0, col: 0 };
+  finishEdit();
 }
 
 function deleteSelectedRung() {
   rememberForUndo();
-  closeEntry();
   program.splice(selectedRung, 1);
-  if (!program.length) program.push({ id: rungId(), branches: [[]], elements: [] });
-  moveCursorTo({ rungIdx: Math.min(selectedRung, program.length - 1), row: 0, col: 0 });
+  if (!program.length) program.push(emptyRung());
+  cursor = { row: 0, col: 0 };
+  finishEdit();
 }
 
 function moveRung(dir) {
   const target = selectedRung + dir;
   if (target < 0 || target >= program.length) return;
   rememberForUndo();
-  closeEntry();
   [program[selectedRung], program[target]] = [program[target], program[selectedRung]];
-  moveCursorTo({ rungIdx: target, row: 0, col: cursor.col });
+  selectedRung = target;
+  finishEdit();
 }
 
 // ================================================================
-// 7. I/O TABLE
+// 7. DEVICE MONITOR — every device used in the ladder, with its live value
 // ================================================================
+function programElements() { return program.flatMap(r => [...r.branches.flat(), ...r.elements]); }
 
-// Built-in I/O definitions shown on startup
-let builtinIO = [
-  { addr:'I0.0', label:'Start Button',  type:'I', manual:true,  autoLabel:null },
-  { addr:'I0.1', label:'Stop Button',   type:'I', manual:true,  autoLabel:null },
-  { addr:'I0.2', label:'Box Sensor',    type:'I', manual:false, autoLabel:'AUTO' },
-  { addr:'Q0.0', label:'Motor Output',  type:'Q', manual:false, autoLabel:'OUTPUT' },
-  { addr:'M0.0', label:'Seal Bit',      type:'M', manual:false, autoLabel:'INTERNAL' },
-];
-
-// User-added I/O
-let userIO = [];
-
-// Build the full IO table DOM (called once on load and when rows change)
-function buildIOTable() {
-  const container = document.getElementById('ioRows');
-  container.innerHTML = '';
-
-  const allIO = [...builtinIO, ...userIO];
-
-  for (const row of allIO) {
-    const val = getBit(row.addr);
-    const div = document.createElement('div');
-    div.className = 'io-row';
-    div.id = 'iorow-' + row.addr.replace('.','_');
-
-    const id = row.addr.replace('.', '_');
-    const part = (cls, text) => { const n = document.createElement('span'); n.className = cls; n.textContent = text; div.append(n); return n; };
-    part('io-addr', row.addr);
-    part('io-name', row.label).title = row.label;
-    part('io-val' + (val ? ' on' : ''), val ? 'ON' : 'OFF').id = 'ioval-' + id;
-
-    if (row.manual || (row.type === 'I' && !['conveyor', 'tank', 'mixer'].includes(currentAnim))) {
-      // sensor rows get a PRESS button too when no animation is driving them
-      const safeAddr = row.addr.replace('.','_');
-      const btn = document.createElement('button');
-      btn.className = 'io-btn';
-      btn.id = 'iobtn-' + safeAddr;
-      btn.textContent = 'Press';
-      btn.onmousedown  = () => pressInput(row.addr);
-      btn.onmouseup    = () => releaseInput(row.addr);
-      btn.ontouchstart = () => pressInput(row.addr);
-      btn.ontouchend   = () => releaseInput(row.addr);
-      div.appendChild(btn);
-    } else {
-      part('io-tag', { AUTO: 'Sensor', OUTPUT: 'Output', INTERNAL: 'Internal' }[row.autoLabel] || row.autoLabel || '');
-    }
-
-    {
-      const del = document.createElement('button');
-      del.className = 'io-del-btn';
-      del.textContent = '✕';
-      del.title = 'Remove ' + row.addr;
-      del.setAttribute('aria-label', del.title);
-      del.onclick = () => removeIORow(row);
-      div.appendChild(del);
-    }
-
-    container.appendChild(div);
+// addr -> { label, preset }. The comment on an output wins over those on contacts.
+function programDevices() {
+  const found = new Map();
+  for (const e of [...program.flatMap(r => r.elements), ...program.flatMap(r => r.branches.flat())]) {
+    const d = found.get(e.addr);
+    if (!d) found.set(e.addr, { label: e.label || '', preset: e.preset });
+    else if (!d.label) d.label = e.label || '';
   }
+  for (const e of programElements()) if (e.reset && !found.has(e.reset)) found.set(e.reset, { label: 'Reset' });
+  return found;
 }
 
-// v2.7 — every row can be removed, including the starter rows
-function countAddrUses(addr) {
-  let n = 0;
-  for (const r of program) {
-    const all = [...(r.elements || []), ...((r.branches || []).flat())];
-    for (const el of all) if (el && el.addr === addr) n++;
-  }
-  return n;
-}
-function removeIORow(row) {
-  const uses = countAddrUses(row.addr);
-  if (uses && !confirm(`${row.addr} is used ${uses} time${uses > 1 ? 's' : ''} in your ladder program.\n\nRemove it from the I/O table anyway? Those instructions will read 0.`)) return;
-  builtinIO = builtinIO.filter(r => r !== row);
-  userIO    = userIO.filter(r => r !== row);
-  delete plcState[row.addr];
-  renderIOTable(true);
-  if (currentAnim === 'leds') renderLEDPanel();
-  if (currentAnim === 'esp32') renderEspPanel();
+// Hold a button with the mouse, a finger, or Space / Enter.
+function holdButton(btn, down, up) {
+  let held = false;
+  const release = () => { if (held) { held = false; up(); } };
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.focus(); held = true; try { btn.setPointerCapture(e.pointerId); } catch (_) {} down(); });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) btn.addEventListener(type, release);
+  btn.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) { held = true; down(); } } });
+  btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); });
 }
 
-// Patch only dots and values — no DOM rebuild, no flicker
-function updateIOTable() {
-  const allIO = [...builtinIO, ...userIO];
-  for (const row of allIO) {
-    const val = getBit(row.addr);
-    const safeAddr = row.addr.replace('.','_');
-
-    const valEl = document.getElementById('ioval-' + safeAddr);
-    if (valEl && valEl.classList.contains('on') !== !!val) {
-      valEl.textContent = val ? 'ON' : 'OFF';
-      valEl.classList.toggle('on', !!val);
-    }
-  }
-}
-
-// Timers used in the ladder, with their elapsed time
-function renderTimerRows() {
-  const box = document.getElementById('timerRows'), rows = new Map();
-  programElements().filter(e => isTimer(e.type)).forEach(e => rows.set(e.addr, e.label || ''));
-  const key = JSON.stringify([...rows]);
-  if (box.dataset.key !== key) {
-    box.dataset.key = key;
-    box.replaceChildren(...[...rows].map(([addr, label]) => {
-      const div = document.createElement('div');
-      div.className = 'io-row';
-      for (const [cls, text] of [['io-addr', addr], ['io-name', label], ['io-val', ''], ['io-tag', 'Timer']]) {
-        const n = document.createElement('span'); n.className = cls; n.textContent = text; div.append(n);
-      }
-      return div;
-    }));
-  }
-  [...rows.keys()].forEach((addr, i) => {
-    const t = timerState[addr], v = box.children[i].children[2];
-    v.textContent = ((t ? t.acc : 0) / 1000).toFixed(1) + ' s';
-    v.classList.toggle('on', !!(t && t.dn));
-  });
-}
-
-// renderIOTable: full rebuild when structure changes, patch-only during scan
-function renderIOTable(forceRebuild = false) {
-  renderTimerRows();
-  const container = document.getElementById('ioRows');
-  // If rows have changed or forced, do a full rebuild
-  const currentCount = container.querySelectorAll('.io-row').length;
-  const expectedCount = builtinIO.length + userIO.length;
-  if (forceRebuild || currentCount !== expectedCount) {
-    buildIOTable();
-  } else {
-    updateIOTable();
-  }
-}
-
-function addIO() {
-  let addr  = document.getElementById('ioAddAddr').value.trim().toUpperCase();
-  let name  = document.getElementById('ioAddName').value.trim() || addr;
-  let type  = document.getElementById('ioAddType').value;
-
-  if (!addr) return;
-
-  // Determine type from address prefix if not matching
-  if (addr.startsWith('I')) type = 'I';
-  else if (addr.startsWith('Q')) type = 'Q';
-  else if (addr.startsWith('M')) type = 'M';
-
-  // Check for duplicates
-  const allAddrs = [...builtinIO, ...userIO].map(r => r.addr);
-  if (allAddrs.includes(addr)) {
-    document.getElementById('ioAddAddr').classList.add('bad');
-    setTimeout(() => document.getElementById('ioAddAddr').classList.remove('bad'), 800);
-    return;
-  }
-
-  userIO.push({ addr, label: name, type, manual: type === 'I', autoLabel: type !== 'I' ? type === 'Q' ? 'OUTPUT' : 'INTERNAL' : null });
-  plcState[addr] = 0;
-
-  document.getElementById('ioAddAddr').value = '';
-  document.getElementById('ioAddName').value = '';
-  renderIOTable();
-  if (currentAnim === 'leds') renderLEDPanel();
-}
-
-// Manual input control (hold to activate)
-function pressInput(addr) {
+// While an ESP32 is connected an input is ON when its real button or its
+// on-screen button is pressed, so both can be used together.
+function pressInput(addr, btn) {
+  if (!plcRunning) { if (btn) showRunTooltip(btn); return; }
+  hwScreenIn[addr] = 1;
   plcState[addr] = 1;
-  const safeAddr = addr.replace('.','_');
-  const btn = document.getElementById('iobtn-' + safeAddr);
-  if (btn) btn.classList.add('held');
-  // Only update display — logic runs only if PLC is running
-  renderIOTable();
-  if (plcRunning) renderLadder();
+  showInputs();
 }
 function releaseInput(addr) {
-  plcState[addr] = 0;
-  const safeAddr = addr.replace('.','_');
-  const btn = document.getElementById('iobtn-' + safeAddr);
-  if (btn) btn.classList.remove('held');
-  renderIOTable();
-  if (plcRunning) renderLadder();
+  hwScreenIn[addr] = 0;
+  plcState[addr] = hwOwns(addr) && hwInputs[addr] ? 1 : 0;
+  showInputs();
+}
+function flipInput(addr) {
+  plcState[addr] = getBit(addr) ? 0 : 1;
+  hwScreenIn[addr] = plcState[addr];
+  showInputs();
+}
+function showInputs() { renderLadder(); renderDevices(); updateLEDs(); updateEspPanel(); }
+
+let deviceRows = [], deviceKey = '';
+function renderDevices() {
+  const scene = SCENES[currentAnim], found = programDevices(), order = 'I Q MR T C'.split(' ');
+  const list = [...found].sort(([a], [b]) => order.indexOf(deviceType(a)) - order.indexOf(deviceType(b)) || a.localeCompare(b, undefined, { numeric: true }));
+  const key = currentAnim + JSON.stringify(list);
+  if (key !== deviceKey) {
+    deviceKey = key;
+    deviceRows = list.map(([addr, d]) => {
+      const row = document.createElement('div');
+      row.className = 'io-row';
+      const part = (cls, text) => { const n = document.createElement('span'); n.className = cls; n.textContent = text; row.append(n); return n; };
+      part('io-addr', addr);
+      part('io-name', d.label).title = d.label;
+      const value = part('io-val', '');
+      let btn = null;
+      if (deviceType(addr) === 'I' && !(scene.sensors || []).includes(addr)) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'io-btn';
+        btn.textContent = scene.toggles ? 'Switch' : 'Press';
+        btn.setAttribute('aria-label', btn.textContent + ' ' + addr);
+        if (scene.toggles) btn.addEventListener('click', () => flipInput(addr));
+        else holdButton(btn, () => pressInput(addr, btn), () => releaseInput(addr));
+        row.append(btn);
+      } else {
+        part('io-tag', deviceType(addr) === 'I' ? 'Sensor' : '');
+      }
+      return { addr, preset: d.preset, row, value, btn };
+    });
+    document.getElementById('ioRows').replaceChildren(...deviceRows.map(r => r.row));
+    document.getElementById('ioEmpty').hidden = deviceRows.length > 0;
+  }
+  for (const r of deviceRows) {
+    const t = timerState[r.addr], type = deviceType(r.addr), acc = t ? t.acc : 0;
+    const on = !!(isTimeOrCount(r.addr) ? t && t.dn : getBit(r.addr));
+    const text = type === 'C' ? acc + (r.preset ? '/' + r.preset : '') : type === 'T' ? (acc / 1000).toFixed(1) + ' s' : on ? 'ON' : 'OFF';
+    if (r.value.textContent !== text) r.value.textContent = text;
+    r.value.classList.toggle('on', on);
+    if (r.btn) r.btn.classList.toggle('held', on);
+  }
 }
 
 // ================================================================
-// 8. ANIMATION ENGINE — Sharp canvas + swappable animations
-//
-//    currentAnim controls which draw function runs each frame.
-//    Each animation reads plcState.Q0.0 and writes plcState.I0.2.
+// 8. SIMULATIONS
+//    The machine a program is tried on. Changing it leaves the ladder alone.
+//    step() runs the process: it reads outputs and drives its own sensors.
 // ================================================================
 const cv  = document.getElementById('cv');
 const ctx = cv.getContext('2d');
-
 // All pictures are drawn in a 320 x 206 space (same ratio as #cv in the CSS)
 const CW = 320, CH = 206;
 
-// Which animation is currently active
-let currentAnim = 'traffic';
+let currentAnim = 'traffic';   // the simulation on screen
+let plant = {};                // its state: level, box position...
+const calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const onOff = addr => (getBit(addr) ? 'on' : 'off');
 
-// Switch animation from the dropdown
-function switchAnimation(name) {
+// The board owns its sensors when hardware is connected without "Sensors from animation".
+function setSensor(addr, on) { if (!hwOwns(addr)) plcState[addr] = on ? 1 : 0; }
+
+const SENSOR_X = 200, BOX_W = 44;
+function stepVessel(drain) {
+  return seconds => {
+    plant.level = Math.max(0, Math.min(1, plant.level + (getBit('Q0.0') - getBit(drain)) * 0.14 * seconds));
+    setSensor('I0.2', plant.level >= 0.15);
+    setSensor('I0.3', plant.level >= 0.85);
+    if (drain === 'Q0.2' && getBit('Q0.1')) plant.turn += 7 * seconds;
+  };
+}
+const vesselNote = () => `Low I0.2 is ${onOff('I0.2')}, high I0.3 is ${onOff('I0.3')}`;
+
+const SCENES = {
+  conveyor: {
+    start: () => ({ x: 40, turn: 0, count: 0 }), sensors: ['I0.2'], draw: drawConveyor,
+    step: seconds => {
+      const go = getBit('Q0.0') * 70 * seconds;
+      plant.x += go;
+      plant.turn += go / 14;
+      if (plant.x > CW) { plant.x = -BOX_W; plant.count++; }
+      setSensor('I0.2', plant.x + BOX_W >= SENSOR_X && plant.x <= SENSOR_X);
+    },
+    state: () => (getBit('Q0.0') ? 'Belt moving' : getBit('Q0.1') ? 'Filling' : 'Belt stopped'),
+    note: () => `Box sensor I0.2 is ${onOff('I0.2')}`
+  },
+  tank: {
+    start: () => ({ level: 0.4 }), sensors: ['I0.2', 'I0.3'], draw: drawTank, step: stepVessel('Q0.1'),
+    state: () => (getBit('Q0.0') ? 'Filling' : getBit('Q0.1') ? 'Draining' : 'Idle'), note: vesselNote
+  },
+  traffic: {
+    start: () => ({}), draw: drawTraffic,
+    state: () => ['Red', 'Amber', 'Green'].filter((_, i) => getBit('Q0.' + i)).join(' and ') || 'All off',
+    note: () => 'Q0.0 red, Q0.1 amber, Q0.2 green'
+  },
+  mixer: {
+    start: () => ({ level: 0.4, turn: 0 }), sensors: ['I0.2', 'I0.3'], draw: drawMixer, step: stepVessel('Q0.2'),
+    state: () => (getBit('Q0.2') ? 'Draining' : getBit('Q0.1') ? 'Mixing' : getBit('Q0.0') ? 'Filling' : 'Idle'), note: vesselNote
+  },
+  leds:  { start: () => ({}), toggles: true },
+  esp32: { start: () => ({}) }
+};
+
+function showScene(name) {
   currentAnim = name;
-  if ('I0.2' in plcState && !(typeof hwOwns === 'function' && hwOwns('I0.2'))) plcState['I0.2'] = 0;
-
-  const canvasArea = document.getElementById('canvasArea');
-  const ledPanel   = document.getElementById('ledPanel');
-  const espPanel   = document.getElementById('espPanel');
-  const motorBar   = document.getElementById('motorBar');
-  const label      = document.getElementById('motorBarLabel');
-  espPanel.classList.remove('visible');
-
-  if (name === 'leds' || name === 'esp32') {
-    canvasArea.style.display = 'none';
-    motorBar.style.display = 'none';
-    if (name === 'leds') { ledPanel.classList.add('visible'); renderLEDPanel(); }
-    else { ledPanel.classList.remove('visible'); espPanel.classList.add('visible'); renderEspPanel(); }
-    renderIOTable(true);
-  } else {
-    canvasArea.style.display = '';
-    ledPanel.classList.remove('visible');
-    motorBar.style.display = '';
-    // the animated processes need their sensor row back if it was removed
-    if (name === 'conveyor' || name === 'tank' || name === 'mixer') {
-      ensureIO('I0.2', name === 'conveyor' ? 'Box Sensor' : name === 'tank' ? 'Level Sensor' : 'Full Sensor', 'I');
-      renderIOTable(true);
-    }
-    if (name === 'conveyor') {
-      label.textContent = 'Motor Q0.0';
-    } else if (name === 'tank') {
-      label.textContent = 'Pump Q0.0';
-      tankLevel = 0.15;
-    } else if (name === 'traffic') {
-      label.textContent = 'Lights';
-      ensureIO('Q0.1', 'Amber Light', 'Q');
-      ensureIO('Q0.2', 'Green Light', 'Q');
-      renderIOTable(true);
-    } else if (name === 'mixer') {
-      label.textContent = 'Process';
-      ensureIO('Q0.1', 'Mixer Motor', 'Q');
-      ensureIO('Q0.2', 'Drain Valve', 'Q');
-      ensureIO('I0.3', 'Empty Sensor', 'I');
-      mixerLevel = 0;
-      mixerAngle = 0;
-      renderIOTable(true);
-    }
-  }
-
-  // Offer (or auto-load) a matching sample program for this simulation
-  if (name !== 'leds' && name !== 'esp32') offerSampleProgram(name);
+  plant = SCENES[name].start();
+  for (const addr of Object.keys(plcState)) if (deviceType(addr) === 'I') delete plcState[addr];
+  hwScreenIn = {};
+  document.getElementById('animSelect').value = name;
+  const picture = !!SCENES[name].draw;
+  document.getElementById('canvasArea').hidden = !picture;
+  document.getElementById('motorBar').hidden = !picture;
+  document.getElementById('ledPanel').classList.toggle('visible', name === 'leds');
+  document.getElementById('espPanel').classList.toggle('visible', name === 'esp32');
+  updateLEDs();
+  renderEspPanel();
   updateSimDisplay();
+  renderDevices();
+}
+// The choice in the list belongs to the program, like its rungs.
+function chooseScene(name) {
+  openProgram().scene = name;
+  showScene(name);
+  programsChanged();
 }
 
-// Helper: make sure an I/O address exists in the table (for sim auto-setup)
-function ensureIO(addr, label, type) {
-  if ([...builtinIO, ...userIO].some(r => r.addr === addr)) return;
-  if (!(addr in plcState)) plcState[addr] = 0;
-  userIO.push({
-    addr, label, type,
-    manual:    type === 'I' && addr !== 'I0.2' && addr !== 'I0.3',
-    autoLabel: type === 'I' ? 'AUTO' : (type === 'Q' ? 'OUTPUT' : 'INTERNAL')
+let simInk = {};
+function readSimColours() {
+  const css = getComputedStyle(document.body);
+  for (const k of ['ink', 'dim', 'line', 'head', 'field', 'on', 'onfill']) simInk[k] = css.getPropertyValue('--' + k).trim();
+}
+readSimColours();
+new MutationObserver(readSimColours).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+function simPath(d, stroke, width, dash) {
+  ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+  ctx.stroke(new Path2D(d)); ctx.setLineDash([]);
+}
+function simRect(x, y, w, h, fill, stroke, width = 2, r = 0) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+}
+function simCircle(x, y, r, fill, stroke) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = fill; ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+}
+function simText(text, x, y, align = 'left', bold = false) {
+  ctx.fillStyle = simInk.ink; ctx.textAlign = align;
+  ctx.font = (bold ? '600 ' : '') + "13px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText(text, x, y);
+}
+
+function drawConveyor() {
+  const { x, turn, count } = plant, beam = getBit('I0.2') ? simInk.on : simInk.dim;
+  simPath(`M${SENSOR_X} 46V124`, beam, 2.5, [5, 4]);
+  simRect(SENSOR_X - 12, 32, 24, 14, beam, null, 0, 2);
+  simText('Box sensor I0.2', SENSOR_X + 18, 44);
+  simCircle(20, 38, 9, getBit('Q0.1') ? simInk.on : simInk.field, simInk.ink);
+  simText('Filling Q0.1', 36, 43);
+  simRect(x, 80, BOX_W, 44, '#c98f4e', '#6e4a1f');
+  simPath(`M${x + BOX_W / 2} 80V94`, '#6e4a1f', 6);
+  simRect(8, 125, 304, 28, simInk.head, simInk.ink, 2, 14);
+  for (const wheel of [22, 298]) {
+    ctx.save(); ctx.translate(wheel, 139); ctx.rotate(calmMotion.matches ? 0 : turn);
+    simPath('M-8 0H8M0 -8V8', simInk.ink, 2); ctx.restore();
+  }
+  simText(`Belt motor Q0.0 ${onOff('Q0.0')}, boxes done: ${count}`, CW / 2, 180, 'center');
+}
+
+function drawVessel(drain, inside) {
+  const top = 36, h = 140, level = plant.level, y = f => top + h * (1 - f);
+  const levelSwitch = (at, addr, name) => {
+    simPath(`M210 ${y(at)}H216`, simInk.ink, 1.5);
+    simCircle(223, y(at), 7, getBit(addr) ? simInk.on : simInk.field, simInk.ink);
+    simText(name + ' ' + addr, 236, y(at) + 5);
+  };
+  simPath('M10 26H128V38', getBit('Q0.0') ? simInk.on : simInk.line, 8);
+  simText('Fill Q0.0', 10, 15);
+  ctx.fillStyle = simInk.onfill; ctx.fillRect(110, y(level), 100, h * level);
+  if (inside) inside();
+  simRect(110, top, 100, h, null, simInk.ink, 2.5);
+  simText(Math.round(level * 100) + '%', 117, 110, 'left', true);
+  levelSwitch(0.85, 'I0.3', 'High');
+  levelSwitch(0.15, 'I0.2', 'Low');
+  simPath('M160 177V194H310', getBit(drain) ? simInk.on : simInk.line, 8);
+  simText('Drain ' + drain, 148, 198, 'right');
+}
+function drawTank() { drawVessel('Q0.1'); }
+function drawMixer() {
+  drawVessel('Q0.2', () => {
+    const motor = getBit('Q0.1') ? simInk.on : simInk.dim, blade = 8 + 26 * Math.abs(Math.cos(calmMotion.matches ? 0 : plant.turn));
+    simPath(`M160 30V150M${160 - blade} 150H${160 + blade}`, motor, 4);
+    simRect(146, 6, 28, 24, motor);
+    simText('Mixer Q0.1', 182, 22);
   });
 }
 
-// ================================================================
-// SAMPLE PROGRAMS — one ready-to-run ladder per simulation
-// ================================================================
-
-// Count real instructions in the current program (to detect "empty-ish")
-function programInstructionCount() {
-  let n = 0;
-  for (const rung of program) {
-    if (rung.branches) for (const b of rung.branches) n += b.length;
-    if (rung.elements) n += rung.elements.length;
-  }
-  return n;
+function drawTraffic() {
+  simRect(100, 6, 76, 194, '#2b3138', null, 0, 12);
+  [['Q0.0', 'Red', '#ff4a3d', '#5a2b2a'], ['Q0.1', 'Amber', '#ffc21f', '#574720'], ['Q0.2', 'Green', '#35d873', '#21492f']]
+    .forEach(([addr, name, lit, dark], i) => {
+      const y = 41 + i * 62;
+      simCircle(138, y, 25, getBit(addr) ? lit : dark);
+      simText(name + ', ' + addr, 190, y + 5, 'left', !!getBit(addr));
+    });
 }
 
-// Track which sample is currently loaded so we don't re-prompt needlessly
-let loadedSampleFor = 'traffic'; // default program suits the traffic light
-
-function offerSampleProgram(name) {
-  if (name === loadedSampleFor) return; // already showing the right one
-
-  const count = programInstructionCount();
-  // If the program is essentially empty, load silently. Otherwise ask.
-  const sampleNames = {
-    conveyor: 'Seal-In Motor Start/Stop',
-    tank:     'Tank Level Control',
-    traffic:  'Traffic Light Sequencer',
-    mixer:    'Batch Mixer Sequence'
-  };
-  const niceName = sampleNames[name] || 'sample';
-
-  if (count <= 1) {
-    loadSampleProgram(name, true);
-    return;
-  }
-
-  const ok = confirm(
-    `Load the sample ladder program for ${niceName}?\n\n` +
-    `This replaces your current program with a working example you can run immediately and then study or edit.\n\n` +
-    `Click Cancel to keep your current program.`
-  );
-  if (ok) loadSampleProgram(name, false);
-  else loadedSampleFor = '__custom__'; // user kept their own; don't nag again
-}
-
-function loadSampleProgram(name, silent) {
-  if (!silent) rememberForUndo();
-  if (plcRunning) toggleRun();
-
-  // Reset timers the samples use
-  ['T0','T1','T2'].forEach(t => delete timerState[t]);
-
-  // Make sure every memory/IO address the samples use exists in plcState,
-  // otherwise SET/RST/OUT coils silently skip writing (they guard on `addr in plcState`).
-  if (name === 'traffic') {
-    ensureIO('Q0.1', 'Amber Light', 'Q');
-    ensureIO('Q0.2', 'Green Light', 'Q');
-    ensureIO('M0.1', 'Red Step',   'M');
-    ensureIO('M0.2', 'Green Step', 'M');
-    ensureIO('M0.3', 'Amber Step', 'M');
-  } else if (name === 'mixer') {
-    ensureIO('Q0.1', 'Mixer Motor', 'Q');
-    ensureIO('Q0.2', 'Drain Valve', 'Q');
-    ensureIO('I0.3', 'Empty Sensor','I');
-    ensureIO('M0.1', 'Mix Step',    'M');
-    ensureIO('M0.2', 'Drain Step',  'M');
-  }
-
-  if (name === 'conveyor')      program = sampleConveyor();
-  else if (name === 'tank')     program = sampleTank();
-  else if (name === 'traffic')  program = sampleTraffic();
-  else if (name === 'mixer')    program = sampleMixer();
-  else return;
-
-  closeEntry();
-  loadedSampleFor = name;
-  selectedRung = 0;
-  cursor = { row: 0, col: 0 };
-  renderLadder();
-  renderIOTable(true);
-
-  if (!silent) flashSampleLoaded(name);
-}
-
-function flashSampleLoaded() {
-  const mode = document.getElementById('statusMode');
-  mode.textContent = 'Sample loaded. Press Run to start it.';
-}
-
-// ---- Conveyor / default: Seal-in motor start/stop ----
-function sampleConveyor() {
-  return [
-    {
-      id: rungId(),
-      branches: [
-        [ { id: elId(), type: 'NO', addr: 'I0.0', label: 'START' },
-          { id: elId(), type: 'NC', addr: 'I0.1', label: 'STOP'  } ],
-        [ { id: elId(), type: 'NO', addr: 'M0.0', label: 'SEAL'  },
-          { id: elId(), type: 'NC', addr: 'I0.1', label: 'STOP'  } ],
-      ],
-      elements: [
-        { id: elId(), type: 'OUT', addr: 'Q0.0', label: 'MOTOR' },
-        { id: elId(), type: 'OUT', addr: 'M0.0', label: 'SEAL'  },
-      ]
-    }
-  ];
-}
-
-// ---- Tank: pump fills until HIGH sensor (I0.2), seal-in start/stop ----
-// Rung 1: (START or SEAL) and STOP and NOT-FULL -> PUMP, SEAL
-function sampleTank() {
-  return [
-    {
-      id: rungId(),
-      branches: [
-        [ { id: elId(), type: 'NO', addr: 'I0.0', label: 'START' },
-          { id: elId(), type: 'NC', addr: 'I0.1', label: 'STOP'  },
-          { id: elId(), type: 'NC', addr: 'I0.2', label: 'FULL'  } ],
-        [ { id: elId(), type: 'NO', addr: 'M0.0', label: 'SEAL'  },
-          { id: elId(), type: 'NC', addr: 'I0.1', label: 'STOP'  },
-          { id: elId(), type: 'NC', addr: 'I0.2', label: 'FULL'  } ],
-      ],
-      elements: [
-        { id: elId(), type: 'OUT', addr: 'Q0.0', label: 'PUMP' },
-        { id: elId(), type: 'OUT', addr: 'M0.0', label: 'SEAL' },
-      ]
-    }
-  ];
-}
-
-// ---- Traffic light: step sequencer with three TON timers, auto-repeating ----
-// Press I0.0 to start (latched on M0.0 RUN). Press I0.1 to stop.
-// Step bits: M0.1=RED, M0.2=GREEN, M0.3=AMBER (exactly one active at a time).
-// Each phase: step bit drives the light AND its own timer; timer-done advances
-// to the next step. When AMBER finishes, all steps clear and rung 2 re-seeds RED.
-function sampleTraffic() {
-  timerState['T0'] = { acc:0, dn:0, en:0, preset:5000, type:'TON', lastScanTime:null };
-  timerState['T1'] = { acc:0, dn:0, en:0, preset:5000, type:'TON', lastScanTime:null };
-  timerState['T2'] = { acc:0, dn:0, en:0, preset:2000, type:'TON', lastScanTime:null };
-  return [
-    // Rung 1: RUN latch (start/stop)
-    {
-      id: rungId(),
-      branches: [
-        [ { id: elId(), type: 'NO', addr: 'I0.0', label: 'START' },
-          { id: elId(), type: 'NC', addr: 'I0.1', label: 'STOP'  } ],
-        [ { id: elId(), type: 'NO', addr: 'M0.0', label: 'RUN'   },
-          { id: elId(), type: 'NC', addr: 'I0.1', label: 'STOP'  } ],
-      ],
-      elements: [ { id: elId(), type: 'OUT', addr: 'M0.0', label: 'RUN' } ]
-    },
-    // Rung 2: seed RED step when RUN and no phase is active
-    {
-      id: rungId(),
-      branches: [
-        [ { id: elId(), type: 'NO', addr: 'M0.0', label: 'RUN'    },
-          { id: elId(), type: 'NC', addr: 'M0.1', label: '!RED'   },
-          { id: elId(), type: 'NC', addr: 'M0.2', label: '!GRN'   },
-          { id: elId(), type: 'NC', addr: 'M0.3', label: '!AMB'   } ],
-      ],
-      elements: [ { id: elId(), type: 'SET', addr: 'M0.1', label: 'RED-ST' } ]
-    },
-    // Rung 3: RED light
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'NO', addr: 'M0.1', label: 'RED-ST' } ] ],
-      elements: [ { id: elId(), type: 'OUT', addr: 'Q0.0', label: 'RED' } ]
-    },
-    // Rung 4: RED timer
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'NO', addr: 'M0.1', label: 'RED-ST' } ] ],
-      elements: [ { id: elId(), type: 'TON', addr: 'T0', label: 'RED', preset: 5000 } ]
-    },
-    // Rung 5: RED done -> GREEN
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'TDN', addr: 'T0', label: 'R-DONE' } ] ],
-      elements: [
-        { id: elId(), type: 'RST', addr: 'M0.1', label: 'RED-ST'   },
-        { id: elId(), type: 'SET', addr: 'M0.2', label: 'GRN-ST'   },
-      ]
-    },
-    // Rung 6: GREEN light
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'NO', addr: 'M0.2', label: 'GRN-ST' } ] ],
-      elements: [ { id: elId(), type: 'OUT', addr: 'Q0.2', label: 'GREEN' } ]
-    },
-    // Rung 7: GREEN timer
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'NO', addr: 'M0.2', label: 'GRN-ST' } ] ],
-      elements: [ { id: elId(), type: 'TON', addr: 'T1', label: 'GREEN', preset: 5000 } ]
-    },
-    // Rung 8: GREEN done -> AMBER
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'TDN', addr: 'T1', label: 'G-DONE' } ] ],
-      elements: [
-        { id: elId(), type: 'RST', addr: 'M0.2', label: 'GRN-ST' },
-        { id: elId(), type: 'SET', addr: 'M0.3', label: 'AMB-ST' },
-      ]
-    },
-    // Rung 9: AMBER light
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'NO', addr: 'M0.3', label: 'AMB-ST' } ] ],
-      elements: [ { id: elId(), type: 'OUT', addr: 'Q0.1', label: 'AMBER' } ]
-    },
-    // Rung 10: AMBER timer
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'NO', addr: 'M0.3', label: 'AMB-ST' } ] ],
-      elements: [ { id: elId(), type: 'TON', addr: 'T2', label: 'AMBER', preset: 2000 } ]
-    },
-    // Rung 11: AMBER done -> clear (rung 2 re-seeds RED next scan)
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'TDN', addr: 'T2', label: 'A-DONE' } ] ],
-      elements: [ { id: elId(), type: 'RST', addr: 'M0.3', label: 'AMB-ST' } ]
-    }
-  ];
-}
-
-// ---- Batch mixer: FILL -> MIX(timed) -> DRAIN, sequenced with M-bit steps ----
-function sampleMixer() {
-  timerState['T0'] = { acc:0, dn:0, en:0, preset:5000, type:'TON', lastScanTime:null };
-  return [
-    // Rung 1: Start press sets FILL step (M0.0)
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'NO', addr: 'I0.0', label: 'START' } ] ],
-      elements: [ { id: elId(), type: 'SET', addr: 'M0.0', label: 'FILL-ST' } ]
-    },
-    // Rung 2: While FILL step and NOT full -> FILL valve
-    {
-      id: rungId(),
-      branches: [
-        [ { id: elId(), type: 'NO', addr: 'M0.0', label: 'FILL-ST' },
-          { id: elId(), type: 'NC', addr: 'I0.2', label: 'FULL'    } ],
-      ],
-      elements: [ { id: elId(), type: 'OUT', addr: 'Q0.0', label: 'FILL' } ]
-    },
-    // Rung 3: Full reached -> end FILL step, begin MIX step.
-    // FILL-ST matters: the tank still reads FULL when draining starts.
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'NO', addr: 'M0.0', label: 'FILL-ST' },
-                    { id: elId(), type: 'NO', addr: 'I0.2', label: 'FULL'    } ] ],
-      elements: [
-        { id: elId(), type: 'RST', addr: 'M0.0', label: 'FILL-ST' },
-        { id: elId(), type: 'SET', addr: 'M0.1', label: 'MIX-ST'  },
-      ]
-    },
-    // Rung 4: MIX step -> run mixer output (while step active)
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'NO', addr: 'M0.1', label: 'MIX-ST' } ] ],
-      elements: [ { id: elId(), type: 'OUT', addr: 'Q0.1', label: 'MIXER' } ]
-    },
-    // Rung 5: MIX step -> mix timer (5s)
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'NO', addr: 'M0.1', label: 'MIX-ST' } ] ],
-      elements: [ { id: elId(), type: 'TON', addr: 'T0', label: 'MIX', preset: 5000 } ]
-    },
-    // Rung 6: MIX timer done -> end MIX step, begin DRAIN step
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'TDN', addr: 'T0', label: 'MIX-DN' } ] ],
-      elements: [
-        { id: elId(), type: 'RST', addr: 'M0.1', label: 'MIX-ST'   },
-        { id: elId(), type: 'SET', addr: 'M0.2', label: 'DRAIN-ST' },
-      ]
-    },
-    // Rung 7: DRAIN step and NOT empty -> drain valve
-    {
-      id: rungId(),
-      branches: [
-        [ { id: elId(), type: 'NO', addr: 'M0.2', label: 'DRAIN-ST' },
-          { id: elId(), type: 'NC', addr: 'I0.3', label: 'EMPTY'    } ],
-      ],
-      elements: [ { id: elId(), type: 'OUT', addr: 'Q0.2', label: 'DRAIN' } ]
-    },
-    // Rung 8: Empty reached -> end DRAIN step (cycle complete)
-    {
-      id: rungId(),
-      branches: [ [ { id: elId(), type: 'NO', addr: 'I0.3', label: 'EMPTY' } ] ],
-      elements: [ { id: elId(), type: 'RST', addr: 'M0.2', label: 'DRAIN-ST' } ]
-    }
-  ];
-}
-
-// ================================================================
-// LED PANEL SIMULATION
-// ================================================================
-function renderLEDPanel() {
-  const panel = document.getElementById('ledPanel');
-  if (!panel.classList.contains('visible')) return;
-
-  // Build a label lookup from builtinIO + userIO
-  const allIO = [...builtinIO, ...userIO];
-  const labelOf = {};
-  for (const row of allIO) labelOf[row.addr] = row.label;
-
-  // Group addresses by type
-  const inputs  = [];
-  const outputs = [];
-  const memory  = [];
-
-  for (const key of Object.keys(plcState)) {
-    if (key === '_prev') continue;
-    if (key.startsWith('I')) inputs.push(key);
-    else if (key.startsWith('Q')) outputs.push(key);
-    else if (key.startsWith('M')) memory.push(key);
-  }
-
-  const sortAddr = (a, b) => a.localeCompare(b, undefined, { numeric: true });
-  inputs.sort(sortAddr); outputs.sort(sortAddr); memory.sort(sortAddr);
-
-  panel.innerHTML = '';
-
-  function makeSection(title, addrs, cls) {
-    if (addrs.length === 0) return;
-    const sec = document.createElement('div');
-    sec.className = 'led-panel-section';
-    const t = document.createElement('div');
-    t.className = 'led-section-title';
-    t.textContent = title;
-    sec.appendChild(t);
+// ---- I/O LED panel: eight outputs, eight switches ----
+const ledParts = {};
+(function buildLEDPanel() {
+  for (const [letter, tag] of [['Q', 'div'], ['I', 'button']]) {
     const row = document.createElement('div');
     row.className = 'led-row';
-    for (const addr of addrs) {
-      const val  = plcState[addr];
-      const name = labelOf[addr] || '—';
-      const item = document.createElement(cls === 'input-led' ? 'button' : 'div');
-      item.className = `led-item ${cls}`;
-      item.id = `led-item-${addr}`;
-
-      const bulb = document.createElement('div');
-      bulb.className = 'led-bulb' + (val ? ' on' : '');
-      bulb.id = `led-bulb-${addr}`;
-
-      const addrLabel = document.createElement('div');
-      addrLabel.className = 'led-addr';
-      addrLabel.textContent = addr;
-
-      const nameLabel = document.createElement('div');
-      nameLabel.className = 'led-name';
-      nameLabel.textContent = name;
-
-      item.appendChild(bulb);
-      item.appendChild(addrLabel);
-      item.appendChild(nameLabel);
-
-      if (cls === 'input-led') {
-        const hint = document.createElement('div');
-        hint.className = 'led-click-hint';
-        hint.textContent = 'CLICK';
-        item.appendChild(hint);
-        item.onclick = () => {
-          plcState[addr] = plcState[addr] ? 0 : 1;
-          if (typeof hwScreenIn !== 'undefined') hwScreenIn[addr] = plcState[addr];
-          updateLEDs();
-          renderIOTable();
-        };
-      }
-
-      row.appendChild(item);
+    for (let i = 0; i < 8; i++) {
+      const addr = letter + '0.' + i, item = document.createElement(tag);
+      item.className = 'led-item';
+      item.innerHTML = letter === 'Q' ? `<span class="led-bulb"></span><b>${addr}</b>` : `<b>${addr}</b><span></span>`;
+      if (letter === 'I') { item.type = 'button'; item.addEventListener('click', () => flipInput(addr)); }
+      ledParts[addr] = item;
+      row.append(item);
     }
-    sec.appendChild(row);
-    panel.appendChild(sec);
+    document.getElementById('ledPanel').append(row);
   }
-
-  makeSection('Inputs: click to switch', inputs, 'input-led');
-  makeSection('Outputs', outputs, 'output-led');
-  makeSection('Memory bits', memory, 'memory-led');
-}
-
+})();
 function updateLEDs() {
   if (currentAnim !== 'leds') return;
-  for (const key of Object.keys(plcState)) {
-    if (key === '_prev') continue;
-    const bulb = document.getElementById(`led-bulb-${key}`);
-    if (bulb) {
-      if (plcState[key]) bulb.classList.add('on');
-      else bulb.classList.remove('on');
-    }
+  for (const [addr, item] of Object.entries(ledParts)) {
+    const on = !!getBit(addr);
+    item.classList.toggle('on', on);
+    if (addr[0] === 'I') { item.lastChild.textContent = on ? 'ON' : 'OFF'; item.setAttribute('aria-pressed', String(on)); }
   }
 }
-
 
 // ================================================================
 // v2.7 — ESP32 BOARD SIMULATION
@@ -3340,7 +2798,7 @@ let espBoardKey = 'c3';
 try { espBoardKey = localStorage.getItem('plcFwBoard') || 'c3'; } catch (e) {}   // same choice as the setup guide
 if (!ESP_BOARDS[espBoardKey]) espBoardKey = 'c3';
 
-function espHwLive() { try { return !!hwConnected; } catch (e) { return false; } }
+function espHwLive() { return hwConnected; }
 function espBoardFromName(n) {
   n = String(n || '').toUpperCase();
   if (n.includes('C3')) return 'c3';
@@ -3354,24 +2812,9 @@ function setEspBoard(key) {
   if (typeof setFWBoard === 'function') setFWBoard(key); else { try { localStorage.setItem('plcFwBoard', key); } catch (e) {} }
   renderEspPanel();
 }
-function espLabel(addr) {
-  const r = [...builtinIO, ...userIO].find(x => x.addr === addr);
-  return r ? r.label : '';
-}
 function espPress(addr, down) {
-  if (down && ![...builtinIO, ...userIO].some(r => r.addr === addr)) {
-    ensureIO(addr, 'Button ' + addr, 'I');
-    renderIOTable(true);
-  }
-  if (down) pressInput(addr); else if (addr in plcState) releaseInput(addr);
-  updateEspPanel();
-}
-function espAddBoardIO() {
-  const b = ESP_BOARDS[espBoardKey];
-  b.inPins.forEach((g, i)  => { if (g >= 0) ensureIO('I0.' + i, 'Button ' + (i + 1), 'I'); });
-  b.outPins.forEach((g, i) => ensureIO('Q0.' + i, 'LED ' + (i + 1), 'Q'));
-  renderIOTable(true);
-  renderEspPanel();
+  if (down) pressInput(addr, document.querySelector(`#espPanel [data-esp-in="${addr}"]`));
+  else releaseInput(addr);
 }
 function renderEspPanel() {
   const panel = document.getElementById('espPanel');
@@ -3384,12 +2827,12 @@ function renderEspPanel() {
   let outs = '', ins = '';
   b.outPins.forEach((g, i) => {
     const a = 'Q0.' + i;
-    outs += `<div class="esp-cell out"><div class="esp-led" id="esp-led-${i}"></div><b>${a}</b><small>GPIO ${g}</small><em>${espLabel(a) || '—'}</em></div>`;
+    outs += `<div class="esp-cell out"><div class="esp-led" id="esp-led-${i}"></div><b>${a}</b><small>GPIO ${g}</small></div>`;
   });
   b.inPins.forEach((g, i) => {
     const a = 'I0.' + i;
     if (g < 0) { ins += `<div class="esp-cell na" title="Not available on this board"><div class="esp-btn" style="cursor:default"></div><b>${a}</b><small>no pin</small><em>n/a</em></div>`; return; }
-    ins += `<div class="esp-cell"><button type="button" class="esp-btn" data-esp-in="${a}" aria-label="Push button ${a}"></button><b>${a}</b><small>GPIO ${g}</small><em>${espLabel(a) || '—'}</em></div>`;
+    ins += `<div class="esp-cell"><button type="button" class="esp-btn" data-esp-in="${a}" aria-label="Push button ${a}"></button><b>${a}</b><small>GPIO ${g}</small></div>`;
   });
   panel.innerHTML = `
     <div class="esp-top">
@@ -3411,19 +2854,11 @@ function renderEspPanel() {
         <div class="esp-sec"><div class="esp-sec-t">INPUTS · push-button to GND (${live ? 'from the real board' : 'hold to press'})</div><div class="esp-row">${ins}</div></div>
       </div>
     </div>
-    <div class="esp-foot">${b.note}<button type="button" id="espAddIO">+ Add all board I/O to the table</button></div>`;
+    <div class="esp-foot">${b.note}</div>`;
 
   panel.querySelector('#espBoardSel').addEventListener('change', e => setEspBoard(e.target.value));
-  panel.querySelector('#espAddIO').addEventListener('click', espAddBoardIO);
   panel.querySelectorAll('[data-esp-in]').forEach(btn => {
-    const a = btn.dataset.espIn;
-    const up = () => { if (btn._down) { btn._down = false; espPress(a, false); } };
-    btn.addEventListener('pointerdown', e => { e.preventDefault(); btn._down = true; try { btn.setPointerCapture(e.pointerId); } catch (_) {} espPress(a, true); });
-    btn.addEventListener('pointerup', up);
-    btn.addEventListener('pointercancel', up);
-    btn.addEventListener('lostpointercapture', up);
-    btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); btn._down = true; espPress(a, true); } });
-    btn.addEventListener('keyup',   e => { if (e.key === ' ' || e.key === 'Enter') up(); });
+    holdButton(btn, () => espPress(btn.dataset.espIn, true), () => espPress(btn.dataset.espIn, false));
   });
   updateEspPanel();
 }
@@ -3448,38 +2883,6 @@ function updateEspPanel() {
 
 
 // ================================================================
-// v2.7 — CLEAN SLATE: one empty rung, empty I/O table, simulation hidden
-// ================================================================
-function cleanSlate() {
-  if (!confirm('Start from a clean slate?\n\n' +
-               '• Your ladder becomes one empty rung\n' +
-               '• Every input, output and memory bit is removed from the I/O table\n' +
-               '• The simulation is hidden (Show brings it back)\n\n' +
-               'This can\u2019t be undone.')) return;
-  if (plcRunning) toggleRun();
-  // a connected ESP32 turns every output off before the addresses disappear
-  if (espHwLive()) { const off = {}; for (const a of getOutputAddrs()) off[a] = 0; hwSend({ outputs: off }); }
-  builtinIO = [];
-  userIO    = [];
-  for (const k of Object.keys(plcState)) if (k !== '_prev') delete plcState[k];
-  plcState._prev = {};
-  for (const k of Object.keys(timerState)) delete timerState[k];
-  program = [{ id: rungId(), elements: [] }];
-  undoStack = [];
-  closeEntry();
-  rungStates = [false];
-  selectedRung = 0; cursor = { row: 0, col: 0 };
-  loadedSampleFor = '__custom__';
-  renderLadder();
-  renderIOTable(true);
-  if (currentAnim === 'leds') renderLEDPanel();
-  if (currentAnim === 'esp32') renderEspPanel();
-  toggleSimPanel(true);
-  const btn = document.getElementById('cleanSlateBtn');
-  if (btn) { const t = btn.textContent; btn.textContent = 'Cleared'; setTimeout(() => { btn.textContent = t; }, 1800); }
-}
-
-// ================================================================
 // v2.7 — close / show the simulation panel
 // ================================================================
 function toggleSimPanel(force) {
@@ -3489,7 +2892,6 @@ function toggleSimPanel(force) {
   const t = document.getElementById('simTitleText');
   if (t) t.textContent = hide ? 'Simulation hidden' : 'Simulation';
   try { localStorage.setItem('plcSimHidden', hide ? '1' : '0'); } catch (e) {}
-  if (!hide) { if (currentAnim === 'esp32') renderEspPanel(); if (currentAnim === 'leds') renderLEDPanel(); }
 }
 try { if (localStorage.getItem('plcSimHidden') === '1') toggleSimPanel(true); } catch (e) {}
 
@@ -3535,235 +2937,47 @@ window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
   .addEventListener('change', resizeCanvas);
 
 // ================================================================
-// SIMULATION PICTURES — flat line drawings in the app's colours.
-// Each one also runs its process: it reads Q bits and writes I0.2 / I0.3.
+// MASTER DRAW LOOP
 // ================================================================
-let simInk = {};
-function readSimColours() {
-  const css = getComputedStyle(document.body);
-  for (const k of ['ink', 'dim', 'line', 'head', 'field', 'on', 'onfill']) simInk[k] = css.getPropertyValue('--' + k).trim();
-}
-readSimColours();
-new MutationObserver(readSimColours).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-const calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-function simPath(d, stroke, width, dash) {
-  ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.setLineDash(dash || []);
-  ctx.stroke(new Path2D(d)); ctx.setLineDash([]);
-}
-function simRect(x, y, w, h, fill, stroke, width = 2, r = 0) {
-  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
-  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
-}
-function simCircle(x, y, r, fill, stroke) {
-  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fillStyle = fill; ctx.fill();
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
-}
-function simText(text, x, y, align = 'left', bold = false) {
-  ctx.fillStyle = simInk.ink; ctx.textAlign = align;
-  ctx.font = (bold ? '600 ' : '') + "13px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillText(text, x, y);
-}
-
-// ---- 1. Conveyor: Q0.0 runs the belt, I0.2 sees the box ----
-const SENS_X = 200, BOX_W = 44, BELT_SPEED = 1.33;
-let boxX = 20, rollerTurn = 0;
-
-function drawConveyor() {
-  const on = !!plcState['Q0.0'];
-  if (on) {
-    boxX += BELT_SPEED; rollerTurn += BELT_SPEED / 14;
-    if (boxX > CW) boxX = -BOX_W;
+let lastFrame = 0;
+function animLoop(time) {
+  const scene = SCENES[currentAnim], seconds = Math.min(0.5, (time - lastFrame) / 1000 || 0);
+  lastFrame = time;
+  if (scene.step) scene.step(seconds);
+  if (scene.draw) {
+    resizeCanvas();
+    beginFrame();
+    ctx.clearRect(0, 0, CW, CH);
+    scene.draw();
   }
-  const seen = boxX + BOX_W > SENS_X - 4 && boxX < SENS_X + 4;
-  if ('I0.2' in plcState) plcState['I0.2'] = seen ? 1 : 0;
-
-  const beam = seen ? simInk.on : simInk.dim;
-  simPath(`M${SENS_X} 42V120`, beam, 2.5, [5, 4]);
-  simRect(SENS_X - 12, 28, 24, 14, beam, null, 0, 2);
-  simText('Box sensor I0.2', SENS_X + 18, 40);
-  simRect(boxX, 76, BOX_W, 44, '#c98f4e', '#6e4a1f');
-  simPath(`M${boxX + BOX_W / 2} 76V90`, '#6e4a1f', 6);
-  simRect(8, 121, 304, 28, simInk.head, simInk.ink, 2, 14);
-  for (const x of [22, 298]) {
-    ctx.save(); ctx.translate(x, 135); ctx.rotate(calmMotion.matches ? 0 : rollerTurn);
-    simPath('M-8 0H8M0 -8V8', simInk.ink, 2); ctx.restore();
-  }
-  simText('Belt motor Q0.0 ' + (on ? 'on' : 'off'), CW / 2, 176, 'center');
-}
-
-// ---- Shared vessel for the tank and the mixer ----
-const VESSEL = { x: 110, top: 36, w: 100, h: 140 };
-const vesselY = level => VESSEL.top + VESSEL.h * (1 - level);
-function drawVessel(level, fillOn) {
-  const { x, top, w, h } = VESSEL;
-  simPath('M10 26H128V38', fillOn ? simInk.on : simInk.line, 8);
-  ctx.fillStyle = simInk.onfill; ctx.fillRect(x, vesselY(level), w, h * level);
-  return () => { simRect(x, top, w, h, null, simInk.ink, 2.5); simText(Math.round(level * 100) + '%', x + 7, 110, 'left', true); };
-}
-function drawLevelSwitch(level, on, label) {
-  const y = vesselY(level);
-  simPath(`M210 ${y}H216`, simInk.ink, 1.5);
-  simCircle(223, y, 7, on ? simInk.on : simInk.field, simInk.ink);
-  simText(label, 236, y + 5);
-}
-
-// ---- 2. Tank: Q0.0 pumps in, it drains slowly while the pump is off ----
-const SENS_HIGH_FRAC = 0.82, FILL_RATE = 0.0018, DRAIN_RATE = 0.0007;
-let tankLevel = 0.15;
-
-function drawTank() {
-  const pumpOn = !!plcState['Q0.0'];
-  tankLevel = pumpOn ? Math.min(1, tankLevel + FILL_RATE) : Math.max(0, tankLevel - DRAIN_RATE);
-  const full = tankLevel >= SENS_HIGH_FRAC;
-  if ('I0.2' in plcState) plcState['I0.2'] = full ? 1 : 0;
-
-  simText('Pump Q0.0', 10, 15);
-  drawVessel(tankLevel, pumpOn)();
-  drawLevelSwitch(SENS_HIGH_FRAC, full, 'High I0.2');
-  simPath('M160 177V194H310', !pumpOn && tankLevel > 0 ? simInk.on : simInk.line, 8);
-  simText('Slow drain', 148, 198, 'right');
-}
-
-// ---- 3. Traffic light: Q0.0 red, Q0.1 amber, Q0.2 green ----
-function drawTraffic() {
-  simRect(100, 6, 76, 194, '#2b3138', null, 0, 12);
-  [['Q0.0', 'Red', '#ff4a3d', '#5a2b2a'], ['Q0.1', 'Amber', '#ffc21f', '#574720'], ['Q0.2', 'Green', '#35d873', '#21492f']]
-    .forEach(([addr, name, lit, dark], i) => {
-      const y = 41 + i * 62;
-      simCircle(138, y, 25, plcState[addr] ? lit : dark);
-      simText(name + ', ' + addr, 190, y + 5, 'left', !!plcState[addr]);
-    });
-}
-
-// ---- 4. Batch mixer: Q0.0 fill, Q0.1 mix, Q0.2 drain, I0.2 full, I0.3 empty ----
-const MX_FILL_RATE = 0.004, MX_DRAIN_RATE = 0.006;
-let mixerLevel = 0, mixerAngle = 0;
-
-function drawMixer() {
-  const fill = !!plcState['Q0.0'], mix = !!plcState['Q0.1'], drain = !!plcState['Q0.2'];
-  if (fill)  mixerLevel = Math.min(1, mixerLevel + MX_FILL_RATE);
-  if (drain) mixerLevel = Math.max(0, mixerLevel - MX_DRAIN_RATE);
-  if (mix && !calmMotion.matches) mixerAngle += 0.22;
-  const full = mixerLevel >= 0.88, empty = mixerLevel <= 0.04;
-  if ('I0.2' in plcState) plcState['I0.2'] = full ? 1 : 0;
-  if ('I0.3' in plcState) plcState['I0.3'] = empty ? 1 : 0;
-
-  const motor = mix ? simInk.on : simInk.dim, blade = 8 + 26 * Math.abs(Math.cos(mixerAngle));
-  simText('Fill Q0.0', 10, 15);
-  const walls = drawVessel(mixerLevel, fill);
-  simPath(`M160 30V150M${160 - blade} 150H${160 + blade}`, motor, 4);
-  simRect(146, 6, 28, 24, motor);
-  simText('Mixer Q0.1', 182, 22);
-  walls();
-  drawLevelSwitch(0.88, full, 'Full I0.2');
-  drawLevelSwitch(0.04, empty, 'Empty I0.3');
-  simPath('M160 177V194H310', drain ? simInk.on : simInk.line, 8);
-  simText('Drain Q0.2', 148, 198, 'right');
-}
-
-// ================================================================
-// MASTER DRAW LOOP + updateSimDisplay
-// ================================================================
-function masterDraw() {
-  if (currentAnim === 'leds') { updateLEDs(); return; }
-  if (currentAnim === 'esp32') { updateEspPanel(); return; }
-  resizeCanvas();
-  ctx.clearRect(0, 0, CW, CH);
-  beginFrame();
-  if (currentAnim === 'conveyor') drawConveyor();
-  else if (currentAnim === 'tank') drawTank();
-  else if (currentAnim === 'traffic') drawTraffic();
-  else if (currentAnim === 'mixer') drawMixer();
-}
-
-function updateSimDisplay() {
-  if (currentAnim === 'leds') {
-    updateLEDs();
-    return;
-  }
-  if (currentAnim === 'esp32') { updateEspPanel(); return; }
-
-  const on = !!plcState['Q0.0'];
-  document.getElementById('motorLed').classList.toggle('on', on);
-  const st = document.getElementById('motorStatusText');
-
-  const sOn = !!plcState['I0.2'];
-  document.getElementById('sDot').classList.toggle('on', sOn);
-
-  if (currentAnim === 'tank') {
-    st.textContent = on ? 'Running' : 'Stopped';
-    document.getElementById('sensorText').textContent = sOn
-      ? 'High level sensor I0.2 is on'
-      : 'High level sensor I0.2 is off';
-  } else if (currentAnim === 'traffic') {
-    const r = !!plcState['Q0.0'], a = !!plcState['Q0.1'], g = !!plcState['Q0.2'];
-    let phase = 'All off';
-    if (r && a) phase = 'Red and amber';
-    else if (r) phase = 'Red, stop';
-    else if (a) phase = 'Amber, slow';
-    else if (g) phase = 'Green, go';
-    st.textContent = phase;
-    document.getElementById('motorLed').classList.toggle('on', r || a || g);
-    document.getElementById('sensorText').textContent = 'Q0.0 red, Q0.1 amber, Q0.2 green';
-  } else if (currentAnim === 'mixer') {
-    const fill = !!plcState['Q0.0'], mix = !!plcState['Q0.1'], drain = !!plcState['Q0.2'];
-    let phase = 'Idle';
-    if (drain) phase = 'Draining';
-    else if (mix) phase = 'Mixing';
-    else if (fill) phase = 'Filling';
-    st.textContent = phase;
-    document.getElementById('motorLed').classList.toggle('on', fill || mix || drain);
-    const full = !!plcState['I0.2'], empty = !!plcState['I0.3'];
-    document.getElementById('sensorText').textContent =
-      `Full I0.2 is ${full ? 'on' : 'off'}, empty I0.3 is ${empty ? 'on' : 'off'}`;
-  } else {
-    st.textContent = on ? 'Running' : 'Stopped';
-    document.getElementById('sensorText').textContent = sOn
-      ? 'Box sensor I0.2 is on'
-      : 'Box sensor I0.2 is off';
-  }
-}
-
-function animLoop() {
-  masterDraw();
   requestAnimationFrame(animLoop);
 }
 
+function updateSimDisplay() {
+  const scene = SCENES[currentAnim];
+  updateLEDs();
+  updateEspPanel();
+  if (!scene.draw) return;
+  document.getElementById('motorStatusText').textContent = scene.state();
+  document.getElementById('sensorText').textContent = scene.note();
+}
+
 // ================================================================
-// 9. RUN/STOP
+// 9. RUN / STOP
 // ================================================================
 function toggleRun() {
   const btn = document.getElementById('runBtn');
-
-  if (!plcRunning) {
-    plcRunning = true;
-    scanInterval = setInterval(scanCycle, 100);
-    btn.textContent = 'Stop';
-    btn.classList.add('running');
-    showMode();
-    renderLadder();
-  } else {
-    plcRunning = false;
-    clearInterval(scanInterval);
-    // Safe state on stop — clear outputs and reset timers
-    Object.keys(plcState).forEach(k => {
-      if (k !== '_prev' && (k.startsWith('Q') || k.startsWith('M'))) plcState[k] = 0;
-    });
-    if ('I0.2' in plcState && !(typeof hwOwns === 'function' && hwOwns('I0.2'))) plcState['I0.2'] = 0;
-    // Reset all timer accumulator values
-    Object.values(timerState).forEach(t => { t.acc = 0; t.dn = 0; t.en = 0; t.lastScanTime = null; });
-    btn.textContent = 'Run';
-    btn.classList.remove('running');
-    showMode();
-    rungStates = program.map(() => false);
-    renderLadder();
-    renderIOTable();
-    updateSimDisplay();
-    document.getElementById('scanDot').classList.remove('on');
-  }
+  plcRunning = !plcRunning;
+  clearInterval(scanInterval);
+  clearDevices(SCENES[currentAnim].toggles);   // outputs, relays, timers and counters start from zero
+  if (plcRunning) scanInterval = setInterval(scanCycle, 100);
+  else document.getElementById('scanDot').classList.remove('on');
+  btn.textContent = plcRunning ? 'Stop' : 'Run';
+  btn.classList.toggle('running', plcRunning);
+  showMode();
+  renderLadder();
+  renderDevices();
+  updateSimDisplay();
 }
 
 function showMode() {
@@ -3780,23 +2994,6 @@ function flashScanDot() {
 }
 
 // ================================================================
-// 10. INIT
-// ================================================================
-buildDefaultProgram();
-showMode();
-renderLadder();
-renderIOTable();
-// start on the traffic light with its sample program loaded
-(function startOnTraffic() {
-  const q0 = builtinIO.find(r => r.addr === 'Q0.0'); if (q0) q0.label = 'Red Light';
-  builtinIO = builtinIO.filter(r => r.addr !== 'I0.2'); delete plcState['I0.2'];   // the traffic light has no sensor; conveyor/tank/mixer add it back
-  loadSampleProgram('traffic', true);
-  switchAnimation('traffic');
-})();
-resizeCanvas();
-animLoop();
-
-// ================================================================
 // 11b. RESIZABLE SPLIT — drag the divider between panels
 // ================================================================
 (function initSplitResize() {
@@ -3806,7 +3003,7 @@ animLoop();
 
   const MIN_PCT = 22;   // don't let either side get smaller than this %
   const MAX_PCT = 78;
-  const DEFAULT  = 72;
+  const DEFAULT  = 74;
 
   // Restore saved split
   const saved = parseFloat(localStorage.getItem('plcSplit'));
@@ -3899,14 +3096,12 @@ let hwScreenIn      = {};      // addr -> 1 while an on-screen PRESS is held
 let hwSensorsFromAnim = localStorage.getItem('plcHwAnimSensors') !== '0';
 const HW_ANIM_SENSORS = ['I0.2', 'I0.3'];
 
-// Addresses to send as outputs (Q bits)
-function getOutputAddrs() {
-  return Object.keys(plcState).filter(k => k.startsWith('Q') && k !== '_prev');
-}
+// The board's eight outputs. All are sent every time, so one that the ladder no longer uses goes off.
+const BOARD_OUTPUTS = Array.from({ length: 8 }, (_, i) => 'Q0.' + i);
+function getOutputAddrs() { return BOARD_OUTPUTS; }
 // Does the board (rather than the screen/animation) own this input right now?
 function hwOwns(addr) {
-  // may be called during start-up, before the hardware state below exists
-  try { if (!hwConnected) return false; } catch (e) { return false; }
+  if (!hwConnected) return false;
   if (!addr.startsWith('I')) return false;
   if (hwSensorsFromAnim && HW_ANIM_SENSORS.includes(addr) &&
       ['conveyor', 'tank', 'mixer'].includes(currentAnim)) return false;
@@ -3927,7 +3122,7 @@ function setHwAnimSensors(on) {
   hwSensorsFromAnim = !!on;
   localStorage.setItem('plcHwAnimSensors', on ? '1' : '0');
   hwApplyInputs();
-  renderIOTable(true);
+  renderDevices();
 }
 
 // ---- Connect / Disconnect ----
@@ -4014,11 +3209,10 @@ function hwGoLive() {
   // v2.7 — leave the animations behind: show the ESP32 board so the real
   // buttons and LEDs are what you see (pick another view any time)
   if (currentAnim !== 'esp32') {
-    const sel = document.getElementById('animSelect'); if (sel) sel.value = 'esp32';
-    switchAnimation('esp32');
+    showScene('esp32');
   }
   hwApplyInputs();
-  renderIOTable(true);
+  renderDevices();
   renderEspPanel();
 }
 
@@ -4042,7 +3236,7 @@ function hwHandleLine(line) {
     if (!hwConnected && hwConnecting) hwGoLive();
     for (const [addr, val] of Object.entries(data.inputs)) hwInputs[addr] = val ? 1 : 0;
     hwApplyInputs();
-    updateIOTable();
+    renderDevices();
     if (!plcRunning) renderLadder();
     if (hwStale) { hwStale = false; setHWStatus('connected', hwLiveLabel()); }
   }
@@ -4051,7 +3245,7 @@ function hwHandleLine(line) {
 function hwApplyInputs() {
   if (!hwConnected) return;
   for (const [addr, val] of Object.entries(hwInputs)) {
-    if (addr in plcState && hwOwns(addr)) plcState[addr] = (val || hwScreenIn[addr]) ? 1 : 0;
+    if (hwOwns(addr)) plcState[addr] = (val || hwScreenIn[addr]) ? 1 : 0;
   }
 }
 
@@ -4076,10 +3270,6 @@ function hwTick() {
   }
 }
 
-// Hardware inputs win at the start of every scan (the animations also write I0.2/I0.3)
-const _plcScanCycle = scanCycle;
-scanCycle = function () { if (hwConnected) hwApplyInputs(); _plcScanCycle(); };
-
 // Wi-Fi only: one socket to close, no serial streams to tear down.
 function disconnectHW(silent) {
   clearTimeout(hwReconnectTimer);
@@ -4098,8 +3288,8 @@ function disconnectHW(silent) {
   }
   hwConnected = false; hwConnecting = false; hwInputs = {}; hwScreenIn = {};
   resetHWUI();
-  if (!silent) setHWStatus('off', 'SIMULATOR MODE · hardware disconnected');
-  renderIOTable(true);
+  if (!silent) setHWStatus('off', 'Simulator mode. The ESP32 is disconnected, outputs off.');
+  renderDevices();
   renderEspPanel();
 }
 function hwLost(msg) {
@@ -4108,7 +3298,7 @@ function hwLost(msg) {
   hwConnected = false; hwConnecting = false; hwInputs = {}; hwScreenIn = {};
   resetHWUI();
   setHWStatus('error', msg);
-  renderIOTable(true);
+  renderDevices();
   renderEspPanel();
 }
 
@@ -4142,19 +3332,6 @@ function shakeInput(id) {
   el.style.borderColor = 'var(--red)';
   setTimeout(() => { el.style.borderColor = ''; }, 900);
 }
-
-// ---- Inputs: real buttons and on-screen buttons both work ----
-const _origPressInput   = pressInput;
-const _origReleaseInput = releaseInput;
-// v2.7 — on-screen inputs keep working while an ESP32 is connected: an input
-// is ON when its real button OR its on-screen PRESS button is pressed, so a
-// ladder rung can drive the ESP32's outputs from the screen, the board, or both.
-window.pressInput   = function (addr) { hwScreenIn[addr] = 1; _origPressInput(addr); };
-window.releaseInput = function (addr) {
-  hwScreenIn[addr] = 0;
-  _origReleaseInput(addr);
-  if (hwOwns(addr) && hwInputs[addr]) { plcState[addr] = 1; updateIOTable(); }   // real button still held
-};
 
 window.addEventListener('beforeunload', () => { if (hwConnected) { const off = {}; for (const a of getOutputAddrs()) off[a] = 0; hwSend({ outputs: off }); } });
 
@@ -4229,53 +3406,18 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFWModal
   setHwMode();
 })();
 
-// ---- ESP32 Blink Test ----
-// A proper 1 s ON / 1 s OFF flasher on Q0.0, mirrored on the on-board LED.
-// Q0.0 is GPIO 0 on an ESP32-C3 (SuperMini blue LED on GPIO 8), GPIO 23 on a
-// classic ESP32 (LED on GPIO 2) and GPIO 8 on an ESP32-S3 (no on-board LED used).
-//   Rung 1: [NC M0.1]  -> TON T0 1 s     (OFF time)
-//   Rung 2: [T0 done]  -> TON T1 1 s     (ON time)
-//   Rung 3: [T0 done]  -> ( Q0.0 LED )
-//   Rung 4: [T1 done]  -> ( M0.1 )       restarts the cycle next scan
+// ---- ESP32 blink test ----
+// Q0.0 off for 1 s, on for 1 s. Most boards copy it to their on-board LED.
 function loadBlinkTest() {
-  const board = hwBoardKey(hwBoard) || getFWBoard();
-  const where = {
-    c3:    'On an ESP32-C3 SuperMini the blue on-board LED flashes, with nothing wired.\nQ0.0 is also GPIO 0 if you add your own LED.',
-    esp32: 'Q0.0 is GPIO 23, and most ESP32 boards also flash their on-board LED.',
-    s3:    'On an ESP32-S3, Q0.0 is GPIO 8: wire an LED there. The on-board LED isn\'t used.'
-  }[board];
-  const ok = confirm(
-    'Load the ESP32 Blink Test?\n\n' +
-    'This replaces your ladder with a flasher: Q0.0 on for 1 s, off for 1 s.\n' +
-    where + '\n\n' +
-    'CONNECT the ESP32, press RUN and watch it blink.\n\nContinue?'
-  );
-  if (!ok) return;
-  rememberForUndo();
-  closeEntry();
-  if (plcRunning) toggleRun();
-  ensureIO('M0.1', 'Blink Reset', 'M');
-  delete timerState['T0']; delete timerState['T1'];
-  program = [
-    { id: rungId(), branches: [[ { id: elId(), type: 'NC',  addr: 'M0.1', label: 'RESTART' } ]],
-      elements: [ { id: elId(), type: 'TON', addr: 'T0', label: 'OFF-TIME', preset: 1000 } ] },
-    { id: rungId(), branches: [[ { id: elId(), type: 'TDN', addr: 'T0', label: 'OFF-DN' } ]],
-      elements: [ { id: elId(), type: 'TON', addr: 'T1', label: 'ON-TIME', preset: 1000 } ] },
-    { id: rungId(), branches: [[ { id: elId(), type: 'TDN', addr: 'T0', label: 'OFF-DN' } ]],
-      elements: [ { id: elId(), type: 'OUT', addr: 'Q0.0', label: 'LED' } ] },
-    { id: rungId(), branches: [[ { id: elId(), type: 'TDN', addr: 'T1', label: 'ON-DN' } ]],
-      elements: [ { id: elId(), type: 'OUT', addr: 'M0.1', label: 'RESTART' } ] }
-  ];
-  timerState['T0'] = { acc: 0, dn: 0, en: 0, preset: 1000, type: 'TON', lastScanTime: null };
-  timerState['T1'] = { acc: 0, dn: 0, en: 0, preset: 1000, type: 'TON', lastScanTime: null };
-  selectedRung = 0; cursor = { row: 0, col: 0 };
-  loadedSampleFor = '__custom__';
-  renderLadder();
-  renderIOTable(true);
-  const btn = document.getElementById('blink-test-btn');
-  const orig = btn.textContent;
-  btn.textContent = 'Loaded, press Run';
-  setTimeout(() => { btn.textContent = orig; }, 2600);
+  let p = programs.find(x => x.name === 'Blink test');
+  if (!p) {
+    p = makeProgram('Blink test', 'esp32', [
+      rung([[nc('T1', 'Lit time')]], el('TMR', 'T0', 'Dark time', 1)),
+      rung([[no('T0', 'Dark time')]], el('TMR', 'T1', 'Lit time', 1), coil('Q0.0', 'LED'))]);
+    programs.push(p);
+  }
+  openProgramById(p.id);
+  document.getElementById('statusMode').textContent = 'Blink test opened. Press Run to start it.';
 }
 
 // ================================================================
@@ -4320,106 +3462,44 @@ function showRunTooltip(btn) {
   }, 2200);
 }
 
-// Patch pressInput to show tooltip when PLC not running
-const __origPressInput = pressInput;
-window.pressInput = function(addr) {
-  if (!plcRunning) {
-    const btn = document.getElementById('iobtn-' + addr.replace('.','_'));
-    if (btn) showRunTooltip(btn);
-    return;
-  }
-  __origPressInput(addr);
-};
-
 // ================================================================
 // SIMULATION INFO MODAL
 // ================================================================
 const simInfoData = {
-  conveyor: {
-    icon: '🏭',
-    title: 'Conveyor Belt',
-    desc: 'A factory conveyor belt moves packages from left to right. When the motor output is energised, the belt runs and a cardboard box travels along it. A proximity sensor mid-belt automatically detects the box as it passes.',
-    io: [
-      { addr:'I0.0', name:'Start Button',    type:'I', auto:false },
-      { addr:'I0.1', name:'Stop Button',     type:'I', auto:false },
-      { addr:'I0.2', name:'Box Sensor',      type:'I', auto:true  },
-      { addr:'Q0.0', name:'Motor / Belt',    type:'Q', auto:false },
-    ],
-    tip: 'Try the classic Seal-In circuit: hold Start (I0.0) to latch the motor, then press Stop (I0.1) to cut power. The sample program shows this pattern ready to run.'
-  },
-  tank: {
-    icon: '🛢️',
-    title: 'Tank Fill / Drain',
-    desc: 'An industrial tank that fills when the pump is running and drains slowly at all times. A high-level float sensor automatically triggers when the tank reaches 88% capacity, letting your ladder logic decide what to do next.',
-    io: [
-      { addr:'I0.0', name:'Start Button',     type:'I', auto:false },
-      { addr:'I0.1', name:'Stop Button',      type:'I', auto:false },
-      { addr:'I0.2', name:'HIGH Level Sensor',type:'I', auto:true  },
-      { addr:'Q0.0', name:'Fill Pump',        type:'Q', auto:false },
-    ],
-    tip: 'The sample program fills the tank until the HIGH sensor triggers, then stops automatically. Try adding a second rung that restarts the pump when the level drops below 20% using an NC contact on I0.2.'
-  },
-  traffic: {
-    icon: '🚦',
-    title: 'Traffic Light Sequencer',
-    desc: 'A three-lamp traffic light at a road junction. Your ladder logic drives each lamp directly — the simulator renders whatever your coils command. No automatic inputs: this is a pure output-sequencing exercise using TON timers.',
-    io: [
-      { addr:'I0.0', name:'Start Button',    type:'I', auto:false },
-      { addr:'I0.1', name:'Stop Button',     type:'I', auto:false },
-      { addr:'Q0.0', name:'RED Light',       type:'Q', auto:false },
-      { addr:'Q0.1', name:'AMBER Light',     type:'Q', auto:false },
-      { addr:'Q0.2', name:'GREEN Light',     type:'Q', auto:false },
-    ],
-    tip: 'The sample shows the full sequence: RED (5s) → GREEN (5s) → AMBER (2s) → repeats. It uses M-bit step flags and a timer per phase — a great pattern to study and modify.'
-  },
-  mixer: {
-    icon: '⚗️',
-    title: 'Batch Mixer Process',
-    desc: 'A three-step batch process vessel: FILL with liquid until full, MIX for a timed period, then DRAIN until empty. Two level sensors feed back into your logic automatically, letting your program react to the real process state.',
-    io: [
-      { addr:'I0.0', name:'Cycle Start',       type:'I', auto:false },
-      { addr:'I0.2', name:'FULL Sensor (88%)', type:'I', auto:true  },
-      { addr:'I0.3', name:'EMPTY Sensor (4%)', type:'I', auto:true  },
-      { addr:'Q0.0', name:'Fill Valve',         type:'Q', auto:false },
-      { addr:'Q0.1', name:'Mixer Motor',        type:'Q', auto:false },
-      { addr:'Q0.2', name:'Drain Valve',        type:'Q', auto:false },
-    ],
-    tip: 'The sample uses SET/RST step-flag bits (M0.0–M0.2) with a 5 s TON timer for the mix phase. Press I0.0 once to start a complete batch cycle. Watch the liquid change colour as the mixer runs!'
-  },
-  esp32: {
-    icon: '🔌',
-    title: 'ESP32 Board',
-    desc: 'A virtual ESP32 on a breadboard. Hold the push-buttons to drive the inputs and watch the LEDs follow your outputs, using the same pins as the PLC Sim firmware. Pick C3 SuperMini, S3 or classic DevKit. When a real ESP32 is connected this view mirrors the real buttons and LEDs, and no animation touches your inputs.',
-    io: [],
-    tip: 'Load the Blink Test, press RUN and the Q0.0 LED (and the on-board blue LED on a C3) flashes once a second. Use "+ Add all board I/O" to put every pin in the I/O table so you can pick them in the insert dialog.'
-  },
-  leds: {
-    icon: '💡',
-    title: 'I/O LED Panel',
-    desc: 'A live view of every I/O address as a colour-coded LED. Blue LEDs are inputs — click them to toggle. Green LEDs are outputs — driven entirely by your ladder logic. Amber LEDs are internal memory bits.',
-    io: [],
-    tip: 'This view is great for testing pure logic without a visual process. Add custom addresses with the I/O table below, then watch the LEDs respond in real time as the scan cycle runs.'
-  }
+  conveyor: { title: 'Conveyor Belt', desc: 'The belt carries boxes past a sensor, where they stop to be filled.',
+    io: [['Q0.0', 'Belt motor'], ['Q0.1', 'Filling lamp'], ['I0.2', 'Box sensor', true]],
+    tip: 'Open Conveyor Fill: it stops each box for 2 seconds and counts batches of 5.' },
+  tank: { title: 'Tank Fill / Drain', desc: 'A tank with one valve to fill it and one to drain it. Two switches show the level.',
+    io: [['Q0.0', 'Fill valve'], ['Q0.1', 'Drain valve'], ['I0.2', 'Low level, on from 15%', true], ['I0.3', 'High level, on from 85%', true]],
+    tip: 'Open Tank Level: it keeps filling and draining between the two switches.' },
+  traffic: { title: 'Traffic Light Sequencer', desc: 'Three lamps, each driven by one output. There are no sensors.',
+    io: [['Q0.0', 'Red'], ['Q0.1', 'Amber'], ['Q0.2', 'Green']],
+    tip: 'Open Traffic Light: three timers in a chain give red 5 s, green 5 s and amber 2 s.' },
+  mixer: { title: 'Batch Mixer Process', desc: 'A tank with a mixer. A batch fills, mixes for a set time, then drains.',
+    io: [['Q0.0', 'Fill valve'], ['Q0.1', 'Mixer'], ['Q0.2', 'Drain valve'], ['I0.2', 'Low level, on from 15%', true], ['I0.3', 'High level, on from 85%', true]],
+    tip: 'Open Batch Mixer and press Start (I0.0) to run batch after batch.' },
+  esp32: { title: 'ESP32 Board', desc: 'A virtual ESP32 with the same pins as the PLC Sim firmware. With a real board connected, it mirrors the real buttons and LEDs.',
+    io: [], tip: 'Press Blink test, then Run: the Q0.0 LED flashes.' },
+  leds: { title: 'I/O LED Panel', desc: 'Eight switches for inputs and eight LEDs for outputs. Good for testing logic without a machine.',
+    io: [], tip: 'Open Instruction Demo to try every instruction.' }
 };
 
 function openSimInfo() {
   const name = document.getElementById('animSelect').value;
-  const data = simInfoData[name] || simInfoData.conveyor;
+  const data = simInfoData[name];
 
   document.getElementById('siminfo-title').textContent = '// ' + data.title.toUpperCase();
 
   let html = `<div class="siminfo-section">
-    <div class="siminfo-icon">${data.icon}</div>
     <div class="siminfo-desc">${data.desc}</div>`;
 
   if (data.io.length > 0) {
-    html += `<div style="font-family:var(--mono);font-size:0.63rem;color:#6a6a6a;letter-spacing:1.5px;margin-bottom:8px;">I/O ADDRESSES</div>`;
-    for (const row of data.io) {
+    html += `<div style="font-family:var(--mono);font-size:0.63rem;color:#6a6a6a;letter-spacing:1.5px;margin-bottom:8px;">DEVICES</div>`;
+    for (const [addr, name, sensor] of data.io) {
       html += `<div class="siminfo-io-row">
-        <span class="siminfo-addr">${row.addr}</span>
-        <span class="siminfo-io-name">${row.name}</span>
-        <span class="siminfo-io-type ${row.type}">${row.type}</span>
-        ${row.auto ? '<span class="siminfo-io-type auto">AUTO</span>' : ''}
+        <span class="siminfo-addr">${addr}</span>
+        <span class="siminfo-io-name">${name}</span>
+        ${sensor ? '<span class="siminfo-io-type auto">SENSOR</span>' : ''}
       </div>`;
     }
   }
@@ -4436,6 +3516,17 @@ function closeSimInfo() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeSimInfo(); }
 });
+
+// ================================================================
+// START
+// ================================================================
+(function start() {
+  openId = loadPrograms();
+  toggleSide(localStorage.getItem('plcSideHidden') !== '1');
+  showMode();
+  openProgramById(openId);
+  requestAnimationFrame(animLoop);
+})();
 
 </script>
 

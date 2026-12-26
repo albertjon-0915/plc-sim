@@ -58,6 +58,8 @@ Requires: Python 3.10+, [Edge WebView2 Runtime](https://developer.microsoft.com/
 3. Click **Connect** → enter the ESP32 IP → write ladder logic
 4. Press **Run** → real outputs switch on/off on the ESP32
 
+Programs are stored for each Windows user in `%LOCALAPPDATA%\PLC Sim Data`. Upgrading or uninstalling keeps them.
+
 The desktop app is offline: it makes no requests to external sites, and its local server is reachable only from this computer.
 
 ---

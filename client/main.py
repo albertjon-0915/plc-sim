@@ -26,6 +26,8 @@ from socketserver import ThreadingMixIn
 
 PORT = 8080
 WINDOW_TITLE = "PLC Sim ESP32 Bridge"
+# Programs saved in the app live here. Reinstalling or upgrading keeps them.
+DATA_DIR = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "PLC Sim Data")
 APP_MUTEX = "PLC_Sim_ESP32_Bridge_Running"  # same name as AppMutex in installer.iss
 
 
@@ -51,6 +53,12 @@ class LocalHTTPServer(ThreadingMixIn, HTTPServer):
 
 class QuietHandler(SimpleHTTPRequestHandler):
     """Static file handler without logging (stderr is None without a console)."""
+
+    def end_headers(self):
+        # The browser profile is kept between runs; without this, an upgraded
+        # app could still show the old page from its cache.
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
 
     def log_message(self, *args):
         pass
@@ -115,7 +123,8 @@ def main():
             resizable=True,
             background_color="#ffffff",
         )
-        webview.start()
+        # Private mode would forget saved programs when the window closes.
+        webview.start(private_mode=False, storage_path=DATA_DIR)
     except Exception as exc:
         show_error(
             f"The app window could not be opened:\n{exc}\n\n"
