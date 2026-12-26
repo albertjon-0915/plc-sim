@@ -1,7 +1,7 @@
 """Make the app icon and installer pictures in build/ (run by build.bat).
 
 Both pictures are in client/assets; replace them and run build.bat to change them:
-  itronics-icon.png      the symbol, for icons. Square, 256x256 or larger.
+  itronics-icon.png      the iT symbol on the PLC chip, for icons. Square, 256x256 or larger.
   itronics-official.png  the full logo, for the last page of the installer.
 Other shapes are centred, not cropped or stretched.
 """
