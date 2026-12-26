@@ -821,6 +821,11 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 #modeLabel.live { background: #0b63d8; color: #ffffff; }
 #themeBtn { width: 38px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
 #themeBtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#installBtn { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--field); color: var(--ink); text-decoration: none; white-space: nowrap; }
+#installBtn:hover { background: var(--sel); }
+#installBtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+#installNote { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 14px; border-bottom: 1px solid var(--line); background: var(--sel); flex-shrink: 0; }
+#installNote span { flex: 1 1 260px; }
 #esp32-bar { padding-block: 4px; font-size: 13px; }
 #esp32-bar button { min-height: 28px; }
 #hw-status-text { color: var(--dim); }
@@ -1044,7 +1049,14 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <svg id="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
       <svg id="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"></path></svg>
     </button>
+    <!-- Browser only: the link always gives the newest GitHub release. -->
+    <a id="installBtn" hidden target="_blank" rel="noopener" href="https://github.com/albertjon-0915/plc-sim/releases/latest/download/PLC-Sim-Setup.exe" title="Download the setup installer (Windows 10 or 11)" onclick="document.getElementById('installNote').hidden = false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2V11M5 7.5L9 11.5L13 7.5M2.5 12.5V15.5H15.5V12.5"></path></svg>Install on desktop</a>
   </header>
+  <div id="installNote" role="status" hidden><span>The setup installer is downloading. Open it when it finishes to install the desktop app.</span><button type="button" onclick="this.parentNode.hidden = true">Close</button></div>
+  <script>
+    // The desktop app is served from this computer, so it never shows the button.
+    document.getElementById('installBtn').hidden = ['127.0.0.1', 'localhost'].includes(location.hostname);
+  </script>
 
   <!-- ===================== ESP32 STATUS ===================== -->
   <div id="esp32-bar">

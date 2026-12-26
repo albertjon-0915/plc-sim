@@ -3,7 +3,7 @@
 
 #define AppName "PLC Sim"
 ; Increase this for every release.
-#define AppVersion "3.2.0"
+#define AppVersion "3.2.1"
 #define AppExe "PLC_Sim_ESP32_Bridge.exe"
 ; Windows caches icons by file name. A new name per version makes shortcuts
 ; show a changed logo right after an upgrade.
