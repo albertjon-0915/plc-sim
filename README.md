@@ -95,7 +95,6 @@ Real ESP32 I/O from an `https://` page depends on the browser:
 | `client/files/requirements.txt` | Python dependencies |
 | `src/main/main.ino` | ESP32 firmware (Arduino sketch folder) |
 | `docs/CHANGELOG.md` | Firmware version history |
-| `docs/itronics-official.png` | Original iTronics artwork; not used by the app |
 
 `venv/`, `build/`, `*.exe` and build-script output are gitignored.
 
