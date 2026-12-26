@@ -849,7 +849,7 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 /* ---------- workspace ---------- */
 #workspace { flex: 1 1 0; min-width: 0; display: flex; --split: 74%; }
 #ladderPanel { flex: 0 1 var(--split); min-width: 0; display: flex; flex-direction: column; background: var(--canvas); }
-#rightPanel { flex: 1 0 310px; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; background: var(--panel); }
+#rightPanel { flex: 1 0 310px; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--panel); }
 #splitDivider { flex: 0 0 7px; cursor: col-resize; background: var(--head); border-inline: 1px solid var(--line); touch-action: none; }
 #splitDivider:hover, #splitDivider.dragging { background: var(--on); }
 body.resizing-split { cursor: col-resize; user-select: none; }
@@ -913,19 +913,30 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 #noteScan strong { display: block; }
 
 /* ---------- simulation ---------- */
-#simPanel { flex: 0 0 auto; display: flex; flex-direction: column; }
+/* The picture takes its natural height, or the height set by dragging #panelSplit. */
+#simPanel { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
 #simPanel .panel-title { flex-wrap: wrap; }
+#simPanel .panel-title, #ioPanel .panel-title { padding-right: 5px; }
+#ioPanel h2 { flex: 1; font-size: 14px; font-weight: 600; }
+#simBody { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; }
+#panelSplit { flex: 0 0 11px; display: flex; align-items: center; justify-content: center; border-top: 1px solid var(--line); cursor: row-resize; touch-action: none; }
+#panelSplit::before { content: ''; width: 36px; height: 4px; border-radius: 2px; background: var(--dim); }
+#panelSplit:hover, #panelSplit.dragging { background: var(--onfill); }
+#app #panelSplit:focus-visible { outline-offset: -2px; }
+.sim-hidden #simPanel { flex: none; }
+.sim-hidden #simBody, .sim-hidden #animSelect, .sim-hidden #simInfoBtn, .sim-hidden #panelSplit, .mon-hidden #panelSplit { display: none; }
+.mon-hidden #simPanel { flex: 1 1 0; }
+.mon-hidden #simBody { flex: 1 1 0; height: auto !important; }
+.mon-hidden #ioPanel { flex: none; min-height: 0; }
+.mon-hidden #ioPanel > :not(.panel-title) { display: none; }
 #simTitleText { margin-right: auto; }
 #animSelect { order: 1; flex: 1 1 100%; min-width: 0; font-weight: 400 !important; }
-#simShowBtn { display: none; margin-left: auto; }
 #motorBar, .sensor-row { display: flex; align-items: center; gap: 8px; padding: 6px 14px; font-size: 13px; color: var(--dim); }
 #motorStatusText { color: var(--ink); }
 #canvasArea { padding: 6px 14px 0; }
 #cv { display: block; width: 100%; max-width: 460px; margin: 0 auto; aspect-ratio: 320 / 206; }
 .sensor-row { padding: 6px 0; }
 #app [hidden] { display: none !important; }
-.sim-collapsed #simPanel > :not(.panel-title), .sim-collapsed #animSelect, .sim-collapsed #simInfoBtn, .sim-collapsed #simCloseBtn { display: none !important; }
-.sim-collapsed #simShowBtn { display: block; }
 
 #ledPanel { display: none; padding: 12px 14px; }
 #ledPanel.visible { display: grid; gap: 14px; }
@@ -944,9 +955,9 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 .esp-status.live { color: var(--note); border-color: var(--note); background: none; }
 
 /* ---------- device monitor ---------- */
-#ioPanel { flex: 1 0 auto; display: flex; flex-direction: column; }
-#ioRows { flex: 1 1 150px; min-height: 150px; overflow-y: auto; }
-#ioEmpty { flex: 1 1 150px; padding: 14px; color: var(--dim); }
+#ioPanel { flex: 1 1 0; min-height: 212px; display: flex; flex-direction: column; }
+#ioRows { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+#ioEmpty { flex: 1 1 0; padding: 14px; color: var(--dim); }
 #addDeviceForm { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--head); }
 #app #addDeviceForm > * { min-width: 0; width: 100%; }
 #addAddr { font-family: var(--kv-mono) !important; text-transform: uppercase; }
@@ -1001,7 +1012,10 @@ body.resizing-split { cursor: col-resize; user-select: none; }
   #app { height: auto; min-height: 100vh; }
   #workspace { flex-direction: column; }
   #ladderPanel { flex: none; height: 70vh; }
-  #rightPanel { flex: none; }
+  #rightPanel, #ioPanel { flex: none; }
+  #simBody { height: auto !important; }
+  #ioRows, #ioEmpty { flex: none; }
+  #panelSplit { display: none; }
   #splitDivider { display: none; }
   #app button, #app input, #app select { min-height: 42px; }
 }
@@ -1139,9 +1153,9 @@ body.resizing-split { cursor: col-resize; user-select: none; }
             <option value="esp32">ESP32 Board (LEDs + buttons)</option>
           </select>
           <button id="simInfoBtn" type="button" onclick="openSimInfo()">Info</button>
-          <button id="simCloseBtn" type="button" onclick="toggleSimPanel()" title="Hide the simulation (the device monitor gets the space)">Hide</button>
-          <button id="simShowBtn" type="button" onclick="toggleSimPanel()">Show</button>
+          <button type="button" id="simToggle" class="kv-icon plain" onclick="togglePanel('sim')"><svg viewBox="0 0 20 20" aria-hidden="true"><path></path></svg></button>
         </div>
+        <div id="simBody">
         <div id="motorBar">Machine: <strong id="motorStatusText"></strong></div>
         <div id="canvasArea">
           <canvas id="cv" role="img" aria-label="Simulation picture; its state is described in the lines above and below"></canvas>
@@ -1149,10 +1163,13 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         </div>
         <div id="ledPanel"></div>
         <div id="espPanel"></div>
+        </div>
       </section>
 
+      <div id="panelSplit" role="separator" aria-orientation="horizontal" aria-label="Resize simulation and device monitor" tabindex="0" title="Drag to resize, double-click to reset"></div>
+
       <section id="ioPanel">
-        <h2 class="panel-title">Device monitor</h2>
+        <div class="panel-title"><h2>Device monitor</h2><button type="button" id="monToggle" class="kv-icon plain" onclick="togglePanel('mon')"><svg viewBox="0 0 20 20" aria-hidden="true"><path></path></svg></button></div>
         <div id="ioRows"></div>
         <p id="ioEmpty" hidden>Devices appear here when you use them in the ladder, or add them below.</p>
         <form id="addDeviceForm" aria-label="Add a device" onsubmit="addDevice(event)">
@@ -1305,7 +1322,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <tr><td>I/O LED Panel</td><td>Q0.0 to Q0.7 as LEDs</td><td>I0.0 to I0.7 as switches</td></tr>
           <tr><td>ESP32 Board</td><td>LEDs on the board's output pins</td><td>Buttons on its input pins</td></tr>
         </tbody></table>
-        <div class="help-tip blue"><div class="help-tip-icon">💡</div><div class="help-tip-text">Each machine has an example program. <span class="help-chip">Hide</span> closes the simulation to give the device monitor more room.</div></div>
+        <div class="help-tip blue"><div class="help-tip-icon">💡</div><div class="help-tip-text">Each machine has an example program. Drag the bar between the simulation and the device monitor to resize them; double-click it to reset. The arrow in each title hides that panel, and the other one gets the space.</div></div>
       </div>
 
       <!-- ═══════════════════ DEVICES ═══════════════════ -->
@@ -3105,17 +3122,52 @@ function updateEspPanel() {
 
 
 // ================================================================
-// v2.7 — close / show the simulation panel
+// SIMULATION AND DEVICE MONITOR — hide either one, or drag the border between them
 // ================================================================
-function toggleSimPanel(force) {
-  const rp = document.getElementById('rightPanel');
-  const hide = typeof force === 'boolean' ? force : !rp.classList.contains('sim-collapsed');
-  rp.classList.toggle('sim-collapsed', hide);
-  const t = document.getElementById('simTitleText');
-  if (t) t.textContent = hide ? 'Simulation hidden' : 'Simulation';
-  try { localStorage.setItem('plcSimHidden', hide ? '1' : '0'); } catch (e) {}
+const PANELS = { sim: 'simulation', mon: 'device monitor' };
+const rightPanel = document.getElementById('rightPanel'), simBody = document.getElementById('simBody'), panelSplit = document.getElementById('panelSplit');
+function remember(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+
+function togglePanel(id, open = rightPanel.classList.contains(id + '-hidden')) {
+  const btn = document.getElementById(id + 'Toggle');
+  rightPanel.classList.toggle(id + '-hidden', !open);
+  btn.title = (open ? 'Hide ' : 'Show ') + PANELS[id];
+  btn.setAttribute('aria-label', btn.title);
+  btn.setAttribute('aria-expanded', String(open));
+  btn.querySelector('path').setAttribute('d', open ? 'M4 7L10 13L16 7' : 'M7 4L13 10L7 16');
+  remember(id === 'sim' ? 'plcSimHidden' : 'plcMonHidden', open ? '0' : '1');
 }
-try { if (localStorage.getItem('plcSimHidden') === '1') toggleSimPanel(true); } catch (e) {}
+
+// null goes back to the picture's own height. The CSS keeps room for the monitor.
+function setSimHeight(height) {
+  simBody.style.height = height === null ? '' : Math.max(60, Math.round(height)) + 'px';
+  // Store what fits, so that the next drag starts where the border is.
+  if (height !== null) simBody.style.height = simBody.offsetHeight + 'px';
+  remember('plcSimHeight', height === null ? '' : simBody.offsetHeight);
+}
+
+(function initPanels() {
+  let drag = null;
+  panelSplit.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    e.preventDefault();
+    panelSplit.focus();
+    panelSplit.setPointerCapture(e.pointerId);
+    panelSplit.classList.add('dragging');
+    drag = { y: e.clientY, height: simBody.offsetHeight };
+  });
+  panelSplit.addEventListener('pointermove', e => { if (drag) setSimHeight(drag.height + e.clientY - drag.y); });
+  for (const type of ['pointerup', 'pointercancel']) panelSplit.addEventListener(type, () => { drag = null; panelSplit.classList.remove('dragging'); });
+  panelSplit.addEventListener('dblclick', () => setSimHeight(null));
+  panelSplit.addEventListener('keydown', e => {
+    const step = { ArrowUp: -20, ArrowDown: 20 }[e.key];
+    if (step) { e.preventDefault(); setSimHeight(simBody.offsetHeight + step); }
+  });
+  const saved = parseInt(localStorage.getItem('plcSimHeight'), 10);
+  if (saved) simBody.style.height = saved + 'px';
+  togglePanel('sim', localStorage.getItem('plcSimHidden') !== '1');
+  togglePanel('mon', localStorage.getItem('plcMonHidden') !== '1');
+})();
 
 // ================================================================
 // HELP MODAL
