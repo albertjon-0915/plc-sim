@@ -783,13 +783,13 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
 body {
   --bar: #eef0f2; --panel: #ffffff; --canvas: #ffffff; --head: #e3e7eb; --line: #c3cad1; --grid: #e6eaee;
   --ink: #14191f; --dim: #525d69; --note: #0a6b38; --on: #0b63d8; --onfill: #a9d0ff; --cur: #d64500;
-  --field: #ffffff; --sel: #cfe3fb; --kv-mono: Consolas, 'Cascadia Mono', monospace;
+  --field: #ffffff; --sel: #cfe3fb; --brand: #0a66c8; --danger: #b3261e; --kv-mono: Consolas, 'Cascadia Mono', monospace;
 }
 body.dark-mode {
   color-scheme: dark;
   --bar: #22272e; --panel: #1a1f25; --canvas: #13171c; --head: #2a3038; --line: #434c57; --grid: #232930;
   --ink: #e8edf2; --dim: #a3afbb; --note: #74d79f; --on: #5aaeff; --onfill: #17497f; --cur: #ff9a4d;
-  --field: #13171c; --sel: #1d3f66;
+  --field: #13171c; --sel: #1d3f66; --brand: #0c3f7d; --danger: #ff8a80;
 }
 html, body { height: 100%; min-height: 0; overflow: hidden; background: var(--bar); }
 body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
@@ -805,21 +805,18 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 
 /* ---------- header and ESP32 status ---------- */
 #header, #esp32-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 14px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
-#titleBar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 14px; border-bottom: 1px solid var(--line); background: var(--head); flex-shrink: 0; }
-#appTitle { flex: 1 1 200px; font-size: 17px; line-height: 22px; font-weight: 600; }
-#header label { color: var(--dim); }
+#header { gap: 6px 8px; border-bottom: 0; background: var(--brand); color: #ffffff; }
+#app #header :focus-visible { outline-color: #ffffff; }
+#appTitle { margin-right: 8px; font-size: 17px; line-height: 22px; font-weight: 600; }
 #hw-wifi-fields { display: flex; align-items: center; gap: 8px; }
 #esp32-ip, #esp32-port { font-family: var(--kv-mono) !important; }
 #esp32-ip { width: 130px; }
 #esp32-port { width: 54px; }
-#runBtn { min-width: 96px; font-weight: 600; }
-#app #runIconBtn { margin-left: auto; align-self: flex-end; width: 72px; height: 60px; padding: 0; border: 0; background: #146c38; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#app #runIconBtn { margin-left: auto; align-self: flex-end; width: 76px; height: 60px; padding: 0; border: 0; border-radius: 4px; background: #146c38; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 #app #runIconBtn.running { background: #b3261e; }
 #app #runIconBtn:hover { filter: brightness(1.12); }
 #runIconBtn svg { width: 26px; height: 26px; fill: currentColor; }
 #runIconBtn span { font-size: 12px; line-height: 14px; font-weight: 600; }
-#modeLabel { padding: 5px 12px; border-radius: 3px; background: var(--head); font-weight: 600; }
-#modeLabel.live { background: #0b63d8; color: #ffffff; }
 #themeBtn { width: 38px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
 #themeBtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 #installBtn { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--field); color: var(--ink); text-decoration: none; white-space: nowrap; }
@@ -839,18 +836,18 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 #hw-dot.error { background: var(--cur); border-color: var(--cur); }
 
 /* ---------- instruction toolbar ---------- */
-#toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 14px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
-.kv-tools { margin-right: 8px; }
+#toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 14px; padding: 6px 14px 8px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
 .kv-tools > span { display: block; margin-bottom: 3px; font-size: 12px; line-height: 15px; color: var(--dim); }
-.kv-tools > div { display: flex; flex-wrap: wrap; gap: 4px; }
-#app .kv-tool { width: 66px; height: 60px; padding: 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; cursor: grab; }
-.kv-tool span { font-size: 12px; line-height: 14px; }
-.kv-tool small, .kv-action small { font-size: 11px; line-height: 13px; min-height: 13px; color: var(--dim); }
-#app .kv-tool.selected { background: var(--sel); border-color: var(--on); }
-.kv-tool svg { fill: none; stroke: currentColor; stroke-width: 3.5; }
+.kv-tools > div { display: flex; flex-wrap: wrap; gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--line); }
+#app .kv-tool { flex: 1 0 62px; height: 58px; padding: 3px 2px; border: 0; border-radius: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#app #toolEdit .kv-tool { flex-basis: 66px; }
+#app .kv-tool[draggable] { cursor: grab; }
+#app .kv-tool:focus-visible { outline-offset: -3px; }
+.kv-tool span { font-size: 12px; line-height: 15px; }
+#app .kv-tool.selected { background: var(--sel); box-shadow: inset 0 0 0 2px var(--on); }
+.kv-tool svg { fill: none; stroke: currentColor; stroke-width: 2.6; }
 .kv-tool svg text { fill: currentColor; stroke: none; font-size: 16px; font-weight: 600; text-anchor: middle; }
-.kv-sep { width: 1px; margin: 0 6px 0 0; background: var(--line); }
-#app .kv-action { align-self: flex-end; height: 60px; padding: 0 6px; background: transparent; border-color: transparent; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+#toolEdit svg { width: 24px; height: 32px; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- workspace ---------- */
 #workspace { flex: 1 1 0; min-width: 0; display: flex; --split: 74%; }
@@ -860,6 +857,10 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 #splitDivider:hover, #splitDivider.dragging { background: var(--on); }
 body.resizing-split { cursor: col-resize; user-select: none; }
 .panel-title { display: flex; align-items: center; gap: 8px; padding: 5px 14px; min-height: 36px; background: var(--head); font-size: 14px; font-weight: 600; flex-shrink: 0; }
+
+/* ---------- shown when someone tries to change a preloaded program ---------- */
+#sampleNote { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; background: var(--sel); border-bottom: 1px solid var(--line); flex-shrink: 0; }
+#sampleNote span { flex: 1 1 260px; }
 
 /* ---------- entry bar ---------- */
 #entryBar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; background: var(--sel); border-bottom: 1px solid var(--line); flex-shrink: 0; }
@@ -961,27 +962,23 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 .esp-status.live { color: var(--note); border-color: var(--note); background: none; }
 
 /* ---------- device monitor ---------- */
-#ioPanel { flex: 1 1 0; min-height: 212px; display: flex; flex-direction: column; }
+#ioPanel { flex: 1 1 0; min-height: 128px; display: flex; flex-direction: column; }
 #ioRows { flex: 1 1 0; min-height: 0; overflow-y: auto; }
 #ioEmpty { flex: 1 1 0; padding: 14px; color: var(--dim); }
-#addDeviceForm { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--head); }
-#app #addDeviceForm > * { min-width: 0; width: 100%; }
-#addAddr { font-family: var(--kv-mono) !important; text-transform: uppercase; }
-#addError { grid-column: 1 / -1; color: var(--cur); font-weight: 600; }
-#addError:empty { display: none; }
 .io-row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 6px; min-height: 44px; padding: 2px 8px 2px 14px; border-bottom: 1px solid var(--grid); }
 .io-addr { flex: 0 0 44px; font: 600 14px var(--kv-mono); }
 .io-name { flex: 1 1 56px; min-width: 0; overflow-wrap: anywhere; line-height: 17px; color: var(--note); }
 .io-name small { display: block; font-size: 12px; color: var(--dim); }
-.io-controls { flex: none; display: flex; align-items: center; gap: 5px; min-width: 117px; }
-.io-val { width: 54px; padding: 3px 0; text-align: center; background: var(--head); font: 600 13px var(--kv-mono); }
-.io-val.on { background: var(--onfill); }
+.io-controls { flex: none; display: flex; align-items: center; gap: 5px; min-width: 121px; }
+.io-val { width: 58px; border-radius: 3px; text-align: center; background: var(--head); font: 600 14px/34px var(--kv-mono); }
+.io-val.off { background: #c5221f; color: #ffffff; }
+.io-val.on { background: #0b63d8; color: #ffffff; }
 .io-bar { flex: 0 0 100%; height: 5px; margin-bottom: 4px; background: var(--head); }
 .io-bar span { display: block; height: 5px; background: var(--on); }
 .io-tag { width: 58px; font-size: 12px; color: var(--dim); text-align: center; }
 #app .io-remove { width: 30px; min-height: 30px; padding: 0; border-color: transparent; background: transparent; }
 .io-remove svg { display: block; width: 14px; height: 14px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; }
-#app .io-btn { width: 58px; padding: 0; }
+#app .io-btn { width: 58px; height: 34px; padding: 0; }
 #app .io-btn.held { background: var(--onfill); border-color: var(--on); }
 
 #statusBar { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 4px 14px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; flex-shrink: 0; }
@@ -998,20 +995,35 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 #app .kv-icon.plain { border-color: transparent; background: transparent; }
 .kv-icon svg { display: block; width: 18px; height: 18px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; }
 #programList { flex: 1 1 120px; min-height: 100px; overflow-y: auto; }
-#app #programList button { display: block; width: 100%; padding: 6px 14px; border: 0; border-bottom: 1px solid var(--grid); border-radius: 0; background: transparent; text-align: left; white-space: normal; overflow-wrap: anywhere; }
-#app #programList button:hover { background: var(--grid); }
-#app #programList button[aria-current="true"] { background: var(--sel); }
-#programList strong { display: block; font-weight: 400; }
-#programList [aria-current="true"] strong { font-weight: 600; }
-#programList small { font-size: 12px; color: var(--dim); }
-.side-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); }
+#programList h3 { margin: 0; }
+#app .prog-section { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 0 9px 0 14px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--bar); font-size: 13px; font-weight: 600; }
+.prog-section span { flex: 1; text-align: left; }
+.prog-section small { font-size: 13px; font-weight: 400; color: var(--dim); }
+.prog-section svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.prog-item { border-bottom: 1px solid var(--grid); }
+.prog-item.current { background: var(--sel); }
+.prog-row { display: flex; }
+#app .prog-row button { min-height: 40px; border: 0; border-radius: 0; background: transparent; }
+#app .prog-name { flex: 1; min-width: 0; padding: 6px 4px 6px 24px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.prog-item.current .prog-name { font-weight: 600; }
+#app .prog-more { flex: 0 0 38px; padding: 0; }
+.prog-more svg { display: block; width: 20px; height: 20px; margin: auto; fill: currentColor; }
+#app .prog-row button:hover { background: var(--grid); }
+#app .prog-item.current .prog-row button:hover { background: var(--onfill); }
+.prog-menu { margin: 0 8px 8px 24px; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--field); }
+#app .prog-menu button { display: block; width: 100%; min-height: 36px; padding: 0 12px; border: 0; border-radius: 0; background: transparent; text-align: left; }
+#app .prog-menu button:hover:not(:disabled) { background: var(--sel); }
+#app .prog-menu .danger { color: var(--danger); }
+.prog-empty { padding: 10px 14px; font-size: 13px; color: var(--dim); }
+#app .prog-add { width: 100%; min-height: 40px; padding: 6px 14px 6px 24px; border: 0; border-radius: 0; background: transparent; color: var(--on); text-align: left; font-weight: 600; }
+.side-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0 8px 8px 24px; }
 .side-form > label, .side-form > input, .side-form > span { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; }
 #programNameError, #entryError { color: var(--cur); font-weight: 600; }
 #app .kv-primary { border-color: #0b63d8; background: #0b63d8; color: #ffffff; font-weight: 600; }
 #app .kv-danger { border-color: #b3261e; background: #b3261e; color: #ffffff; font-weight: 600; }
 
 @media (max-width: 1000px) { #programSide { flex-basis: 180px; } }
-@media (max-width: 760px) { #work { flex-direction: column; } #programSide { flex: none; } #programList { max-height: 200px; } #programSideClosed { border-right: 0; } }
+@media (max-width: 760px) { #work { flex-direction: column; } #programSide { flex: none; } #programList { max-height: 260px; } #programSideClosed { border-right: 0; } }
 
 @media (max-width: 760px) {
   html, body { overflow: auto; }
@@ -1033,19 +1045,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 <div id="app">
 
   <!-- ===================== HEADER ===================== -->
-  <div id="titleBar">
-    <h1 id="appTitle">PLC Simulation by iTronics</h1>
-    <!-- Browser only: the link always gives the newest GitHub release. -->
-    <a id="installBtn" hidden target="_blank" rel="noopener" href="https://github.com/albertjon-0915/plc-sim/releases/latest/download/PLC-Sim-Setup.exe" title="Download the setup installer (Windows 10 or 11)" onclick="document.getElementById('installNote').hidden = false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2V11M5 7.5L9 11.5L13 7.5M2.5 12.5V15.5H15.5V12.5"></path></svg>Install on desktop</a>
-    <button id="helpBtn" type="button" onclick="openHelp()">Help</button>
-    <button id="themeBtn" type="button" onclick="toggleTheme()" title="Switch to light" aria-label="Switch to light">
-      <svg id="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-      <svg id="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"></path></svg>
-    </button>
-  </div>
   <header id="header">
-    <button id="runBtn" type="button" onclick="toggleRun()">Run</button>
-    <span id="modeLabel">Editor</span>
+    <h1 id="appTitle">PLC Simulation by iTronics</h1>
     <span class="kv-gap"></span>
     <span id="hw-wifi-fields">
       <label for="esp32-ip">ESP32 IP</label>
@@ -1054,6 +1055,13 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <input id="esp32-port" type="text" placeholder="81" value="81" spellcheck="false" autocomplete="off">
     </span>
     <button id="hw-connect-btn" type="button" onclick="toggleHWConnect()">Connect</button>
+    <!-- Browser only: the link always gives the newest GitHub release. -->
+    <a id="installBtn" hidden target="_blank" rel="noopener" href="https://github.com/albertjon-0915/plc-sim/releases/latest/download/PLC-Sim-Setup.exe" title="Download the setup installer (Windows 10 or 11)" onclick="document.getElementById('installNote').hidden = false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2V11M5 7.5L9 11.5L13 7.5M2.5 12.5V15.5H15.5V12.5"></path></svg>Install on desktop</a>
+    <button id="helpBtn" type="button" onclick="openHelp()">Help</button>
+    <button id="themeBtn" type="button" onclick="toggleTheme()" title="Switch to light" aria-label="Switch to light">
+      <svg id="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      <svg id="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"></path></svg>
+    </button>
   </header>
   <div id="installNote" role="status" hidden><span>The setup installer is downloading. Open it when it finishes to install the desktop app.</span><button type="button" onclick="this.parentNode.hidden = true">Close</button></div>
   <script>
@@ -1075,35 +1083,32 @@ body.resizing-split { cursor: col-resize; user-select: none; }
   <div id="toolbar" role="toolbar" aria-label="Ladder instructions">
     <div class="kv-tools" role="group" aria-label="Inputs"><span>Inputs</span><div id="toolInputs"></div></div>
     <div class="kv-tools" role="group" aria-label="Outputs"><span>Outputs</span><div id="toolOutputs"></div></div>
-    <span class="kv-sep" aria-hidden="true"></span>
-    <button type="button" class="kv-action" onclick="openEntry('NO', cursorCell(), 'branch')">OR branch</button>
-    <button type="button" class="kv-action" onclick="addRung()">Add rung</button>
-    <button type="button" class="kv-action" onclick="deleteSelectedRung()">Delete rung</button>
-    <button type="button" class="kv-action" onclick="moveRung(-1)">Move up</button>
-    <button type="button" class="kv-action" onclick="moveRung(1)">Move down</button>
-    <button type="button" class="kv-action" onclick="deleteAtCursor()">Delete<small>Del</small></button>
-    <button type="button" class="kv-action" onclick="undoEdit()">Undo<small>Ctrl+Z</small></button>
+    <div class="kv-tools" role="group" aria-label="Edit"><span>Edit</span><div id="toolEdit">
+      <button type="button" class="kv-tool" title="Add a branch in parallel" onclick="openEntry('NO', cursorCell(), 'branch')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H22M6 7V17H18V7"></path></svg><span>OR branch</span></button>
+      <button type="button" class="kv-tool" title="Add a rung below this one" onclick="addRung()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22M12 10V20M7 15H17"></path></svg><span>Add rung</span></button>
+      <button type="button" class="kv-tool" title="Delete the selected rung" onclick="deleteSelectedRung()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22M8 11L16 19M16 11L8 19"></path></svg><span>Delete rung</span></button>
+      <button type="button" class="kv-tool" title="Move the selected rung up" onclick="moveRung(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11L12 5L18 11"></path></svg><span>Move up</span></button>
+      <button type="button" class="kv-tool" title="Move the selected rung down" onclick="moveRung(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V19M6 13L12 19L18 13"></path></svg><span>Move down</span></button>
+      <button type="button" class="kv-tool" title="Delete the selected symbol" onclick="deleteAtCursor()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4H15V7M6.5 7L7.5 20H16.5L17.5 7"></path></svg><span>Delete</span></button>
+      <button type="button" class="kv-tool" title="Undo the last change" onclick="undoEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9L8 13M4 9H14.5A5 5 0 0 1 14.5 19H9"></path></svg><span>Undo</span></button>
+      <button type="button" class="kv-tool" title="Redo the change you undid" onclick="redoEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5L20 9L16 13M20 9H9.5A5 5 0 0 0 9.5 19H15"></path></svg><span>Redo</span></button>
+    </div></div>
     <button type="button" id="runIconBtn" onclick="toggleRun()"><svg viewBox="0 0 22 22" aria-hidden="true"><path></path></svg><span></span></button>
   </div>
 
   <!-- ===================== PROGRAMS + WORKSPACE ===================== -->
   <main id="work">
     <div id="programSideClosed" hidden>
-      <button type="button" class="kv-icon" aria-label="Show programs" title="Show programs" onclick="toggleSide(true)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4L13 10L7 16"></path></svg></button>
+      <button type="button" class="kv-icon" aria-label="Show programs" title="Show programs" onclick="toggleSide(true)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 3.5H17.5V16.5H2.5ZM7.5 3.5V16.5"></path></svg></button>
     </div>
     <nav id="programSide" aria-label="Programs">
       <div class="panel-title">
         <h2>Programs</h2>
-        <button type="button" class="kv-icon" aria-label="New program" title="New program" onclick="addProgram(false)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3V17M3 10H17"></path></svg></button>
-        <button type="button" class="kv-icon plain" aria-label="Hide programs" title="Hide programs" onclick="toggleSide(false)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4L7 10L13 16"></path></svg></button>
+        <button type="button" class="kv-icon plain" aria-label="Hide programs" title="Hide programs" onclick="toggleSide(false)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 3.5H17.5V16.5H2.5ZM7.5 3.5V16.5"></path></svg></button>
       </div>
       <div id="programList"></div>
-      <div id="programActions" class="side-form">
-        <button type="button" onclick="saveProgram()" title="Ctrl+S"><b>Save</b></button>
-        <button type="button" onclick="showSideForm('name')">Rename</button>
-        <button type="button" onclick="addProgram(true)">Duplicate</button>
-        <button type="button" onclick="showSideForm('delete')">Delete</button>
-      </div>
+      <!-- renderPrograms() moves these forms under the program they are for. -->
+      <div id="programForms" hidden>
       <form id="programNameForm" class="side-form" onsubmit="commitName(event)" onkeydown="if (event.key === 'Escape') showSideForm('')" hidden>
         <label for="programName">Program name</label>
         <input id="programName" maxlength="40" autocomplete="off">
@@ -1116,10 +1121,16 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <button type="button" class="kv-danger" onclick="deleteProgram()">Delete</button>
         <button type="button" onclick="showSideForm('')">Keep</button>
       </div>
+      </div>
     </nav>
   <div id="workspace">
 
     <section id="ladderPanel" aria-label="Ladder program">
+      <div id="sampleNote" role="status" hidden>
+        <span>This is a preloaded program, so it can’t be changed. Duplicate it to make your own copy.</span>
+        <button type="button" class="kv-primary" onclick="addProgram(openId)">Duplicate</button>
+        <button type="button" onclick="this.parentNode.hidden = true">Close</button>
+      </div>
       <form id="entryBar" novalidate hidden>
         <strong id="entryTitle"></strong>
         <span id="entryTypes" role="group" aria-label="Device type"></span>
@@ -1186,20 +1197,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <section id="ioPanel">
         <div class="panel-title"><h2>Device monitor</h2><button type="button" id="monToggle" class="kv-icon plain" onclick="togglePanel('mon')"><svg viewBox="0 0 20 20" aria-hidden="true"><path></path></svg></button></div>
         <div id="ioRows"></div>
-        <p id="ioEmpty" hidden>Devices appear here when you use them in the ladder, or add them below.</p>
-        <form id="addDeviceForm" aria-label="Add a device" onsubmit="addDevice(event)">
-          <select id="addType" aria-label="Device type" onchange="suggestAddress()">
-            <option value="I">Input (I)</option>
-            <option value="Q">Output (Q)</option>
-            <option value="MR">Relay (MR)</option>
-            <option value="T">Timer (T)</option>
-            <option value="C">Counter (C)</option>
-          </select>
-          <input id="addAddr" aria-label="Address" maxlength="8" spellcheck="false" autocomplete="off">
-          <input id="addName" aria-label="Name" placeholder="Name" maxlength="24" autocomplete="off">
-          <button type="submit" class="kv-primary">Add</button>
-          <span id="addError" role="alert"></span>
-        </form>
+        <p id="ioEmpty" hidden>Devices appear here when you use them in the ladder.</p>
       </section>
     </aside>
   </div>
@@ -1252,7 +1250,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <div class="help-flow-arrow">›</div>
           <div class="help-flow-step"><div class="help-flow-step-num">STEP 4</div><div class="help-flow-step-label">Watch the lights and the ladder</div></div>
         </div>
-        <div class="help-tip green"><div class="help-tip-icon">💡</div><div class="help-tip-text">Press <strong>I0.1 (Stop)</strong> to end the sequence. To build your own, press <span class="help-chip">+</span> next to Programs.</div></div>
+        <div class="help-tip green"><div class="help-tip-icon">💡</div><div class="help-tip-text">Press <strong>I0.1 (Stop)</strong> to end the sequence. To build your own, press <span class="help-chip">+ Add new program</span> under Personal Programs.</div></div>
       </div>
 
       <!-- ═══════════════════ INSTRUCTIONS ═══════════════════ -->
@@ -1295,9 +1293,10 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <table class="help-table"><tbody>
           <tr><th>Action</th><th>How</th></tr>
           <tr><td>Open</td><td>Click a program in the list. Your changes to the last one are kept.</td></tr>
-          <tr><td>New program</td><td>Press <span class="help-chip">+</span> next to Programs.</td></tr>
-          <tr><td>Save</td><td>Press <span class="help-chip">Save</span> or <span class="help-chip">Ctrl+S</span>. "Unsaved changes" shows which programs differ from their saved version.</td></tr>
-          <tr><td>Rename, Duplicate, Delete</td><td>Use the buttons under the list. They act on the open program.</td></tr>
+          <tr><td>New program</td><td>Press <span class="help-chip">+ Add new program</span> under Personal Programs.</td></tr>
+          <tr><td>Change a preloaded program</td><td>Preloaded programs stay as they are. Duplicate one to get your own copy under Personal Programs.</td></tr>
+          <tr><td>Save</td><td>Nothing to press: every change is saved at once.</td></tr>
+          <tr><td>Rename, Duplicate, Delete</td><td>Press <span class="help-chip">⋮</span> next to a program.</td></tr>
         </tbody></table>
         <div class="help-p">Programs are stored on this computer, for this Windows user. They are not in the project folder or online.</div>
 
@@ -1309,25 +1308,25 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <table class="help-table"><tbody>
           <tr><th>Action</th><th>How</th></tr>
           <tr><td>Edit a symbol</td><td>Double-click it, or press <span class="help-chip">Enter</span> on it.</td></tr>
-          <tr><td>Delete a symbol</td><td>Click it, then press <span class="help-chip">Del</span>. A branch disappears with its last contact.</td></tr>
+          <tr><td>Delete a symbol</td><td>Click it, then <span class="help-chip">Delete</span> in the toolbar. A branch disappears with its last contact.</td></tr>
           <tr><td>Move a symbol</td><td>Drag it to its new place, in the same rung or another one.</td></tr>
           <tr><td>OR branch</td><td>Click a cell in the rung, then <span class="help-chip">OR branch</span>. The rung gets power if any branch passes it.</td></tr>
           <tr><td>Add, delete or move a rung</td><td>Use the buttons in the toolbar. They act on the rung with the cursor.</td></tr>
-          <tr><td>Undo</td><td><span class="help-chip">Ctrl+Z</span> takes back ladder edits, up to 50 steps.</td></tr>
+          <tr><td>Undo, Redo</td><td><span class="help-chip">Undo</span> takes back ladder edits, up to 50 steps. <span class="help-chip">Redo</span> brings them back.</td></tr>
         </tbody></table>
 
         <div class="help-h">Start and Stop with a Seal-In</div>
         <div class="help-p">The first rung of most examples: Start (I0.0) and Stop (I0.1) drive the relay MR000. A second branch with MR000 itself keeps the rung on after you let go of Start. Stop breaks both branches.</div>
 
         <div class="help-h">Running</div>
-        <div class="help-p"><span class="help-chip">Run</span> starts the scan and the ladder switches to <strong>Monitor</strong>: live wires and active symbols turn blue. <span class="help-chip">Stop</span> turns every output, relay, timer and counter off.</div>
+        <div class="help-p"><span class="help-chip">Run</span> starts the scan. Live wires and active symbols turn blue. <span class="help-chip">Stop</span> turns every output, relay, timer and counter off.</div>
         <div class="help-p">The panel under the ladder explains the rung with the cursor in plain words: what turns it on, and while running, what it is waiting for. The arrow hides the panel.</div>
       </div>
 
       <!-- ═══════════════════ SIMULATIONS ═══════════════════ -->
       <div class="help-section" id="help-simulations">
         <div class="help-h">Machines</div>
-        <div class="help-p">Pick a machine in the Simulation list. The choice belongs to the program, and changing it leaves your ladder alone.</div>
+        <div class="help-p">Pick a machine in the Simulation list. The choice is saved with your own programs, and changing it leaves your ladder alone.</div>
         <table class="help-table"><tbody>
           <tr><th>Simulation</th><th>Outputs</th><th>Sensors</th></tr>
           <tr><td>Conveyor Belt</td><td>Q0.0 belt motor, Q0.1 filling lamp</td><td>I0.2 box at the filling point</td></tr>
@@ -1344,10 +1343,9 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <div class="help-section" id="help-io">
         <div class="help-h">Device Monitor</div>
         <div class="help-p">Lists every device in the open program with its comment, type and live value. A device appears when you use it in the ladder, and goes when you remove it.</div>
-        <div class="help-p">To plan your devices first, add them at the bottom: choose the type, check the address, type a name and press <span class="help-chip">Add</span>. The name is then filled in when you place that device. Devices you added can be removed with <span class="help-chip">✕</span> while the ladder does not use them.</div>
         <table class="help-table"><tbody>
           <tr><th>Shown</th><th>Meaning</th></tr>
-          <tr><td>ON / OFF</td><td>The state of an input, output or relay.</td></tr>
+          <tr><td>ON / OFF</td><td>The state of an input, output or relay: blue for ON, red for OFF.</td></tr>
           <tr><td>1.6 s</td><td>Elapsed time of a timer, with a progress bar. It turns blue when the time is up.</td></tr>
           <tr><td>3/5</td><td>A counter: the count so far and its target.</td></tr>
           <tr><td>Press</td><td>Hold it to turn the input on, like a push-button. The PLC must be running.</td></tr>
@@ -1384,15 +1382,11 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 
       <!-- ═══════════════════ TIPS ═══════════════════ -->
       <div class="help-section" id="help-tips">
-        <div class="help-h">Keyboard Shortcuts</div>
+        <div class="help-h">Keyboard</div>
         <table class="help-table"><tbody>
           <tr><th>Key</th><th>Action</th></tr>
-          <tr><td>F5 / Shift+F5</td><td>NO contact / NC contact at the cursor</td></tr>
-          <tr><td>F7 / Shift+F7</td><td>NO output / NC output</td></tr>
           <tr><td>Arrow keys</td><td>Move the cursor in the ladder</td></tr>
           <tr><td>Enter</td><td>Edit the symbol at the cursor, or place the one you are typing</td></tr>
-          <tr><td>Del</td><td>Delete the symbol at the cursor</td></tr>
-          <tr><td>Ctrl+Z / Ctrl+S</td><td>Undo / save the program</td></tr>
           <tr><td>Escape</td><td>Cancel, or close a window</td></tr>
         </tbody></table>
 
@@ -1889,8 +1883,9 @@ function devicesFor(t) {
 
 // ================================================================
 // 2. PROGRAMS
-//    A program: { id, name, scene, prog, vars, saved, undo }
-//    vars holds the devices added by hand in the device monitor: addr -> name
+//    A program: { id, name, scene, prog, vars, sample, undo, redo }
+//    vars holds devices added by hand in earlier versions: addr -> name
+//    sample marks a preloaded program. Those cannot be changed and are not stored.
 //    prog is an array of rungs: { branches, elements }
 //      branches  parallel (OR) lines, each a series (AND) of contacts
 //      elements  outputs, all driven side by side by the rung
@@ -1947,43 +1942,54 @@ const EXAMPLES = [
 const STORE_KEY = 'plcPrograms';
 let programs = [], openId = '', nextId = 1;
 let program = [];          // rungs of the open program
-let undoStack = [];        // JSON copies of those rungs
+let undoStack = [], redoStack = [];   // JSON copies of those rungs
 let selectedRung = 0;
-let sideForm = '';         // '', 'name' or 'delete'
+let sideForm = null;       // the program menu or form that is open: { kind: 'menu', 'name' or 'delete', id }
 
 const openProgram = () => programs.find(p => p.id === openId);
-// vars only count when there are any, so programs saved before they existed still match.
-const snapshotOf  = p => JSON.stringify([p.prog, p.scene, ...(Object.keys(p.vars).length ? [p.vars] : [])]);
-const isDirty     = p => snapshotOf(p) !== p.saved;
-function makeProgram(name, scene, prog, vars = {}) {
-  const p = { id: 'p' + nextId++, name, scene, prog, vars, undo: [] };
-  p.saved = snapshotOf(p);
-  return p;
-}
+const makeProgram = (name, scene, prog, vars = {}) => ({ id: 'p' + nextId++, name, scene, prog, vars, undo: [], redo: [] });
+const makeSamples = () => EXAMPLES.map((x, i) => ({ id: 's' + (i + 1), name: x.name, scene: x.scene, prog: JSON.parse(JSON.stringify(x.prog)), vars: {}, sample: true, undo: [], redo: [] }));
 function setRungs(rungs) { program = openProgram().prog = rungs; }
 
-// Programs are kept in this browser, with unsaved changes, so closing the app loses nothing.
+// True, with a note above the ladder, when the open program is a preloaded one.
+function isLocked() {
+  const locked = !!openProgram().sample;
+  document.getElementById('sampleNote').hidden = !locked;
+  return locked;
+}
+
+// Every change to a personal program is kept in this browser at once.
 function storePrograms() {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify({ version: 1, openId, nextId, programs: programs.map(({ undo, ...p }) => p) }));
+    localStorage.setItem(STORE_KEY, JSON.stringify({ version: 2, openId, nextId, programs: programs.filter(p => !p.sample).map(({ undo, redo, ...p }) => p) }));
   } catch (e) {
     document.getElementById('statusMode').textContent = 'Your programs could not be stored on this computer';
   }
 }
 function loadPrograms() {
   const raw = localStorage.getItem(STORE_KEY);
+  programs = makeSamples();
   try {
     const data = JSON.parse(raw);
-    if (data && data.version === 1 && data.programs.length && data.programs.every(p => p.id && p.name && Array.isArray(p.prog) && p.prog.every(r => r.branches.length && r.elements))) {
-      programs = data.programs.map(p => ({ ...p, vars: p.vars || {}, scene: SCENES[p.scene] ? p.scene : 'leds', undo: [] }));
+    if (data && [1, 2].includes(data.version) && data.programs.every(p => p.id && p.name && Array.isArray(p.prog) && p.prog.every(r => r.branches.length && r.elements))) {
       nextId = data.nextId;
-      return data.openId;
+      let open = data.openId;
+      for (const { saved, ...p } of data.programs) {
+        // Version 1 stored the examples too. Drop unchanged ones; a changed one becomes personal.
+        const twin = data.version === 1 && programs.find(x => x.sample && x.name.toLowerCase() === p.name.toLowerCase());
+        if (twin && twin.scene === p.scene && !Object.keys(p.vars || {}).length && JSON.stringify(twin.prog) === JSON.stringify(p.prog)) {
+          if (open === p.id) open = twin.id;
+          continue;
+        }
+        programs.push({ ...p, name: twin ? freeName(p.name + ' (mine)') : p.name, vars: p.vars || {}, scene: SCENES[p.scene] ? p.scene : 'leds', undo: [], redo: [] });
+      }
+      return open;
     }
     if (raw) localStorage.setItem(STORE_KEY + '-unreadable', raw);
   } catch (e) {
     try { localStorage.setItem(STORE_KEY + '-unreadable', raw); } catch (_) {}
+    programs = makeSamples();
   }
-  programs = EXAMPLES.map(x => makeProgram(x.name, x.scene, x.prog));
   return programs[0].id;
 }
 
@@ -2001,12 +2007,12 @@ function openProgramById(id) {
   openId = p.id;
   program = p.prog;
   undoStack = p.undo;
+  redoStack = p.redo;
   selectedRung = 0;
   cursor = { row: 0, col: 0 };
-  sideForm = '';
+  sideForm = null;
+  document.getElementById('sampleNote').hidden = true;
   clearDevices();
-  suggestAddress();
-  document.getElementById('addName').value = '';
   showScene(hwConnected ? 'esp32' : p.scene);
   renderLadder();
   ladderEl.scrollTop = 0;
@@ -2019,43 +2025,40 @@ function freeName(base) {
   for (let n = 2; taken.has(name.toLowerCase()); n++) name = base + ' ' + n;
   return name;
 }
-function addProgram(copy) {
-  const from = openProgram();
-  const p = copy ? makeProgram(freeName(from.name.slice(0, 32) + ' copy'), from.scene, JSON.parse(JSON.stringify(from.prog)), { ...from.vars })
-    : makeProgram(freeName('New program'), from.scene, [emptyRung()]);
-  programs.splice(copy ? programs.indexOf(from) + 1 : programs.length, 0, p);
+// copyId: the program to duplicate, or nothing for a new one.
+function addProgram(copyId) {
+  const from = programs.find(p => p.id === copyId);
+  const p = from ? makeProgram(freeName(from.name.slice(0, 32) + ' copy'), from.scene, JSON.parse(JSON.stringify(from.prog)), { ...from.vars })
+    : makeProgram(freeName('New program'), openProgram().scene, [emptyRung()]);
+  programs.splice(from && !from.sample ? programs.indexOf(from) + 1 : programs.length, 0, p);
+  remember('plcOwnClosed', '');
   openProgramById(p.id);
-  showSideForm('name');
-}
-function saveProgram() {
-  const p = openProgram();
-  p.saved = snapshotOf(p);
-  renderPrograms();
-  storePrograms();
+  showSideForm('name', p.id);
 }
 function deleteProgram() {
-  const i = programs.findIndex(p => p.id === openId);
-  programs.splice(i, 1);
-  if (!programs.length) programs.push(makeProgram('New program', 'leds', [emptyRung()]));
-  openProgramById(programs[Math.min(i, programs.length - 1)].id);
+  const i = programs.findIndex(p => p.id === sideForm.id), [gone] = programs.splice(i, 1);
+  sideForm = null;
+  if (gone.id === openId) openProgramById(programs[Math.min(i, programs.length - 1)].id);
+  else programsChanged();
 }
 function commitName(e) {
   e.preventDefault();
   const name = document.getElementById('programName').value.trim();
   const error = !name ? 'Type a name'
-    : programs.some(p => p.id !== openId && p.name.toLowerCase() === name.toLowerCase()) ? 'Another program has this name' : '';
+    : programs.some(p => p.id !== sideForm.id && p.name.toLowerCase() === name.toLowerCase()) ? 'Another program has this name' : '';
   document.getElementById('programNameError').textContent = error;
   if (error) return;
-  openProgram().name = name;
-  sideForm = '';
+  programs.find(p => p.id === sideForm.id).name = name;
+  sideForm = null;
   programsChanged();
 }
-function showSideForm(form) {
-  sideForm = form;
+// kind: 'menu', 'name', 'delete', or '' to close.
+function showSideForm(kind, id) {
+  sideForm = kind ? { kind, id } : null;
   renderPrograms();
-  if (form !== 'name') return;
+  if (kind !== 'name') return;
   const box = document.getElementById('programName');
-  box.value = openProgram().name;
+  box.value = programs.find(p => p.id === id).name;
   document.getElementById('programNameError').textContent = '';
   box.focus();
   box.select();
@@ -2065,22 +2068,67 @@ function toggleSide(open) {
   document.getElementById('programSideClosed').hidden = open;
   try { localStorage.setItem('plcSideHidden', open ? '0' : '1'); } catch (e) {}
 }
+const PROGRAM_SECTIONS = [
+  { name: 'Preloaded Programs', key: 'plcPreloadedClosed', has: p => p.sample },
+  { name: 'Personal Programs', key: 'plcOwnClosed', has: p => !p.sample }
+];
 function renderPrograms() {
-  const open = openProgram();
-  document.getElementById('programList').replaceChildren(...programs.map(p => {
-    const b = document.createElement('button'), name = document.createElement('strong'), state = document.createElement('small');
-    b.type = 'button';
-    b.setAttribute('aria-current', String(p.id === openId));
-    b.onclick = () => { if (p.id !== openId) openProgramById(p.id); };
-    name.textContent = p.name;
-    state.textContent = isDirty(p) ? 'Unsaved changes' : 'Saved';
-    b.append(name, state);
-    return b;
+  const forms = document.getElementById('programForms'), nameForm = document.getElementById('programNameForm'), deleteForm = document.getElementById('programDeleteForm');
+  const button = (cls, text, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.onclick = onclick; return b; };
+  forms.append(nameForm, deleteForm);
+  nameForm.hidden = deleteForm.hidden = true;
+
+  const item = p => {
+    const box = document.createElement('div'), row = document.createElement('div'), kind = sideForm && sideForm.id === p.id ? sideForm.kind : '';
+    box.className = 'prog-item' + (p.id === openId ? ' current' : '');
+    row.className = 'prog-row';
+    const name = button('prog-name', p.name, () => { if (p.id !== openId) openProgramById(p.id); else showSideForm(''); });
+    name.setAttribute('aria-current', String(p.id === openId));
+    const more = button('prog-more', '', () => showSideForm(kind ? '' : 'menu', p.id));
+    more.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="4" r="1.8"></circle><circle cx="10" cy="10" r="1.8"></circle><circle cx="10" cy="16" r="1.8"></circle></svg>';
+    more.title = 'Rename, duplicate or delete';
+    more.setAttribute('aria-label', 'Options for ' + p.name);
+    more.setAttribute('aria-expanded', String(!!kind));
+    row.append(name, more);
+    box.append(row);
+    if (kind === 'menu') {
+      const menu = document.createElement('div');
+      menu.className = 'prog-menu';
+      const rename = button('', 'Rename', () => showSideForm('name', p.id)), remove = button('danger', 'Delete', () => showSideForm('delete', p.id));
+      if (p.sample) {
+        rename.disabled = remove.disabled = true;
+        rename.title = remove.title = 'Preloaded programs can\u2019t be changed. Duplicate it to make your own copy.';
+      }
+      menu.append(rename, button('', 'Duplicate', () => addProgram(p.id)), remove);
+      box.append(menu);
+    } else if (kind) {
+      const form = kind === 'name' ? nameForm : deleteForm;
+      form.hidden = false;
+      box.append(form);
+      deleteForm.querySelector('span').textContent = 'Delete ' + p.name + '? This can\u2019t be undone.';
+    }
+    return box;
+  };
+
+  document.getElementById('programList').replaceChildren(...PROGRAM_SECTIONS.flatMap(sec => {
+    const list = programs.filter(sec.has), open = localStorage.getItem(sec.key) !== '1', own = sec.key === 'plcOwnClosed';
+    const title = document.createElement('h3'), b = button('prog-section', '', () => { remember(sec.key, open ? '1' : ''); renderPrograms(); });
+    b.innerHTML = `<span>${sec.name}</span><small>${list.length}</small><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${open ? 'M4 7L10 13L16 7' : 'M7 4L13 10L7 16'}"></path></svg>`;
+    b.setAttribute('aria-expanded', String(open));
+    title.append(b);
+    if (!open) return [title];
+    const rows = list.map(item);
+    if (own && !list.length) {
+      const empty = document.createElement('p');
+      empty.className = 'prog-empty';
+      empty.textContent = 'No programs yet. Add a new one, or duplicate a preloaded one.';
+      rows.push(empty);
+    }
+    if (own) rows.push(button('prog-add', '+ Add new program', () => addProgram()));
+    return [title, ...rows];
   }));
-  document.getElementById('programActions').hidden = !!sideForm;
-  document.getElementById('programNameForm').hidden = sideForm !== 'name';
-  document.getElementById('programDeleteForm').hidden = sideForm !== 'delete';
-  document.getElementById('programDeleteText').textContent = 'Delete ' + open.name + '? This can\u2019t be undone.';
+  // A menu opened at the bottom of the list must not stay out of view.
+  document.querySelector('.prog-menu, #programList .side-form:not([hidden])')?.parentNode.scrollIntoView({ block: 'nearest' });
 }
 
 // ================================================================
@@ -2168,12 +2216,12 @@ const MIN_COLS = 8;
 const BARS = 'M42 25V51M62 25V51', ARCS = 'M41 25Q29 38 41 51M63 25Q75 38 63 51', BOX = 'M12 23H92V53H12Z';
 // Symbols are drawn in a 104 x 77 cell with the wire at y = 38.
 const INSTRUCTIONS = {
-  'NO':       { name: 'NO',         title: 'Normally open contact',   key: 'F5',       d: BARS },
-  'NC':       { name: 'NC',         title: 'Normally closed contact', key: 'Shift+F5', d: BARS + 'M39 54L65 22' },
+  'NO':       { name: 'NO',         title: 'Normally open contact',   d: BARS },
+  'NC':       { name: 'NC',         title: 'Normally closed contact', d: BARS + 'M39 54L65 22' },
   'POS':      { name: 'Rising',     title: 'Rising edge contact',     d: BARS + 'M52 49V27M47 32L52 27L57 32' },
   'NEG':      { name: 'Falling',    title: 'Falling edge contact',    d: BARS + 'M52 27V49M47 44L52 49L57 44' },
-  'OUT':      { name: 'NO output',  title: 'Normally open output',    key: 'F7',       d: ARCS },
-  'NOT-COIL': { name: 'NC output',  title: 'Normally closed output',  key: 'Shift+F7', d: ARCS + 'M42 54L62 22' },
+  'OUT':      { name: 'NO output',  title: 'Normally open output',    d: ARCS },
+  'NOT-COIL': { name: 'NC output',  title: 'Normally closed output',  d: ARCS + 'M42 54L62 22' },
   'TMR':      { name: 'Timer',      title: 'Timer, in seconds',       d: BOX, mark: 'T' },
   'CTR':      { name: 'Counter',    title: 'Counter',                 d: BOX, mark: 'C' },
   'ONDL':     { name: 'Delay ON',   title: 'Output delay ON',         d: BOX, mark: 'ON' },
@@ -2418,10 +2466,18 @@ function stepCursor(lines, cols) {
 function rememberForUndo() {
   undoStack.push(JSON.stringify(program));
   if (undoStack.length > 50) undoStack.shift();
+  redoStack.length = 0;
 }
 function undoEdit() {
   if (!undoStack.length) return;
+  redoStack.push(JSON.stringify(program));
   setRungs(JSON.parse(undoStack.pop()));
+  finishEdit();
+}
+function redoEdit() {
+  if (!redoStack.length) return;
+  undoStack.push(JSON.stringify(program));
+  setRungs(JSON.parse(redoStack.pop()));
   finishEdit();
 }
 // Show the result of an edit everywhere.
@@ -2429,7 +2485,6 @@ function finishEdit() {
   closeEntry();
   renderLadder();
   renderDevices();
-  suggestAddress();
   programsChanged();
   focusCursor();
 }
@@ -2469,7 +2524,7 @@ function removeElement(rung, el) {
 
 function deleteAtCursor() {
   const el = elementAtCell(cursorCell());
-  if (!el) return;
+  if (!el || isLocked()) return;
   rememberForUndo();
   removeElement(program[selectedRung], el);
   dropEmptyBranches(program[selectedRung]);
@@ -2508,6 +2563,7 @@ function suggestDevice(kind) {
 const deviceComment = addr => programDevices().get(addr)?.label || '';
 
 function openEntry(type, at, mode = 'replace', editing = null) {
+  if (isLocked()) return;
   entry = { type, at, mode, editing };
   const kinds = devicesFor(type), count = type === 'CTR';
   entryField('Types').replaceChildren(...kinds.map(kind => {
@@ -2620,7 +2676,7 @@ ladderEl.addEventListener('drop', e => {
   const t = dropTarget(e), tool = toolDrag, from = dragState;
   if (t) e.preventDefault();
   endDrag();
-  if (!t) return;
+  if (!t || isLocked()) return;
   if (t.newRung) { selectedRung = program.length - 1; addRung(); t.at = cursorCell(); t.mode = 'insert'; }
   if (tool) { moveCursorTo(t.at); openEntry(tool, t.at, t.mode); }
   else moveElement(from, t.at, t.mode);
@@ -2633,7 +2689,7 @@ document.addEventListener('dragend', endDrag);
     b.type = 'button'; b.className = 'kv-tool'; b.dataset.tool = type; b.draggable = true;
     b.title = spec.title + '. Click to place it at the cursor, or drag it onto the ladder.';
     const d = box ? 'M24 20H80V56H24Z' : `M22 38H${edge}M${104 - edge} 38H82${spec.d}`;
-    b.innerHTML = `<svg width="52" height="24" viewBox="20 14 64 48" aria-hidden="true"><path d="${d}"></path><text x="52" y="43">${spec.mark || ''}</text></svg><span>${spec.name}</span><small>${spec.key || ''}</small>`;
+    b.innerHTML = `<svg width="50" height="32" viewBox="20 17 64 42" aria-hidden="true"><path d="${d}"></path><text x="52" y="43.5">${spec.mark || ''}</text></svg><span>${spec.name}</span>`;
     b.addEventListener('click', () => openEntry(type, cursorCell()));
     b.addEventListener('dragstart', e => { toolDrag = type; e.dataTransfer.setData('text/plain', type); e.dataTransfer.effectAllowed = 'copy'; });
     document.getElementById(isContact(type) ? 'toolInputs' : 'toolOutputs').append(b);
@@ -2641,19 +2697,12 @@ document.addEventListener('dragend', endDrag);
 })();
 
 document.addEventListener('keydown', e => {
-  // F5 would reload the page and lose the program, wherever the focus is.
-  if (e.key === 'F5') e.preventDefault();
   if (document.querySelector('#help-overlay.show, #fw-overlay.show, #siminfo-overlay.show')) return;
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveProgram(); return; }
   if (e.target.closest?.('input, select, textarea')) return;
-  const inLadder = ladderEl.contains(e.target);
+  if (!ladderEl.contains(e.target)) return;
   const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
-  if (e.key === 'F5')      openEntry(e.shiftKey ? 'NC' : 'NO', cursorCell());
-  else if (e.key === 'F7') openEntry(e.shiftKey ? 'NOT-COIL' : 'OUT', cursorCell());
-  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undoEdit();
-  else if (inLadder && step) stepCursor(...step);
-  else if (inLadder && e.key === 'Delete') deleteAtCursor();
-  else if (inLadder && e.key === 'Enter') editCell(cursorCell());
+  if (step) stepCursor(...step);
+  else if (e.key === 'Enter') editCell(cursorCell());
   else return;
   e.preventDefault();
 });
@@ -2662,6 +2711,7 @@ document.addEventListener('keydown', e => {
 // 6. RUNG MANAGEMENT
 // ================================================================
 function addRung() {
+  if (isLocked()) return;
   rememberForUndo();
   program.splice(selectedRung + 1, 0, emptyRung());
   selectedRung++;
@@ -2670,6 +2720,7 @@ function addRung() {
 }
 
 function deleteSelectedRung() {
+  if (isLocked()) return;
   rememberForUndo();
   program.splice(selectedRung, 1);
   if (!program.length) program.push(emptyRung());
@@ -2678,6 +2729,7 @@ function deleteSelectedRung() {
 }
 
 function moveRung(dir) {
+  if (isLocked()) return;
   const target = selectedRung + dir;
   if (target < 0 || target >= program.length) return;
   rememberForUndo();
@@ -2687,8 +2739,8 @@ function moveRung(dir) {
 }
 
 // ================================================================
-// 7. DEVICE MONITOR — every device used in the ladder or added by hand,
-//    with its live value
+// 7. DEVICE MONITOR — every device used in the ladder, with its live
+//    value, plus those added by hand in earlier versions
 // ================================================================
 function programElements() { return program.flatMap(r => [...r.branches.flat(), ...r.elements]); }
 
@@ -2710,34 +2762,9 @@ function programDevices() {
   return found;
 }
 
-// Fill in the first address of the chosen type that the program does not use yet.
-function suggestAddress() {
-  const type = document.getElementById('addType').value, taken = programDevices();
-  const nth = i => type === 'MR' ? 'MR' + Math.floor(i / 16) + String(i % 16).padStart(2, '0')
-    : isTimeOrCount(type) ? type + i : type + Math.floor(i / 8) + '.' + (i % 8);
-  let i = 0;
-  while (taken.has(nth(i))) i++;
-  document.getElementById('addAddr').value = nth(i);
-  document.getElementById('addError').textContent = '';
-}
-function addDevice(e) {
-  e.preventDefault();
-  const type = document.getElementById('addType').value;
-  const addr = document.getElementById('addAddr').value.trim().toUpperCase(), name = document.getElementById('addName').value.trim();
-  const error = !DEVICES[type].re.test(addr) ? 'Use an address like ' + DEVICES[type].eg
-    : programDevices().has(addr) ? addr + ' is already in the list' : !name ? 'Give ' + addr + ' a name' : '';
-  document.getElementById('addError').textContent = error;
-  if (error) { document.getElementById(error.startsWith('Give') ? 'addName' : 'addAddr').focus(); return; }
-  openProgram().vars[addr] = name;
-  document.getElementById('addName').value = '';
-  suggestAddress();
-  renderDevices();
-  programsChanged();
-}
 function removeDevice(addr) {
   delete openProgram().vars[addr];
   delete plcState[addr];
-  suggestAddress();
   renderDevices();
   programsChanged();
 }
@@ -2829,6 +2856,7 @@ function renderDevices() {
     const text = type === 'C' ? acc + (r.preset ? '/' + r.preset : '') : type === 'T' ? (acc / 1000).toFixed(1) + ' s' : on ? 'ON' : 'OFF';
     if (r.value.textContent !== text) r.value.textContent = text;
     r.value.classList.toggle('on', on);
+    r.value.classList.toggle('off', !on && !isTimeOrCount(r.addr));   // times and counts stay grey
     if (r.bar) r.bar.style.width = Math.min(100, acc / (r.preset * (type === 'T' ? 1000 : 1)) * 100) + '%';
     if (r.btn) r.btn.classList.toggle('held', on);
   }
@@ -2911,7 +2939,7 @@ function showScene(name) {
 }
 // The choice in the list belongs to the program, like its rungs.
 function chooseScene(name) {
-  openProgram().scene = name;
+  if (!openProgram().sample) openProgram().scene = name;   // a preloaded program only shows it for now
   showScene(name);
   programsChanged();
 }
@@ -3266,21 +3294,18 @@ function toggleRun() {
   updateSimDisplay();
 }
 
-// Both Run buttons: label, colour, icon, and a tooltip that says what a click does now.
-function showRunButtons() {
-  const label = plcRunning ? 'Stop' : 'Run', icon = document.getElementById('runIconBtn'), text = document.getElementById('runBtn');
-  text.title = icon.title = plcRunning ? 'Stop this program and turn all outputs off'
+// The Run button: label, colour, icon, and a tooltip that says what a click does now.
+function showRunButton() {
+  const btn = document.getElementById('runIconBtn');
+  btn.title = plcRunning ? 'Stop this program and turn all outputs off'
     : hwConnected ? 'Run this program and drive the connected ESP32' : 'Run this program here. The ESP32 is not connected';
-  text.textContent = icon.querySelector('span').textContent = label;
-  icon.querySelector('path').setAttribute('d', plcRunning ? 'M4 4H18V18H4Z' : 'M5 2L19 11L5 20Z');
-  icon.classList.toggle('running', plcRunning);
+  btn.querySelector('span').textContent = plcRunning ? 'Stop' : 'Run';
+  btn.querySelector('path').setAttribute('d', plcRunning ? 'M4 4H18V18H4Z' : 'M5 2L19 11L5 20Z');
+  btn.classList.toggle('running', plcRunning);
 }
 
 function showMode() {
-  showRunButtons();
-  const label = document.getElementById('modeLabel');
-  label.textContent = plcRunning ? 'Monitor' : 'Editor';
-  label.classList.toggle('live', plcRunning);
+  showRunButton();
   document.getElementById('statusMode').textContent = plcRunning ? 'Running, showing live values' : 'Stopped, ready to edit';
 }
 
@@ -3623,7 +3648,7 @@ function setHWStatus(state, msg) {
   if (state === 'error')      { dot.classList.add('error');      text.classList.add('error'); }
   text.textContent = msg;
   text.title = msg;
-  showRunButtons();   // the tooltip depends on the connection
+  showRunButton();   // the tooltip depends on the connection
 }
 function shakeInput(id) {
   const el = document.getElementById(id);

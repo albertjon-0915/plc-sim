@@ -1,1 +1,1 @@
-3.2.1 + top bar buttons (2026-12-26)
+3.2.1 + new toolbar and program sections (2026-12-26)
