@@ -68,7 +68,7 @@ The desktop app is offline: it makes no requests to external sites, and its loca
 
 ## GitHub Pages (optional)
 
-`.github/workflows/pages.yml` publishes `client/index.html` and its favicon on every push to `main`. Enable **Settings → Pages → Source: GitHub Actions** once. The hosted page is the same app — ladder editor, simulation and I/O table all run in the browser.
+`.github/workflows/pages.yml` publishes `client/index.html` and its favicon. It only runs by hand, so pushing to `main` does not change the website: open **Actions → Deploy client to GitHub Pages → Run workflow**. Enable **Settings → Pages → Source: GitHub Actions** once. The hosted page is the same app — ladder editor, simulation and I/O table all run in the browser.
 
 Real ESP32 I/O from an `https://` page depends on the browser:
 
