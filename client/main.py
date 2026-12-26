@@ -108,8 +108,9 @@ def main():
         webview.create_window(
             title=WINDOW_TITLE,
             url=url,
-            width=950,
-            height=700,
+            width=1280,
+            height=800,
+            maximized=True,
             min_size=(760, 550),
             resizable=True,
             background_color="#ffffff",

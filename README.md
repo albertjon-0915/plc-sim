@@ -55,8 +55,8 @@ Requires: Python 3.10+, [Edge WebView2 Runtime](https://developer.microsoft.com/
 
 1. ESP32 firmware connects to your WiFi and starts a WebSocket server (port 81)
 2. The desktop app serves `client/index.html` over `127.0.0.1:8080` and opens it in a WebView2 window
-3. Click **⚡ CONNECT** → enter the ESP32 IP → write ladder logic
-4. Press **RUN** → real outputs switch on/off on the ESP32
+3. Click **Connect** → enter the ESP32 IP → write ladder logic
+4. Press **Run** → real outputs switch on/off on the ESP32
 
 The desktop app is offline: it makes no requests to external sites, and its local server is reachable only from this computer.
 
@@ -68,7 +68,7 @@ The desktop app is offline: it makes no requests to external sites, and its loca
 
 Real ESP32 I/O from an `https://` page depends on the browser:
 
-- **Chrome / Edge (recent versions):** works with no firmware changes. Enter the ESP32's numeric IP, press **⚡ CONNECT**, and approve the browser's **Local Network Access** prompt for the site. These browsers exempt `ws://<private-ip>:81` from mixed-content blocking once that permission is granted.
+- **Chrome / Edge (recent versions):** works with no firmware changes. Enter the ESP32's numeric IP, press **Connect**, and approve the browser's **Local Network Access** prompt for the site. These browsers exempt `ws://<private-ip>:81` from mixed-content blocking once that permission is granted.
 - **Firefox / Safari:** they still block `ws://` from HTTPS. Use the desktop app (served over `http://127.0.0.1:8080`), or a per-site/global insecure-content override in browser settings (not recommended).
 - For a fully supported hosted setup, the firmware would need `wss://` (TLS) or a TLS-terminating relay — a much bigger change.
 
