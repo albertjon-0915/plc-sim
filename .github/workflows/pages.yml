@@ -4,10 +4,14 @@ name: Deploy client to GitHub Pages
 # In repo Settings -> Pages, set "Build and deployment > Source" to
 # "GitHub Actions" once.
 #
-# Manual only: pushing to main does not update the website. To deploy, open
+# A normal push to main does not update the website. To deploy, change the
+# version in .github/pages-version.txt and push, or open
 # Actions -> "Deploy client to GitHub Pages" -> Run workflow.
 
 on:
+  push:
+    branches: [main]
+    paths: [.github/pages-version.txt]
   workflow_dispatch:
 
 permissions:

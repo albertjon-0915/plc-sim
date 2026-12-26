@@ -21,6 +21,10 @@ PrivilegesRequired=lowest
 DefaultDirName={autopf}\{#AppName}
 DisableDirPage=yes
 DisableProgramGroupPage=yes
+; One page before installing: the shortcut page gets the Install button.
+DisableReadyPage=yes
+; The shortcut is always created, whatever an earlier version was told.
+UsePreviousTasks=no
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
@@ -35,8 +39,16 @@ WizardSmallImageFile=..\..\build\wizard-small.bmp
 OutputDir=..\..
 OutputBaseFilename=PLC-Sim-Setup
 
+[Messages]
+WizardSelectTasks=Install {#AppName}
+SelectTasksDesc=Version {#AppVersion}
+SelectTasksLabel2=Setup will install {#AppName} on this computer. It takes less than a minute. Click Install to start.
+FinishedHeadingLabel={#AppName} is ready
+FinishedLabel=Open it any time from the desktop or the Start Menu.
+
 [Tasks]
-Name: "desktopicon"; Description: "Create a &desktop shortcut"
+; Shown for information: ticked and locked in the code below.
+Name: "desktopicon"; Description: "Create a desktop shortcut"
 
 [InstallDelete]
 Type: files; Name: "{app}\PLC-Sim-*.ico"
@@ -48,7 +60,7 @@ Source: "..\..\build\icon.ico"; DestDir: "{app}"; DestName: "{#ShortcutIcon}"; F
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#ShortcutIcon}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#ShortcutIcon}"; Tasks: desktopicon
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#ShortcutIcon}"
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Open {#AppName} now"; Flags: nowait postinstall skipifsilent
@@ -70,6 +82,35 @@ function WebView2Installed: Boolean;
 begin
   Result := HasVersion(HKLM32, 'SOFTWARE\' + WebView2Key)
     or HasVersion(HKCU, 'Software\' + WebView2Key);
+end;
+
+{ Logo on the left of the page header, titles beside it. }
+procedure InitializeWizard;
+var
+  Logo: TBitmapImage;
+  Shift: Integer;
+begin
+  Logo := WizardForm.WizardSmallBitmapImage;
+  Logo.Anchors := [akLeft, akTop];
+  Logo.Left := ScaleX(12);
+  Shift := Logo.Left + Logo.Width + ScaleX(12) - WizardForm.PageNameLabel.Left;
+  WizardForm.PageNameLabel.Left := WizardForm.PageNameLabel.Left + Shift;
+  WizardForm.PageNameLabel.Width := WizardForm.MainPanel.Width - WizardForm.PageNameLabel.Left - ScaleX(12);
+  WizardForm.PageDescriptionLabel.Left := WizardForm.PageNameLabel.Left;
+  WizardForm.PageDescriptionLabel.Width := WizardForm.PageNameLabel.Width;
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+var
+  I: Integer;
+begin
+  if CurPageID = wpSelectTasks then begin
+    WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
+    for I := 0 to WizardForm.TasksList.Items.Count - 1 do begin
+      WizardForm.TasksList.Checked[I] := True;
+      WizardForm.TasksList.ItemEnabled[I] := False;
+    end;
+  end;
 end;
 
 { Returning text stops the install and shows that text. }

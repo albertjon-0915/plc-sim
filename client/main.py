@@ -16,11 +16,13 @@ report problems with show_error(), not print().
 """
 
 import ctypes
+import json
 import os
 import sys
 import threading
 import webview
 from functools import partial
+from ctypes import wintypes
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from socketserver import ThreadingMixIn
 
@@ -28,6 +30,7 @@ PORT = 8080
 WINDOW_TITLE = "PLC Sim ESP32 Bridge"
 # Programs saved in the app live here. Reinstalling or upgrading keeps them.
 DATA_DIR = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "PLC Sim Data")
+WINDOW_FILE = os.path.join(DATA_DIR, "window.json")
 APP_MUTEX = "PLC_Sim_ESP32_Bridge_Running"  # same name as AppMutex in installer.iss
 
 
@@ -82,6 +85,55 @@ def focus_running_app():
     return True
 
 
+def load_window_state():
+    """How the window was left: {"maximized": bool, "rect": [left, top, right, bottom]}."""
+    try:
+        with open(WINDOW_FILE, encoding="utf-8") as file:
+            state = json.load(file)
+        rect = state.get("rect")
+        if not (isinstance(rect, list) and len(rect) == 4 and all(isinstance(n, int) for n in rect)):
+            rect = None
+        return {"maximized": bool(state.get("maximized", True)), "rect": rect}
+    except (OSError, ValueError, AttributeError):
+        return {"maximized": True, "rect": None}  # first start
+
+
+def remember_window(window, state):
+    """Restore the size and place of a normal window, and save them on closing."""
+    user32 = ctypes.windll.user32
+
+    def hwnd():
+        return wintypes.HWND(window.native.Handle.ToInt64())
+
+    def restore():
+        if state["maximized"] or not state["rect"]:
+            return
+        rect = wintypes.RECT(*state["rect"])
+        # Skip a place on a screen that is no longer connected.
+        user32.MonitorFromRect.restype = ctypes.c_void_p
+        if user32.MonitorFromRect(ctypes.byref(rect), 0):
+            no_zorder_no_activate = 0x0004 | 0x0010
+            user32.SetWindowPos(hwnd(), None, rect.left, rect.top, rect.right - rect.left,
+                                rect.bottom - rect.top, no_zorder_no_activate)
+
+    def save():
+        if not user32.IsIconic(hwnd()):  # a minimized window keeps its earlier state
+            state["maximized"] = bool(user32.IsZoomed(hwnd()))
+            if not state["maximized"]:
+                rect = wintypes.RECT()
+                user32.GetWindowRect(hwnd(), ctypes.byref(rect))
+                state["rect"] = [rect.left, rect.top, rect.right, rect.bottom]
+        try:
+            os.makedirs(DATA_DIR, exist_ok=True)
+            with open(WINDOW_FILE, "w", encoding="utf-8") as file:
+                json.dump(state, file)
+        except OSError:
+            pass  # not worth stopping the app from closing
+
+    window.events.before_show += restore
+    window.events.closing += save
+
+
 def main():
     base_dir = get_base_dir()
     html_path = os.path.join(base_dir, "index.html")
@@ -113,16 +165,18 @@ def main():
     server_thread.start()
 
     try:
-        webview.create_window(
+        state = load_window_state()
+        window = webview.create_window(
             title=WINDOW_TITLE,
             url=url,
             width=1280,
             height=800,
-            maximized=True,
+            maximized=state["maximized"],
             min_size=(760, 550),
             resizable=True,
             background_color="#ffffff",
         )
+        remember_window(window, state)
         # Private mode would forget saved programs when the window closes.
         webview.start(private_mode=False, storage_path=DATA_DIR)
     except Exception as exc:
