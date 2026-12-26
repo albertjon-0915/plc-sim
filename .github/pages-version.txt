@@ -1,1 +1,1 @@
-3.2.1 + counter reset (2026-12-26)
+3.2.1 + ESP Blink test, one top bar (2026-12-26)

@@ -49,7 +49,6 @@
   /* Layout */
   --toolbar-h:   52px;
   --header-h:    60px;
-  --esp32-bar-h: 38px;
   --radius:      14px;
   --radius-sm:   8px;
   --coil-sep-border: #c8d4e8;
@@ -804,7 +803,7 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 .kv-gap { flex: 1 1 20px; }
 
 /* ---------- header and ESP32 status ---------- */
-#header, #esp32-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 14px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+#header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 14px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
 #header { gap: 6px 8px; border-bottom: 0; background: var(--brand); color: #ffffff; }
 #app #header :focus-visible { outline-color: #ffffff; }
 #appTitle { margin-right: 8px; font-size: 17px; line-height: 22px; font-weight: 600; }
@@ -822,14 +821,14 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 #installBtn { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--field); color: var(--ink); text-decoration: none; white-space: nowrap; }
 #installBtn:hover { background: var(--sel); }
 #installBtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-#installNote { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 14px; border-bottom: 1px solid var(--line); background: var(--sel); flex-shrink: 0; }
-#installNote span { flex: 1 1 260px; }
-#esp32-bar { padding-block: 4px; font-size: 13px; }
-#esp32-bar button { min-height: 28px; }
-#hw-status-text { color: var(--dim); }
+#installNote, #hwNote { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 14px; border-bottom: 1px solid var(--line); background: var(--sel); flex-shrink: 0; }
+#installNote span, #hwNote span { flex: 1 1 260px; }
+#hwNote { color: var(--cur); font-weight: 600; }
 #hw-status-text.connected { color: var(--note); font-weight: 600; }
 #hw-status-text.error { color: var(--cur); font-weight: 600; }
-.hw-check { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.hw-check { display: flex; align-items: center; gap: 6px; padding: 4px 14px; cursor: pointer; }
+.hw-check[hidden] { display: none; }
+#hw-dot { margin-right: 6px; }
 #hw-dot, #scanDot { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--dim); }
 #hw-dot.connected, #scanDot.on { background: var(--on); border-color: var(--on); }
 #hw-dot.connecting { background: var(--onfill); }
@@ -1056,6 +1055,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
     <button id="hw-connect-btn" type="button" onclick="toggleHWConnect()">Connect</button>
     <!-- Browser only: the link always gives the newest GitHub release. -->
     <a id="installBtn" hidden target="_blank" rel="noopener" href="https://github.com/albertjon-0915/plc-sim/releases/latest/download/PLC-Sim-Setup.exe" title="Download the setup installer (Windows 10 or 11)" onclick="document.getElementById('installNote').hidden = false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2V11M5 7.5L9 11.5L13 7.5M2.5 12.5V15.5H15.5V12.5"></path></svg>Install on desktop</a>
+    <button type="button" id="fw-setup-btn" onclick="openFWModal()" title="ESP32 firmware setup and download">Firmware</button>
     <button id="helpBtn" type="button" onclick="openHelp()">Help</button>
     <button id="themeBtn" type="button" onclick="toggleTheme()" title="Switch to light" aria-label="Switch to light">
       <svg id="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
@@ -1068,15 +1068,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
     document.getElementById('installBtn').hidden = ['127.0.0.1', 'localhost'].includes(location.hostname);
   </script>
 
-  <!-- ===================== ESP32 STATUS ===================== -->
-  <div id="esp32-bar">
-    <span id="hw-dot"></span>
-    <span id="hw-status-text" role="status"></span>
-    <span class="kv-gap"></span>
-    <label class="hw-check" title="When ticked, I0.2 and I0.3 keep coming from the animation even with hardware connected"><input type="checkbox" id="hw-anim-sensors" checked> Sensors from animation</label>
-    <button type="button" id="blink-test-btn" onclick="loadBlinkTest()">Blink test</button>
-    <button type="button" id="fw-setup-btn" onclick="openFWModal()" title="ESP32 firmware setup and download">Firmware</button>
-  </div>
+  <!-- Connection problems only. The normal state is in the status bar. -->
+  <div id="hwNote" role="alert" hidden><span id="hwNoteText"></span><button type="button" onclick="this.parentNode.hidden = true">Close</button></div>
 
   <!-- Instruction buttons are built from INSTRUCTIONS in the script. -->
   <div id="toolbar" role="toolbar" aria-label="Ladder instructions">
@@ -1177,6 +1170,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <button type="button" id="simToggle" class="kv-icon plain" onclick="togglePanel('sim')"><svg viewBox="0 0 20 20" aria-hidden="true"><path></path></svg></button>
         </div>
         <div id="simBody">
+        <label id="hwSensorOption" class="hw-check" title="When ticked, I0.2 and I0.3 keep coming from the animation even with hardware connected" hidden><input type="checkbox" id="hw-anim-sensors" checked> Sensors from animation</label>
         <div id="motorBar">Machine: <strong id="motorStatusText"></strong></div>
         <div id="canvasArea">
           <canvas id="cv" role="img" aria-label="Simulation picture; its state is described in the lines above and below"></canvas>
@@ -1198,7 +1192,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
   </div>
   </main>
 
-  <footer id="statusBar"><span id="statusMode"></span><span><i id="scanDot"></i>Scan 100 ms</span><span id="statusCursor"></span><span class="kv-hint">Double-click a symbol to edit it</span></footer>
+  <footer id="statusBar"><span id="statusMode"></span><span><i id="hw-dot"></i><span id="hw-status-text" role="status"></span></span><span><i id="scanDot"></i>Scan 100 ms</span><span id="statusCursor"></span><span class="kv-hint">Double-click a symbol to edit it</span></footer>
 </div>
 
 
@@ -1360,14 +1354,14 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <div class="help-flow-arrow">›</div>
           <div class="help-flow-step"><div class="help-flow-step-num">STEP 2</div><div class="help-flow-step-label">Enter its IP, press <span class="help-chip">Connect</span></div></div>
           <div class="help-flow-arrow">›</div>
-          <div class="help-flow-step"><div class="help-flow-step-num">STEP 3</div><div class="help-flow-step-label"><span class="help-chip">Blink test</span>, then <span class="help-chip">Run</span></div></div>
+          <div class="help-flow-step"><div class="help-flow-step-num">STEP 3</div><div class="help-flow-step-label">Open <span class="help-chip">ESP Blink test</span>, then <span class="help-chip">Run</span></div></div>
         </div>
-        <div class="help-p">The step-by-step guide, pin tables and firmware download are behind the <span class="help-chip">Firmware</span> button.</div>
+        <div class="help-p">The step-by-step guide, pin tables and firmware download are behind the <span class="help-chip">Firmware</span> button at the top.</div>
         <table class="help-table"><tbody>
           <tr><th>Control</th><th>What it does</th></tr>
           <tr><td>Connect</td><td>Connects to the board. Press again to disconnect: all outputs switch off first.</td></tr>
-          <tr><td>Sensors from animation</td><td>When ticked, I0.2 and I0.3 keep coming from the conveyor, tank or mixer even with a board connected.</td></tr>
-          <tr><td>Blink test</td><td>Opens a two-rung program that flashes Q0.0: the quickest way to prove the board works.</td></tr>
+          <tr><td>Sensors from animation</td><td>When ticked, I0.2 and I0.3 keep coming from the conveyor, tank or mixer even with a board connected. Shown above the simulation while connected.</td></tr>
+          <tr><td>ESP Blink test</td><td>A preloaded program that flashes Q0.0: the quickest way to prove the board works.</td></tr>
         </tbody></table>
 
         <div class="help-h">While Connected</div>
@@ -1447,11 +1441,11 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <div class="fw-h">Connect</div>
         <ol class="fw-steps">
           <li>On first boot, join the <strong>PLC-SIM-Setup</strong> Wi-Fi network and enter your WiFi credentials in the captive portal (step 4).</li>
-          <li>In the ESP32 bar, choose <strong>WI-FI</strong>, enter the ESP32 IP (<span class="fw-chip">192.168.1.100</span>, or the one shown in the Serial Monitor), and press <strong>Connect</strong>.</li>
-          <li>The dot turns green: <strong style="color:var(--green)">HARDWARE LIVE</strong>.</li>
-          <li class="fb" data-show="c3">Press <strong>Blink test</strong>, then <strong>Run</strong>. The blue on-board LED flashes once a second. Press the <strong>BOOT</strong> button and <strong>I0.0</strong> turns on in the device monitor. Your board works, with nothing wired to it.</li>
-          <li class="fb" data-show="esp32">Press <strong>Blink test</strong>, then <strong>Run</strong>. The on-board LED flashes once a second. Your board works.</li>
-          <li class="fb" data-show="s3">Wire an LED to <strong>GPIO 8</strong> (see step 2 · Wiring), then press <strong>Blink test</strong> and <strong>Run</strong>. It flashes once a second. The S3's own LED isn't used by the firmware.</li>
+          <li>At the top of the window, enter the ESP32 IP (<span class="fw-chip">192.168.1.100</span>, or the one shown in the Serial Monitor), and press <strong>Connect</strong>.</li>
+          <li>The bottom bar shows <strong style="color:var(--green)">HARDWARE LIVE</strong>.</li>
+          <li class="fb" data-show="c3">Open the preloaded program <strong>ESP Blink test</strong>, then press <strong>Run</strong>. The blue on-board LED flashes once a second. Press the <strong>BOOT</strong> button and <strong>I0.0</strong> turns on in the device monitor. Your board works, with nothing wired to it.</li>
+          <li class="fb" data-show="esp32">Open the preloaded program <strong>ESP Blink test</strong>, then press <strong>Run</strong>. The on-board LED flashes once a second. Your board works.</li>
+          <li class="fb" data-show="s3">Wire an LED to <strong>GPIO 8</strong> (see step 2 · Wiring), then open the preloaded program <strong>ESP Blink test</strong> and press <strong>Run</strong>. It flashes once a second. The S3's own LED isn't used by the firmware.</li>
         </ol>
         <div class="fw-tip green"><div class="fw-tip-icon">✅</div><div>The computer and ESP32 must be on the same network. If CONNECT fails, check the IP printed in Serial Monitor and make sure port 81 isn't blocked.</div></div>
       <div class="fw-next"><span style="flex:1"></span><button type="button" class="fw-nav-btn primary" onclick="switchFWTab('wiring')">Next: Wiring →</button></div></div>
@@ -1814,7 +1808,7 @@ void loop() {
           <tr><td>ESP32 → PLC Sim</td><td>Input bits I0.0–I0.7</td><td>Every 50 ms</td></tr>
           <tr><td>Safety timeout</td><td>All outputs switch off</td><td>If nothing arrives for 1.5 s</td></tr>
         </tbody></table>
-        <p style="margin:10px 0;">Your ladder logic runs in the browser; the ESP32 acts as remote I/O. While hardware is connected, the real buttons and the on-screen PRESS buttons both work: an input is ON when either is pressed. Tick <strong>Sensors from animation</strong> to keep I0.2 and I0.3 coming from the conveyor, tank or mixer animation. Keep the tab visible: browsers slow down background tabs.</p>
+        <p style="margin:10px 0;">Your ladder logic runs in the browser; the ESP32 acts as remote I/O. While hardware is connected, the real buttons and the on-screen PRESS buttons both work: an input is ON when either is pressed. Tick <strong>Sensors from animation</strong> above the simulation to keep I0.2 and I0.3 coming from the conveyor, tank or mixer animation. Keep the tab visible: browsers slow down background tabs.</p>
         <div class="fw-h">Troubleshooting</div>
         <table class="fw-pin-table">
           <tbody><tr><th>Problem</th><th>Fix</th></tr>
@@ -1937,12 +1931,18 @@ const EXAMPLES = [
     rung([[no('I0.1', 'Switch 1')]], el('RES', 'RES0', 'Clear count')),
     rung([[no('C0', 'Flips')]], coil('Q0.6', 'Count done')),
     rung([[el('NEG', 'I0.0', 'Switch 0')]], el('OFDL', 'Q0.7', 'Off pulse', 1))] },
-  { name: 'ESP32 Blink', scene: 'esp32', prog: [latch(),
+  // Q0.0 off for 1 s, on for 1 s, without a Start button. Most boards copy it to their on-board LED.
+  { name: 'ESP Blink test', scene: 'esp32', prog: [
+    rung([[nc('T1', 'Lit time')]], el('TMR', 'T0', 'Dark time', 1)),
+    rung([[no('T0', 'Dark time')]], el('TMR', 'T1', 'Lit time', 1), coil('Q0.0', 'LED'))] }
+];
+
+// The preloaded program that ESP Blink test replaced, as version 1 stored it.
+const OLD_BLINK = { name: 'ESP32 Blink', scene: 'esp32', prog: [latch(),
     rung([[runBit()]], coil('Q0.0', 'LED 1')),
     rung([[runBit(), nc('T1', 'Lit time')]], el('TMR', 'T0', 'Dark time', 1)),
     rung([[no('T0', 'Dark time')]], el('TMR', 'T1', 'Lit time', 1), coil('Q0.1', 'LED 2')),
-    rung([[no('I0.0', 'Start')]], el('OFDL', 'Q0.2', 'LED 3', 2))] }
-];
+    rung([[no('I0.0', 'Start')]], el('OFDL', 'Q0.2', 'LED 3', 2))] };
 
 // Counters used to name their reset device in a "Reset by" box: { type: 'CTR', reset: 'I0.1' }.
 // Gives each one a Reset rung and a reset contact instead, which work the same.
@@ -2005,7 +2005,7 @@ function loadPrograms() {
       for (const { saved, ...p } of data.programs) {
         convertOldResets(p.prog, p.vars);
         // Version 1 stored the examples too. Drop unchanged ones; a changed one becomes personal.
-        const twin = data.version === 1 && programs.find(x => x.sample && x.name.toLowerCase() === p.name.toLowerCase());
+        const twin = data.version === 1 && [...programs.filter(x => x.sample), { ...OLD_BLINK, id: 's6' }].find(x => x.name.toLowerCase() === p.name.toLowerCase());
         if (twin && twin.scene === p.scene && !Object.keys(p.vars || {}).length && JSON.stringify(twin.prog) === JSON.stringify(p.prog)) {
           if (open === p.id) open = twin.id;
           continue;
@@ -2966,6 +2966,7 @@ function showScene(name) {
   renderEspPanel();
   updateSimDisplay();
   renderDevices();
+  showSensorOption();
 }
 // The choice in the list belongs to the program, like its rungs.
 function chooseScene(name) {
@@ -3455,8 +3456,7 @@ function getOutputAddrs() { return BOARD_OUTPUTS; }
 function hwOwns(addr) {
   if (!hwConnected) return false;
   if (!addr.startsWith('I')) return false;
-  if (hwSensorsFromAnim && HW_ANIM_SENSORS.includes(addr) &&
-      ['conveyor', 'tank', 'mixer'].includes(currentAnim)) return false;
+  if (hwSensorsFromAnim && HW_ANIM_SENSORS.includes(addr) && hasAnimSensors()) return false;
   return true;
 }
 
@@ -3467,8 +3467,12 @@ function setHwMode() {
   document.querySelectorAll('[data-hwmode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hwmode === hwMode)));
   const f = document.getElementById('hw-wifi-fields');
   if (f) f.hidden = false;
-  setHWStatus('off', 'Simulator mode. To use real I/O, enter the ESP32 IP and press Connect.');
+  setHWStatus('off', 'Simulator mode');
 }
+
+// Only a connected board and a machine with sensors leave a choice.
+const hasAnimSensors = () => ['conveyor', 'tank', 'mixer'].includes(currentAnim);
+function showSensorOption() { document.getElementById('hwSensorOption').hidden = !(hwConnected && hasAnimSensors()); }
 
 function setHwAnimSensors(on) {
   hwSensorsFromAnim = !!on;
@@ -3640,7 +3644,7 @@ function disconnectHW(silent) {
   }
   hwConnected = false; hwConnecting = false; hwInputs = {}; hwScreenIn = {};
   resetHWUI();
-  if (!silent) setHWStatus('off', 'Simulator mode. The ESP32 is disconnected, outputs off.');
+  if (!silent) setHWStatus('off', 'ESP32 disconnected, outputs off');
   renderDevices();
   renderEspPanel();
 }
@@ -3676,8 +3680,12 @@ function setHWStatus(state, msg) {
   if (state === 'connecting') { dot.classList.add('connecting'); }
   if (state === 'connected')  { dot.classList.add('connected');  text.classList.add('connected'); }
   if (state === 'error')      { dot.classList.add('error');      text.classList.add('error'); }
-  text.textContent = msg;
+  const problem = state === 'error';
+  text.textContent = problem ? 'No ESP32 connection' : msg;
   text.title = msg;
+  document.getElementById('hwNoteText').textContent = problem ? msg : '';
+  document.getElementById('hwNote').hidden = !problem;
+  showSensorOption();
   showRunButton();   // the tooltip depends on the connection
 }
 function shakeInput(id) {
@@ -3759,20 +3767,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFWModal
   setHwMode();
 })();
 
-// ---- ESP32 blink test ----
-// Q0.0 off for 1 s, on for 1 s. Most boards copy it to their on-board LED.
-function loadBlinkTest() {
-  let p = programs.find(x => x.name === 'Blink test');
-  if (!p) {
-    p = makeProgram('Blink test', 'esp32', [
-      rung([[nc('T1', 'Lit time')]], el('TMR', 'T0', 'Dark time', 1)),
-      rung([[no('T0', 'Dark time')]], el('TMR', 'T1', 'Lit time', 1), coil('Q0.0', 'LED'))]);
-    programs.push(p);
-  }
-  openProgramById(p.id);
-  document.getElementById('statusMode').textContent = 'Blink test opened. Press Run to start it.';
-}
-
 // ================================================================
 // RUN-FIRST TOOLTIP on PRESS buttons
 // ================================================================
@@ -3832,7 +3826,7 @@ const simInfoData = {
     io: [['Q0.0', 'Fill valve'], ['Q0.1', 'Mixer'], ['Q0.2', 'Drain valve'], ['I0.2', 'Low level, on from 15%', true], ['I0.3', 'High level, on from 85%', true]],
     tip: 'Open Batch Mixer and press Start (I0.0) to run batch after batch.' },
   esp32: { title: 'ESP32 Board', desc: 'A virtual ESP32 with the same pins as the PLC Sim firmware. With a real board connected, it mirrors the real buttons and LEDs.',
-    io: [], tip: 'Press Blink test, then Run: the Q0.0 LED flashes.' },
+    io: [], tip: 'Open ESP Blink test, then press Run: the Q0.0 LED flashes.' },
   leds: { title: 'I/O LED Panel', desc: 'Eight switches for inputs and eight LEDs for outputs. Good for testing logic without a machine.',
     io: [], tip: 'Open Instruction Demo to try every instruction.' }
 };
