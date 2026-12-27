@@ -782,13 +782,13 @@ button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !im
 body {
   --bar: #eef0f2; --panel: #ffffff; --canvas: #ffffff; --head: #e3e7eb; --line: #c3cad1; --grid: #e6eaee;
   --ink: #14191f; --dim: #525d69; --note: #0a6b38; --on: #0b63d8; --onfill: #a9d0ff; --cur: #d64500;
-  --field: #ffffff; --sel: #cfe3fb; --brand: #0a66c8; --danger: #b3261e; --kv-mono: Consolas, 'Cascadia Mono', monospace;
+  --field: #ffffff; --sel: #cfe3fb; --brand: #0a66c8; --danger: #b3261e; --remark: #e1f3e8; --remark-hover: #d0eadb; --kv-mono: Consolas, 'Cascadia Mono', monospace;
 }
 body.dark-mode {
   color-scheme: dark;
   --bar: #22272e; --panel: #1a1f25; --canvas: #13171c; --head: #2a3038; --line: #434c57; --grid: #232930;
   --ink: #e8edf2; --dim: #a3afbb; --note: #74d79f; --on: #5aaeff; --onfill: #17497f; --cur: #ff9a4d;
-  --field: #13171c; --sel: #1d3f66; --brand: #0c3f7d; --danger: #ff8a80;
+  --field: #13171c; --sel: #1d3f66; --brand: #0c3f7d; --danger: #ff8a80; --remark: #1a3427; --remark-hover: #224433;
 }
 html, body { height: 100%; min-height: 0; overflow: hidden; background: var(--bar); }
 body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
@@ -883,11 +883,11 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 .ld-line.current .ld-num { background: var(--sel); color: var(--ink); }
 .ld-line.picked { background: var(--sel); }
 .ld-line.picked .ld-num { background: var(--onfill); color: var(--ink); font-weight: 600; }
-.ld-comment { position: relative; scroll-margin-top: 24px; border-top: 1px solid var(--line); cursor: default; }
+.ld-comment { position: relative; scroll-margin-top: 24px; border-top: 1px solid var(--line); background: var(--remark); cursor: default; }
 .ld-comment + .ld-line.first { border-top-color: transparent; }
 .ld-comment i { background: var(--head); border-right: 3px solid var(--ink); }
 .live .ld-comment i { border-right-color: var(--on); }
-.ld-comment:hover { background: var(--grid); }
+.ld-comment:hover { background: var(--remark-hover); }
 #app .ld-comment:focus { outline: none; }
 .ld-comment.selected { background: var(--sel); box-shadow: inset 0 0 0 2px var(--cur); }
 .on-comment .ld-cell.cursor { box-shadow: none; }
