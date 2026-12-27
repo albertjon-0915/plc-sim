@@ -1,1 +1,1 @@
-3.2.1 + comments stay in place when rungs move (2026-12-27)
+3.2.1 + select and delete comments (2026-12-27)

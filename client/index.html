@@ -887,6 +887,11 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 .ld-comment + .ld-line.first { border-top-color: transparent; }
 .ld-comment i { background: var(--head); border-right: 3px solid var(--ink); }
 .live .ld-comment i { border-right-color: var(--on); }
+.ld-comment:hover { background: var(--grid); }
+#app .ld-comment:focus { outline: none; }
+.ld-comment.selected { background: var(--sel); box-shadow: inset 0 0 0 2px var(--cur); }
+.on-comment .ld-cell.cursor { box-shadow: none; }
+.on-comment .ld-line.current .ld-num { background: var(--head); color: var(--dim); }
 .ld-comment p, #app .ld-comment input { grid-column: 2 / -2; min-width: 0; margin: 0; font: inherit; font-weight: 600; font-size: 13px; line-height: 18px; color: var(--note); }
 .ld-comment p { padding: 6px 8px; overflow-wrap: anywhere; }
 #app .ld-comment input { width: 100%; height: 30px; padding: 0 7px; box-sizing: border-box; }
@@ -1094,7 +1099,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <button type="button" class="kv-tool" title="Delete the selected rungs" onclick="deleteRungs()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22M8 11L16 19M16 11L8 19"></path></svg><span>Delete rung</span></button>
       <button type="button" class="kv-tool" title="Move the selected rungs up" onclick="moveRung(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11L12 5L18 11"></path></svg><span>Move up</span></button>
       <button type="button" class="kv-tool" title="Move the selected rungs down" onclick="moveRung(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V19M6 13L12 19L18 13"></path></svg><span>Move down</span></button>
-      <button type="button" class="kv-tool" title="Delete the selected symbol or rungs" onclick="deleteAtCursor()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4H15V7M6.5 7L7.5 20H16.5L17.5 7"></path></svg><span>Delete</span></button>
+      <button type="button" class="kv-tool" title="Delete the selected symbol, comment or rungs" onclick="if (event.detail < 2) deleteAtCursor()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4H15V7M6.5 7L7.5 20H16.5L17.5 7"></path></svg><span>Delete</span></button>
       <button type="button" class="kv-tool" title="Undo the last change" onclick="undoEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9L8 13M4 9H14.5A5 5 0 0 1 14.5 19H9"></path></svg><span>Undo</span></button>
       <button type="button" class="kv-tool" title="Redo the change you undid" onclick="redoEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5L20 9L16 13M20 9H9.5A5 5 0 0 0 9.5 19H15"></path></svg><span>Redo</span></button>
     </div></div>
@@ -1320,7 +1325,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <tr><td>OR branch, outputs</td><td>Click the output, then <span class="help-chip">OR branch</span>. The rung drives every output branch at the same time.</td></tr>
           <tr><td>Other type on a new branch</td><td>While the bar is open, click another instruction, such as NC or Timer.</td></tr>
           <tr><td>Select rungs</td><td>Click a line number on the left. <span class="help-chip">Ctrl</span> + click adds or removes a rung, <span class="help-chip">Shift</span> + click selects all rungs up to that one. On touch screens, tap the numbers. Click any cell to clear the selection.</td></tr>
-          <tr><td>Comment</td><td>Select the rung and press <span class="help-chip">Ctrl</span> + <span class="help-chip">Enter</span>, type the text, then press <span class="help-chip">Enter</span>. It shows above the rung as a line of its own, so it stays where it is when you move, duplicate or delete rungs. Double-click it to change it, or clear the text to remove it. <span class="help-chip">Esc</span> cancels.</td></tr>
+          <tr><td>Comment</td><td>Select the rung and press <span class="help-chip">Ctrl</span> + <span class="help-chip">Enter</span>, type the text, then press <span class="help-chip">Enter</span>. It shows above the rung as a line of its own, so it stays where it is when you move, duplicate or delete rungs. Double-click it to change it. To remove it, click it once and press <span class="help-chip">Delete</span> in the toolbar. <span class="help-chip">Esc</span> cancels.</td></tr>
           <tr><td>Move rungs</td><td>Hold a line number and drag it to its new place. All selected rungs move together, and the lines are numbered again.</td></tr>
           <tr><td>Duplicate rungs</td><td>Select them, then <span class="help-chip">Duplicate</span>. The copies use the same devices, so change their outputs: when two rungs drive the same output, the last one wins.</td></tr>
           <tr><td>Add, delete or move with buttons</td><td>The toolbar buttons act on the selected rungs, or on the rung with the cursor.</td></tr>
@@ -2075,6 +2080,7 @@ function openProgramById(id) {
   redoStack = p.redo;
   selectedRung = 0;
   picked.clear();
+  selectedComment = null;
   cursor = { row: 0, col: 0 };
   sideForm = null;
   document.getElementById('sampleNote').hidden = true;
@@ -2338,6 +2344,7 @@ let picked    = new Set();         // rungs selected by their line number
 let ladderShape = '';              // what the current grid was built for
 let ladderCells = [];              // cell nodes with their position
 let commentRows = [];              // { item, row, text, input } for each comment line
+let selectedComment = null;        // the comment line that was clicked
 let commentEdit = null;            // { item, rung } of the comment being typed; rung only for a new one
 
 const isSymbol = c => !!c && c !== 1;
@@ -2424,7 +2431,9 @@ function buildLadderGrid(layouts, cols) {
 
   const addCommentRow = () => {
     const row = make('div', 'ld-comment'), text = make('p', ''), input = make('input', ''), entry = { row, text, input };
-    row.title = 'Double-click to change the comment';
+    row.title = 'Click to select the comment, double-click to change it';
+    row.tabIndex = -1;
+    row.onclick = e => { if (e.target !== input) selectComment(entry); };
     row.ondblclick = e => { if (e.target !== input) openComment(entry.item); };
     input.type = 'text';
     input.maxLength = 300;
@@ -2498,7 +2507,9 @@ function renderLadder() {
     if (c.text.textContent !== c.item.text) c.text.textContent = c.item.text;
     c.text.hidden = editing;
     c.input.hidden = !editing;
+    c.row.classList.toggle('selected', c.item === selectedComment);
   });
+  ladderEl.classList.toggle('on-comment', comments.includes(selectedComment));
 
   let line = 1;
   for (const c of ladderCells) {
@@ -2628,6 +2639,7 @@ function focusCursor() {
 }
 function moveCursorTo(at) {
   picked.clear();
+  selectedComment = null;
   selectedRung = at.rungIdx;
   cursor = { row: at.row, col: at.col };
   renderLadder();
@@ -2661,6 +2673,7 @@ function redoEdit() {
 }
 // Show the result of an edit everywhere.
 function finishEdit() {
+  selectedComment = null;
   closeEntry();
   renderLadder();
   renderDevices();
@@ -2686,6 +2699,24 @@ function setFlow(flow) {
   setRungs(rungs);
 }
 
+// The cursor goes along to the rung below, so the ladder does not scroll away later.
+function selectComment({ item, row }) {
+  const flow = flowOf(program), below = flow.slice(flow.indexOf(item)).find(x => x.rows);
+  picked.clear();
+  selectedComment = item;
+  selectedRung = below ? program.indexOf(below) : program.length - 1;
+  cursor = { row: 0, col: 0 };
+  renderLadder();
+  row.focus({ preventScroll: true });
+}
+function deleteComment() {
+  if (isLocked()) return;
+  const flow = flowOf(program).filter(x => x !== selectedComment);
+  rememberForUndo();
+  setFlow(flow);
+  finishEdit();
+}
+
 // Edit a comment, or without one, the comment above the rung with the cursor.
 function openComment(item) {
   if (isLocked()) return;
@@ -2708,7 +2739,7 @@ function closeComment(save) {
   if (save && text !== item.text) {
     rememberForUndo();
     item.text = text;
-    if (!text) setFlow(flowOf(program).filter(x => x !== item));
+    if (!text) { setFlow(flowOf(program).filter(x => x !== item)); selectedComment = null; }
     else if (rung) rung.comments = [...(rung.comments || []), item];
     storePrograms();
   }
@@ -2897,8 +2928,9 @@ function placeElement(el, at, mode) {
   cursor = { row, col: Math.min(col, ladderCols() - 1) };
 }
 
-// Delete the symbol, line or blank row at the cursor.
+// Delete the selected comment, or the symbol, line or blank row at the cursor.
 function deleteAtCursor() {
+  if (selectedComment) return deleteComment();
   if (pickedRungs().length) return deleteRungs();
   const r = program[selectedRung], { row, col } = cursor, cols = ladderCols(), el = elementAtCell(cursorCell());
   const blank = row > 0 && row < r.rows.length && !r.rows[row].some(Boolean), line = col < cols - 1 && lineAt(r, row, col, cols);
@@ -3067,6 +3099,7 @@ ladderEl.addEventListener('dragstart', e => {
   const num = e.target.closest?.('.ld-num');
   if (num) {
     if (isLocked()) return e.preventDefault();
+    selectedComment = null;
     if (!picked.has(program[num._rung])) {
       picked = new Set([program[num._rung]]);
       selectedRung = num._rung;
@@ -3130,7 +3163,7 @@ document.addEventListener('keydown', e => {
   const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
   if (step && e.altKey && !e.ctrlKey && !e.shiftKey && !e.metaKey) drawLine(...step, e.repeat);
   else if (step) stepCursor(...step);
-  else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) openComment();
+  else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || selectedComment)) openComment(selectedComment);
   else if (e.key === 'Enter') editCell(cursorCell());
   else return;
   e.preventDefault();
@@ -3146,6 +3179,7 @@ const activeRungs = () => (pickedRungs().length ? pickedRungs() : [program[selec
 // A click on a line number. Ctrl (or a tap) adds or removes the rung, Shift selects
 // from the rung with the cursor to this one.
 function pickRung(rungIdx, row, e) {
+  selectedComment = null;
   const r = program[rungIdx];
   if (e.shiftKey) {
     picked = new Set(program.slice(Math.min(selectedRung, rungIdx), Math.max(selectedRung, rungIdx) + 1));
@@ -3176,6 +3210,7 @@ function addRung(atEnd) {
 }
 
 function deleteRungs() {
+  if (selectedComment) return deleteComment();   // no rung is marked as selected now
   if (isLocked()) return;
   const gone = new Set(activeRungs()), first = program.findIndex(r => gone.has(r));
   const flow = flowOf(program).filter(x => !gone.has(x));
