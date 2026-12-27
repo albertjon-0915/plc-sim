@@ -35,3 +35,4 @@ git-hooks/
 
 # AI assistant rules (kept on this PC only)
 .opencode/
+CLAUDE.md

@@ -1,1 +1,1 @@
-3.2.1 + select, duplicate and drag rungs (2026-12-27)
+3.2.1 + draw and remove lines with Alt + arrow keys (2026-12-27)

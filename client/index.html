@@ -1081,7 +1081,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
     <div class="kv-tools" role="group" aria-label="Inputs"><span>Inputs</span><div id="toolInputs"></div></div>
     <div class="kv-tools" role="group" aria-label="Outputs"><span>Outputs</span><div id="toolOutputs"></div></div>
     <div class="kv-tools" role="group" aria-label="Edit"><span>Edit</span><div id="toolEdit">
-      <button type="button" class="kv-tool" title="Add a branch in parallel: an input branch, or an output branch when the cursor is in the output column" onclick="addBranch()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H22M6 7V17H18V7"></path></svg><span>OR branch</span></button>
+      <button type="button" class="kv-tool" title="Add a branch in parallel to the contact at the cursor, or an output branch when the cursor is in the output column. Alt + arrow keys draw or remove lines." onclick="addBranch()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H22M6 7V17H18V7"></path></svg><span>OR branch</span></button>
       <button type="button" class="kv-tool" title="Add a rung below this one" onclick="addRung()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22M12 10V20M7 15H17"></path></svg><span>Add rung</span></button>
       <button type="button" class="kv-tool" title="Copy the selected rungs and put the copies below them" onclick="duplicateRungs()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9H20V20H9ZM5.5 15H4V4H15V5.5"></path></svg><span>Duplicate</span></button>
       <button type="button" class="kv-tool" title="Delete the selected rungs" onclick="deleteRungs()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22M8 11L16 19M16 11L8 19"></path></svg><span>Delete rung</span></button>
@@ -1298,16 +1298,18 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <div class="help-p">Programs are stored on this computer, for this Windows user. They are not in the project folder or online.</div>
 
         <div class="help-h">Placing Instructions</div>
-        <div class="help-p">Click a cell to put the cursor there, then click an instruction. A bar opens above the ladder: choose the device, type a comment, then press <span class="help-chip">Enter</span>. A contact placed on an existing contact replaces it. Outputs always go to the right-hand column.</div>
-        <div class="help-tip green"><div class="help-tip-icon">✋</div><div class="help-tip-text"><strong>Drag and drop:</strong> drop a contact on a symbol to insert it before that symbol, or on an empty cell to add it to the end of that line. Drop it on the <strong>bottom edge</strong> of a rung to start an OR branch. Drop an output on another output to add it as a branch below. On touch screens, tap a cell and then tap an instruction.</div></div>
+        <div class="help-p">Click a cell to put the cursor there, then click an instruction. A bar opens above the ladder: choose the device, type a comment, then press <span class="help-chip">Enter</span>. A contact goes in the cell you clicked, and a line connects it to what is on its left. Placed on an existing contact, it replaces it. Outputs always go to the right-hand column.</div>
+        <div class="help-tip green"><div class="help-tip-icon">✋</div><div class="help-tip-text"><strong>Drag and drop:</strong> drop a contact on a symbol to insert it before that symbol, or on an empty cell or a line to put it there. Drop it on the <strong>bottom edge</strong> of a rung to start an OR branch. Drop an output on another output to add it as a branch below. On touch screens, tap a cell and then tap an instruction.</div></div>
 
         <div class="help-h">Editing</div>
         <table class="help-table"><tbody>
           <tr><th>Action</th><th>How</th></tr>
           <tr><td>Edit a symbol</td><td>Double-click it, or press <span class="help-chip">Enter</span> on it.</td></tr>
-          <tr><td>Delete a symbol</td><td>Click it, then <span class="help-chip">Delete</span> in the toolbar. A branch disappears with its last contact.</td></tr>
+          <tr><td>Delete a symbol</td><td>Click it, then <span class="help-chip">Delete</span> in the toolbar. A line closes the hole. In a parallel branch the path is removed instead, so that nothing is bypassed.</td></tr>
+          <tr><td>Draw a line</td><td>Hold <span class="help-chip">Alt</span> and press an arrow key. The line starts at the left edge of the cursor cell and follows the cursor. <span class="help-chip">Alt</span> + <span class="help-chip">↓</span> on the last line of a rung adds a line below it.</td></tr>
+          <tr><td>Remove a line</td><td>The same keys, along a line that is already there. Contacts are not changed.</td></tr>
           <tr><td>Move a symbol</td><td>Drag it to its new place, in the same rung or another one.</td></tr>
-          <tr><td>OR branch, inputs</td><td>Click a contact cell in the rung, then <span class="help-chip">OR branch</span>. The rung gets power if any branch passes it.</td></tr>
+          <tr><td>OR branch, inputs</td><td>Click a contact, then <span class="help-chip">OR branch</span>: the branch goes around that contact only. After the last contact, it goes around the whole line. To join it somewhere else, move its lines with <span class="help-chip">Alt</span> + arrow keys.</td></tr>
           <tr><td>OR branch, outputs</td><td>Click the output, then <span class="help-chip">OR branch</span>. The rung drives every output branch at the same time.</td></tr>
           <tr><td>Other type on a new branch</td><td>While the bar is open, click another instruction, such as NC or Timer.</td></tr>
           <tr><td>Select rungs</td><td>Click a line number on the left. <span class="help-chip">Ctrl</span> + click adds or removes a rung, <span class="help-chip">Shift</span> + click selects all rungs up to that one. On touch screens, tap the numbers. Click any cell to clear the selection.</td></tr>
@@ -1885,7 +1887,7 @@ function devicesFor(t) {
   return t === 'TMR' ? ['T'] : t === 'CTR' ? ['C'] : t === 'RES' ? ['RES'] : isContact(t) ? ['I', 'MR', 'Q', 'T', 'C', 'RES'] : ['Q', 'MR'];
 }
 
-// A reset contact does not count: a branch that passes power through one puts the
+// A reset contact does not count: a path that passes power through one puts the
 // counters of its rung back to 0.
 const isReset = e => deviceType(e.addr) === 'RES' && (e.type === 'NO' || e.type === 'POS');
 
@@ -1894,16 +1896,27 @@ const isReset = e => deviceType(e.addr) === 'RES' && (e.type === 'NO' || e.type 
 //    A program: { id, name, scene, prog, vars, sample, undo, redo }
 //    vars holds devices added by hand in earlier versions: addr -> name
 //    sample marks a preloaded program. Those cannot be changed and are not stored.
-//    prog is an array of rungs: { branches, elements }
-//      branches  parallel (OR) lines, each a series (AND) of contacts
+//    prog is an array of rungs: { rows, joins, elements, cut }
+//      rows      lines of cells from the left rail: a contact, 1 for a line, 0 for a gap
+//      joins     joins[i] lists the columns with a vertical line between rows i and i + 1.
+//                Column n is the left edge of cell n
 //      elements  outputs, all driven side by side by the rung
+//      cut       true when the last cell before the outputs has no line
+//      The first row runs on to the outputs by itself, so that part is not stored.
 //    An instruction: { type, addr, label, preset }
 //      preset is seconds, or a count for CTR
 // ================================================================
 const el = (type, addr, label, preset) => ({ type, addr, label, ...(preset ? { preset } : {}) });
 const no = (addr, label) => el('NO', addr, label), nc = (addr, label) => el('NC', addr, label), coil = (addr, label) => el('OUT', addr, label);
+// The examples, and programs stored by earlier versions, list parallel branches that all
+// join after the longest one. wiredRung() turns such a rung into rows and joins.
 const rung = (branches, ...elements) => ({ branches, elements });
-const emptyRung = () => rung([[]]);
+function wiredRung({ branches, elements }) {
+  const used = branches.filter(b => b.length), end = Math.max(0, ...used.map(b => b.length));
+  return { rows: used.length ? used.map((b, i) => (i ? [...b, ...Array(end - b.length).fill(1)] : [...b])) : [[]],
+    joins: used.slice(1).map(() => [end]), elements };
+}
+const emptyRung = () => ({ rows: [[]], joins: [], elements: [] });
 const runBit = () => no('MR000', 'Run');
 const latch = () => rung([[no('I0.0', 'Start'), nc('I0.1', 'Stop')], [runBit(), nc('I0.1', 'Stop')]], coil('MR000', 'Run'));
 
@@ -1987,7 +2000,7 @@ let sideForm = null;       // the program menu or form that is open: { kind: 'me
 
 const openProgram = () => programs.find(p => p.id === openId);
 const makeProgram = (name, scene, prog, vars = {}) => ({ id: 'p' + nextId++, name, scene, prog, vars, undo: [], redo: [] });
-const makeSamples = () => EXAMPLES.map((x, i) => ({ id: 's' + (i + 1), name: x.name, scene: x.scene, prog: JSON.parse(JSON.stringify(x.prog)), vars: {}, sample: true, undo: [], redo: [] }));
+const makeSamples = () => EXAMPLES.map((x, i) => ({ id: 's' + (i + 1), name: x.name, scene: x.scene, prog: JSON.parse(JSON.stringify(x.prog)).map(wiredRung), vars: {}, sample: true, undo: [], redo: [] }));
 function setRungs(rungs) { program = openProgram().prog = rungs; }
 
 // True, with a note above the ladder, when the open program is a preloaded one.
@@ -2000,7 +2013,7 @@ function isLocked() {
 // Every change to a personal program is kept in this browser at once.
 function storePrograms() {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify({ version: 2, openId, nextId, programs: programs.filter(p => !p.sample).map(({ undo, redo, ...p }) => p) }));
+    localStorage.setItem(STORE_KEY, JSON.stringify({ version: 3, openId, nextId, programs: programs.filter(p => !p.sample).map(({ undo, redo, ...p }) => p) }));
   } catch (e) {
     document.getElementById('statusMode').textContent = 'Your programs could not be stored on this computer';
   }
@@ -2010,17 +2023,18 @@ function loadPrograms() {
   programs = makeSamples();
   try {
     const data = JSON.parse(raw);
-    if (data && [1, 2].includes(data.version) && data.programs.every(p => p.id && p.name && Array.isArray(p.prog) && p.prog.every(r => r.branches.length && r.elements))) {
+    if (data && [1, 2, 3].includes(data.version) && data.programs.every(p => p.id && p.name && Array.isArray(p.prog) && p.prog.every(r => (data.version < 3 ? r.branches : r.rows).length && r.elements))) {
       nextId = data.nextId;
       let open = data.openId;
       for (const { saved, ...p } of data.programs) {
-        convertOldResets(p.prog, p.vars);
+        if (data.version < 3) convertOldResets(p.prog, p.vars);
         // Version 1 stored the examples too. Drop unchanged ones; a changed one becomes personal.
-        const twin = data.version === 1 && [...programs.filter(x => x.sample), { ...OLD_BLINK, id: 's6' }].find(x => x.name.toLowerCase() === p.name.toLowerCase());
+        const twin = data.version === 1 && [...EXAMPLES.map((x, i) => ({ ...x, id: 's' + (i + 1) })), { ...OLD_BLINK, id: 's6' }].find(x => x.name.toLowerCase() === p.name.toLowerCase());
         if (twin && twin.scene === p.scene && !Object.keys(p.vars || {}).length && JSON.stringify(twin.prog) === JSON.stringify(p.prog)) {
           if (open === p.id) open = twin.id;
           continue;
         }
+        if (data.version < 3) p.prog = p.prog.map(wiredRung);
         programs.push({ ...p, name: twin ? freeName(p.name + ' (mine)') : p.name, vars: p.vars || {}, scene: SCENES[p.scene] ? p.scene : 'leds', undo: [], redo: [] });
       }
       return open;
@@ -2192,11 +2206,42 @@ function contactOn(e, bits, times) {
   const on = isTimeOrCount(e.addr) ? !!(times[e.addr] && times[e.addr].dn) : !!bits[e.addr];
   return e.type === 'NC' ? !on : on;
 }
-const branchOn = (b, bits, times) => b.length > 0 && b.every(e => contactOn(e, bits, times));
-const rungOn = (r, bits, times) => r.branches.some(b => branchOn(b, bits, times));
-// The two ways power reaches a counter: to count, or through a reset contact.
-const countOn = (r, bits, times) => r.branches.some(b => !b.some(isReset) && branchOn(b, bits, times));
-const resetOn = (r, bits, times) => r.branches.some(b => b.some(isReset) && branchOn(b, bits, times));
+
+// Follow the lines of a rung. Points that lines connect get the same number.
+//   at(row, col)  the point at the left edge of a cell, or -1 if nothing is there
+//   rail, out     the left rail, and the line into the outputs (-1 when it is cut)
+//   contacts      { el, from, to }; power only passes a contact from left to right
+function wiring(r) {
+  const width = rungWidth(r), tail = hasTail(r), up = [], contacts = [];
+  const find = n => { while (up[n] !== undefined) n = up[n]; return n; };
+  const point = (row, col) => find(row * (width + 1) + col);
+  const tie = (a, b) => { if (a !== b) up[a] = b; };
+  r.rows.forEach((_, row) => {
+    tie(point(row, 0), point(0, 0));
+    for (let col = 0; col < width; col++) if (cellAt(r, row, col) === 1) tie(point(row, col), point(row, col + 1));
+  });
+  r.joins.forEach((cols, row) => cols.forEach(col => tie(point(row, col), point(row + 1, col))));
+  r.rows.forEach((line, row) => line.forEach((c, col) => { if (isSymbol(c)) contacts.push({ el: c, from: point(row, col), to: point(row, col + 1) }); }));
+  const at = (row, col) => (col <= width ? point(row, col) : row === 0 && tail ? point(0, width) : -1);
+  return { at, contacts, rail: point(0, 0), out: tail && !r.cut ? point(0, width) : -1 };
+}
+// Every point that can be reached from one point through these contacts.
+function reach(contacts, start) {
+  const seen = new Set([start]);
+  for (let size = 0; size !== seen.size;) {
+    size = seen.size;
+    for (const c of contacts) if (seen.has(c.from)) seen.add(c.to);
+  }
+  return seen;
+}
+// What a rung does with these values. A counter needs to know how power gets to it:
+// "count" is without a reset contact on the way, "reset" is through one.
+function rungPower(r, bits, times) {
+  const net = wiring(r), pass = net.contacts.filter(c => contactOn(c.el, bits, times)), powered = reach(pass, net.rail);
+  return { net, powered, on: powered.has(net.out),
+    count: reach(pass.filter(c => !isReset(c.el)), net.rail).has(net.out),
+    reset: pass.some(c => isReset(c.el) && c.from !== c.to && powered.has(c.from) && reach(pass.filter(x => x !== c), c.to).has(net.out)) };
+}
 
 function scanCycle() {
   flashScanDot();
@@ -2213,15 +2258,14 @@ function scanCycle() {
   const times = { ...timerState }, used = {};
 
   for (const r of program) {
-    const on = rungOn(r, bits, times);
+    const { on, count, reset } = rungPower(r, bits, times);
     for (const e of r.elements) {
       if (e.type === 'OUT' || e.type === 'RES') { plcState[e.addr] = on ? 1 : 0; continue; }
       if (e.type === 'NOT-COIL') { plcState[e.addr] = on ? 0 : 1; continue; }
       const key = timeKey(e), was = times[key] || { acc: 0, dn: 0, was: 0 }, full = Math.round(e.preset * 1000);
       let next;
       if (e.type === 'CTR') {
-        const count = countOn(r, bits, times);
-        const acc = resetOn(r, bits, times) ? 0 : Math.min(e.preset, was.acc + (count && !was.was ? 1 : 0));
+        const acc = reset ? 0 : Math.min(e.preset, was.acc + (count && !was.was ? 1 : 0));
         next = { acc, dn: acc >= e.preset ? 1 : 0, was: count ? 1 : 0 };
       } else if (e.type === 'OFDL') {
         const acc = on ? 0 : Math.min(full, was.acc + elapsed);
@@ -2250,12 +2294,12 @@ function clearDevices(keepInputs) {
 }
 
 // ================================================================
-// 4. LADDER EDITOR — a grid of cells, one line per branch or output
+// 4. LADDER EDITOR — a grid of cells, one line per row of contacts or output
 //
 //    renderLadder() rebuilds the grid only when its shape changes; otherwise
 //    it patches the cells, so live monitoring never interrupts a click or drag.
 //
-//    Contacts fill the columns from the left; outputs share the last column.
+//    Contacts and lines can go in any cell; outputs share the last column.
 // ================================================================
 const MIN_COLS = 8;
 const BARS = 'M42 25V51M62 25V51', ARCS = 'M41 25Q29 38 41 51M63 25Q75 38 63 51', BOX = 'M12 23H92V53H12Z';
@@ -2283,15 +2327,33 @@ let picked    = new Set();         // rungs selected by their line number
 let ladderShape = '';              // what the current grid was built for
 let ladderCells = [];              // cell nodes with their position
 
-function rungLayout(r) {
-  return { rows: r.branches, outs: r.elements, join: Math.max(...r.branches.map(b => b.length)),   // column where branches meet
-    height: Math.max(r.branches.length, r.elements.length) };
+const isSymbol = c => !!c && c !== 1;
+const contactsOf = r => r.rows.flat().filter(isSymbol);
+const hasJoin = (r, row, col) => !!((r.joins[row - 1] || []).includes(col) || (r.joins[row] || []).includes(col));
+// Does the first row run on to the outputs? Not before there is a contact to connect.
+const hasTail = r => r.rows[0].some(isSymbol) || (!!(r.joins[0] || []).length && contactsOf(r).length > 0);
+// Number of columns that contacts and lines take up.
+const rungWidth = r => Math.max(...r.rows.map(line => line.length), ...r.joins.flat());
+function cellAt(r, row, col) {
+  const line = r.rows[row] || [];
+  return col < line.length ? line[col] : row === 0 && hasTail(r) ? 1 : 0;
 }
 
-// Always leaves one free column after the longest branch, to add a contact.
-function ladderCols() { return Math.max(MIN_COLS, ...program.map(r => rungLayout(r).join + 2)); }
+// power: what the rung does right now, or nothing while the PLC is stopped.
+function rungLayout(r, live) {
+  return { r, outs: r.elements, height: Math.max(r.rows.length, r.elements.length), power: live ? rungPower(r, plcState, timerState) : null };
+}
 
-function elementAt(layout, row, col, cols) { return col === cols - 1 ? layout.outs[row] : (layout.rows[row] || [])[col]; }
+// Always leaves one free column after the widest rung, to add a contact.
+function ladderCols() { return Math.max(MIN_COLS, ...program.map(r => rungWidth(r) + 2)); }
+
+function elementAt(layout, row, col, cols) {
+  if (col === cols - 1) return layout.outs[row];
+  const c = cellAt(layout.r, row, col);
+  return isSymbol(c) ? c : undefined;
+}
+// Is there a line in this cell? The last one before the outputs has its own switch.
+const lineAt = (r, row, col, cols) => cellAt(r, row, col) === 1 && !(r.cut && row === 0 && col === cols - 2);
 
 function cursorCell() { return { rungIdx: selectedRung, row: cursor.row, col: cursor.col }; }
 function elementAtCell(c) { return elementAt(rungLayout(program[c.rungIdx]), c.row, c.col, ladderCols()); }
@@ -2301,32 +2363,24 @@ const contactPasses = e => contactOn(e, plcState, timerState);
 
 // Everything one cell shows. "live" is true while the PLC runs.
 function cellView(layout, row, col, cols, live) {
-  const { rows, outs, join } = layout, last = cols - 1;
-  const el = elementAt(layout, row, col, cols), items = rows[row] || [];
-  const on = live && rows.some(b => b.length && b.every(contactPasses));
-  let into = on, outOf = on, wired;
+  const { r, outs, power } = layout, last = cols - 1, el = elementAt(layout, row, col, cols);
+  const lit = point => live && power.powered.has(point);
+  let into, outOf, linkOn, wired, link = '';
 
   if (col === last) {
+    into = outOf = linkOn = live && power.on;
     wired = !!el;
-  } else if (col < join) {
-    into = live && items.length > 0 && items.slice(0, col).every(contactPasses);
-    outOf = into && (!el || contactPasses(el));
-    wired = items.length > 0;
+    if (el && outs.length > 1) link = (row > 0 ? 'M1 0V38' : '') + (row < outs.length - 1 ? 'M1 38V78' : '');
   } else {
-    wired = row === 0 && join > 0;
+    into = live && lit(power.net.at(row, col));
+    outOf = linkOn = live && lit(row === 0 && col === last - 1 ? power.net.out : power.net.at(row, col + 1));
+    wired = lineAt(r, row, col, cols);
+    if ((r.joins[row - 1] || []).includes(col + 1)) link += 'M103 0V38';
+    if ((r.joins[row] || []).includes(col + 1)) link += 'M103 38V78';
   }
 
-  // Vertical wires: branches joining on the right, or outputs side by side.
-  let link = '';
-  if (col === join - 1) {
-    const lowest = rows.reduce((n, b, i) => (b.length ? i : n), 0);
-    if (lowest > 0) link = (row > 0 && row <= lowest ? 'M103 0V38' : '') + (row < lowest ? 'M103 38V78' : '');
-  } else if (col === last && el && outs.length > 1) {
-    link = (row > 0 ? 'M1 0V38' : '') + (row < outs.length - 1 ? 'M1 38V78' : '');
-  }
-
-  const view = { addr: '', mark: '', note: '', symbol: '', fill: '', box: false, active: false, link, linkOn: on, into, outOf };
-  if (!el) return { ...view, wireIn: wired ? 'M0 38H52' : '', wireOut: wired ? 'M52 38H104' : '', label: 'Empty cell, column ' + (col + 1) };
+  const view = { addr: '', mark: '', note: '', symbol: '', fill: '', box: false, active: false, link, linkOn, into, outOf };
+  if (!el) return { ...view, wireIn: wired ? 'M0 38H52' : '', wireOut: wired ? 'M52 38H104' : '', label: (wired ? 'Line' : 'Empty cell') + ', column ' + (col + 1) };
 
   const spec = INSTRUCTIONS[el.type], box = isBox(el.type), time = box && timerState[timeKey(el)];
   const edge = box ? 12 : isContact(el.type) ? 42 : 35;
@@ -2391,7 +2445,7 @@ function buildLadderGrid(layouts, cols) {
 }
 
 function renderLadder() {
-  const layouts = program.map(rungLayout), cols = ladderCols();
+  const layouts = program.map(r => rungLayout(r, plcRunning)), cols = ladderCols();
   selectedRung = Math.max(0, Math.min(program.length - 1, selectedRung));
   cursor.row = Math.min(cursor.row, layouts[selectedRung].height - 1);
   cursor.col = Math.min(cursor.col, cols - 1);
@@ -2432,6 +2486,20 @@ function renderLadder() {
 }
 
 // ---------------------------------------------------------------- rung notes
+// The ways from the left rail to the outputs, each as a list of contacts.
+function rungRoutes(net) {
+  const back = net.contacts.map(c => ({ from: c.to, to: c.from })), useful = reach(back, net.out), found = [];
+  let steps = 0;   // a rung full of lines can have a huge number of ways
+  const walk = (point, path, seen) => {
+    if (point === net.out) { found.push(path); return; }
+    for (const c of net.contacts) {
+      if (c.from !== point || seen.includes(c.to) || !useful.has(c.to) || found.length >= 30 || ++steps > 3000) continue;
+      walk(c.to, [...path, c.el], [...seen, c.to]);
+    }
+  };
+  if (net.out >= 0) walk(net.rail, [], [net.rail]);
+  return found;
+}
 // Explain a rung in plain words, from the same values that the ladder is drawn with.
 // Returns [{ lead, text, cls }].
 function explainRung(r, live) {
@@ -2440,20 +2508,25 @@ function explainRung(r, live) {
   const name = e => e.addr + (e.label ? ' ' + e.label : '');
   const wants = e => name(e) + (e.type === 'POS' ? ' turns ON' : e.type === 'NEG' ? ' turns OFF'
     : isTimeOrCount(e.addr) ? (e.type === 'NC' ? ' is not done' : ' is done') : e.type === 'NC' ? ' is OFF' : ' is ON');
-  const resets = r.branches.flat().filter(isReset);
+  const { net, on, reset } = rungPower(r, plcState, timerState), contacts = net.contacts.map(c => c.el), resets = contacts.filter(isReset);
   const drives = e => name(e) + ({ CTR: ` (counts to ${e.preset})`, TMR: ` (${e.preset} s timer)`, ONDL: ` (${e.preset} s after)`,
     OFDL: ` (until ${e.preset} s after it goes off)`, 'NOT-COIL': ' (inverted)' }[e.type] || '');
-  const branches = r.branches.filter(b => b.length), outs = r.elements;
-  const passing = live && branches.find(b => b.every(contactPasses));
+  const routes = rungRoutes(net), outs = r.elements, passing = live && on;
 
-  if (!branches.length && !outs.length) { say('Empty rung.', 'Pick an input from the toolbar to start it.'); return notes; }
-  if (!branches.length) say('No input yet.', 'Add a contact so this rung can turn on.', 'blocked');
-  else if (!live) say('This rung turns on when', branches.map(b => list(b.map(wants), 'and')).join(', or when ') + '.');
-  else if (passing) say('On.', 'Power gets through because ' + list(passing.map(wants), 'and') + '.', 'live');
+  if (!contacts.length && !outs.length) { say('Empty rung.', 'Pick an input from the toolbar to start it.'); return notes; }
+  if (!contacts.length) say('No input yet.', 'Add a contact so this rung can turn on.', 'blocked');
+  else if (!routes.length) say('Not connected.', 'No line goes from the left rail to the output. Hold Alt and press an arrow key to draw it.', 'blocked');
+  else if (routes.some(path => !path.length)) say('Always on.', 'A line without contacts goes from the left rail to the output.', live ? 'live' : '');
+  else if (!live) say('This rung turns on when', routes.map(path => list(path.map(wants), 'and')).join(', or when ') + '.');
+  else if (passing) say('On.', 'Power gets through because ' + list((routes.find(path => path.every(contactPasses)) || []).map(wants), 'and') + '.', 'live');
   else {
-    const stops = [...new Set(branches.map(b => wants(b.find(e => !contactPasses(e)))))];
+    const stops = [...new Set(routes.map(path => wants(path.find(e => !contactPasses(e)))))];
     say('Off.', (stops.length > 1 ? 'Every branch is blocked. ' : '') + 'It is waiting until ' + list(stops, 'or') + '.', 'blocked');
   }
+  // Contacts that make no difference: a line is missing, or one goes around them.
+  const fed = reach(net.contacts, net.rail), leads = reach(net.contacts.map(c => ({ from: c.to, to: c.from })), net.out);
+  const idle = net.contacts.filter(c => c.from === c.to || !fed.has(c.from) || !leads.has(c.to)).map(c => name(c.el));
+  if (routes.length && idle.length) say('Not used:', list(idle, 'and') + '. A line is missing, or a line goes around it. Hold Alt and press an arrow key to change lines.', 'blocked');
 
   if (!outs.length) { say('No output yet.', 'Add an output so this rung does something.', 'blocked'); return notes; }
   if (!live) { say('It drives', list(outs.map(drives), 'and') + '.'); return notes; }
@@ -2463,7 +2536,7 @@ function explainRung(r, live) {
     say(name(e),
       e.type === 'TMR' ? (t.dn ? `is done after ${e.preset} s.` : passing ? `is timing, ${(t.acc / 1000).toFixed(1)} of ${e.preset} s.` : 'is at 0. It restarts each time the rung goes off.')
       : e.type === 'CTR' ? `has counted ${t.acc} of ${e.preset}. ` + (!resets.length ? 'To clear it, add a Reset contact to this rung.'
-        : resetOn(r, plcState, timerState) ? `${resets.find(contactPasses).addr} is ON, so it is held at 0.` : `${resets[0].addr} sets it back to 0.`)
+        : reset ? `${resets.find(contactPasses).addr} is ON, so it is held at 0.` : `${resets[0].addr} sets it back to 0.`)
       : e.type === 'ONDL' && passing && !t.dn ? `turns ON in ${left} s.`
       : e.type === 'OFDL' && !passing && t.dn ? `turns OFF in ${left} s.`
       : state + (e.type === 'NOT-COIL' ? ', the opposite of its rung.' : '.'));
@@ -2549,22 +2622,177 @@ function finishEdit() {
   focusCursor();
 }
 
-// A branch without contacts does nothing, so drop it (but keep one).
-function dropEmptyBranches(rung) {
-  const kept = rung.branches.filter(b => b.length);
-  rung.branches = kept.length ? kept : [[]];
+// ---------------------------------------------------------------- cells and lines
+function setCell(r, row, col, value) {
+  while (r.rows.length <= row) { r.rows.push([]); r.joins.push([]); }
+  const line = r.rows[row];
+  while (line.length < col) line.push(cellAt(r, row, line.length));
+  line[col] = value;
+}
+function setJoin(r, row, col, on) {   // between this row and the next one
+  if (r.rows.length < row + 2) setCell(r, row + 1, 0, 0);
+  while (r.rows[row].length < col) r.rows[row].push(cellAt(r, row, r.rows[row].length));
+  r.joins[row] = r.joins[row].filter(c => c !== col);
+  if (on) r.joins[row].push(col);
+}
+function setLine(r, row, col, cols, on) {
+  if (col < cols - 2) setCell(r, row, col, on ? 1 : 0);
+  else if (row === 0) r.cut = !on;
+}
+// A new row takes over the vertical lines that pass it.
+function insertRow(r, row) {
+  r.rows.splice(row, 0, []);
+  r.joins.splice(row, 0, row < r.rows.length - 1 ? [...r.joins[row - 1]] : []);
+  if (row === r.rows.length - 1) { r.joins.length = row; r.joins[row - 1] = []; }
+}
+function dropRow(r, row) {
+  const above = r.joins[row - 1], below = r.joins[row] || [];
+  r.rows.splice(row, 1);
+  r.joins.splice(row - 1, 2, above.filter(c => below.includes(c)));
+}
+// Make room before a contact without changing what is connected to what.
+function insertColumn(r, row, col) {
+  r.rows.forEach((line, i) => { if (col < line.length) line.splice(col, 0, i === row ? 0 : line[col] ? 1 : 0); });
+  r.joins = r.joins.map(cols => cols.map(c => (c > col ? c + 1 : c)));
+}
+// Remove what is not needed at the ends. dropBlank also removes blank rows in the middle,
+// which must stay while lines are being drawn through them.
+function tidyRung(r, dropBlank) {
+  for (let row = r.rows.length - 1; row > 0; row--) {
+    const line = r.rows[row], above = r.joins[row - 1], below = r.joins[row] || [];
+    while (line.length && line[line.length - 1] === 0) line.pop();
+    const passes = above.length === below.length && above.every(c => below.includes(c));
+    if (!line.length && passes && (dropBlank || row === r.rows.length - 1)) dropRow(r, row);
+  }
+  r.joins.length = r.rows.length - 1;
+  const first = r.rows[0];
+  if (hasTail(r)) while (first[first.length - 1] === 1) first.pop();
+  else if (!first.some(Boolean) && !(r.joins[0] || []).length) r.rows[0] = [];
+  if (!r.cut) delete r.cut;
 }
 
-// mode: 'replace' (overwrite the cell), 'insert' (before the cell), 'branch' (new OR line,
-// or for an output, a new line under the output in the cell)
+// Take a contact out. A line closes the hole, unless that line would bypass a parallel
+// branch: then the path ends here, and lines that now lead nowhere go too.
+function eraseContact(r, row, col) {
+  const el = cellAt(r, row, col), net = wiring(r), own = net.contacts.find(c => c.el === el), rest = net.contacts.filter(c => c !== own);
+  if (!rest.length) { r.rows = [[]]; r.joins = []; delete r.cut; return; }
+  const used = reach(rest, net.rail).has(own.from) && reach(rest, own.to).has(net.out);
+  setCell(r, row, col, used && !reach(rest, own.from).has(own.to) ? 1 : 0);
+  const after = wiring(r);
+  if (after.rail === after.out) setCell(r, row, col, 0);
+  if (cellAt(r, row, col)) return;
+  for (const end of [col, col + 1]) dropLooseLine(r, row, end);
+}
+function dropLooseLine(r, row, col) {
+  while (row > 0 && col > 0) {
+    const left = cellAt(r, row, col - 1), right = cellAt(r, row, col), up = r.joins[row - 1].includes(col), down = (r.joins[row] || []).includes(col);
+    if (!!left + !!right + up + down !== 1) return;
+    if (up) setJoin(r, --row, col, false);
+    else if (down) setJoin(r, row++, col, false);
+    else if (left === 1) setCell(r, row, --col, 0);
+    else if (right === 1) setCell(r, row, col++, 0);
+    else return;
+  }
+}
+
+// Where the contacts and vertical lines of a row end, at or before a column.
+function rowEnd(r, row, col) {
+  while (col > 0 && !isSymbol(cellAt(r, row, col - 1)) && !hasJoin(r, row, col)) col--;
+  return col;
+}
+// Add a row for an OR branch and return its free cell. On a contact the branch goes around
+// that contact. Anywhere else it goes around the whole line before the cursor.
+function openBranch(r, at, cols) {
+  let row = Math.min(at.row, r.rows.length - 1), from = Math.min(at.col, cols - 2), to = from + 1, below = row + 1;
+  if (!contactsOf(r).length) return { row: 0, col: from };
+  if (!isSymbol(cellAt(r, row, from))) {
+    const start = from;
+    for (to = rowEnd(r, row, start); to === 0 && row > 0;) to = rowEnd(r, --row, start);
+    if (to > 0) {
+      const solid = !!cellAt(r, row, to - 1), net = wiring(r);
+      from = to - 1;
+      while (from > 0 && !!cellAt(r, row, from - 1) === solid && (solid || !hasJoin(r, row, from))) from--;
+      // The new lines may not touch rows or vertical lines that they do not belong to.
+      const fits = place => {
+        if ((r.joins[place - 1] || []).some(c => c > from && c < to)) return false;
+        for (let i = row + 1; i < place; i++) for (const c of [from, to]) {
+          if (c > 0 && (cellAt(r, i, c - 1) || cellAt(r, i, c) || hasJoin(r, i, c)) && net.at(i, c) !== net.at(row, c)) return false;
+        }
+        return true;
+      };
+      below = row + 1;
+      while (below <= r.rows.length && !fits(below)) below++;
+    }
+    if (to === 0 || below > r.rows.length) {   // no room: go around the nearest contact
+      if (!r.rows[row].some(isSymbol)) row = r.rows.findIndex(line => line.some(isSymbol));
+      const symbols = r.rows[row].map((c, i) => (isSymbol(c) ? i : -1)).filter(i => i >= 0);
+      from = symbols.findLast(i => i < start) ?? symbols[0];
+      to = from + 1;
+      below = row + 1;
+    }
+  }
+  insertRow(r, below);
+  for (const c of [from, to]) if (c > 0) for (let i = row; i < below; i++) setJoin(r, i, c, true);
+  for (let c = from + 1; c < to; c++) setCell(r, below, c, 1);
+  return { row: below, col: from };
+}
+
+// Alt + arrow draws a line from the left edge of the cursor cell, or removes the line
+// that is there. While the key is held down it keeps doing what it did first.
+let pen = { erase: null, saved: false };
+function drawLine(down, right, held) {
+  if (isLocked()) return;
+  const r = program[selectedRung], cols = ladderCols(), { row, col } = cursor, height = rungLayout(r).height;
+  if (!held) pen = { erase: null, saved: false };
+  let solid = null, set;   // solid stays null where the cursor only passes
+  if (right) {
+    const c = right > 0 ? col : col - 1;
+    if (c < 0 || c > cols - 2) return;
+    if (!isSymbol(cellAt(r, row, c))) {
+      if (c === cols - 2 && (row > 0 || !hasTail(r))) return;
+      solid = lineAt(r, row, c, cols);
+      set = on => setLine(r, row, c, cols, on);
+    }
+  } else {
+    const top = Math.min(row, row + down);
+    if (top < 0 || col === cols - 1 || (row + down >= height && (held || col === 0))) return;
+    if (col > 0) {
+      solid = (r.joins[top] || []).includes(col);
+      set = on => setJoin(r, top, col, on);
+    }
+  }
+  if (solid !== null && pen.erase === null) pen.erase = solid;
+  const change = solid !== null && solid === pen.erase;
+  if (change) {
+    if (!pen.saved) rememberForUndo();
+    pen.saved = true;
+    set(!solid);
+    tidyRung(r);
+  }
+  picked.clear();
+  cursor = { row: row + down, col: col + right };
+  if (change) finishEdit();
+  else { renderLadder(); focusCursor(); }
+}
+
+// mode: 'replace' (overwrite the cell), 'insert' (before the contact in the cell), 'branch'
+// (new OR line, or for an output, a new line under the output in the cell)
 function placeElement(el, at, mode) {
   const rung = program[at.rungIdx], cols = ladderCols();
   let row, col;
   if (isContact(el.type)) {
-    if (mode === 'branch' && rung.branches.some(b => b.length)) { rung.branches.push([]); row = rung.branches.length - 1; col = 0; }
-    else { row = Math.min(at.row, rung.branches.length - 1); col = Math.min(at.col, rung.branches[row].length); }
-    rung.branches[row].splice(col, mode === 'replace' ? 1 : 0, el);
-    col++;
+    ({ row, col } = mode === 'branch' ? openBranch(rung, at, cols) : at);
+    if (col > cols - 2) col = rowEnd(rung, row, rungWidth(rung));   // from the output column: after the last contact
+    if (mode !== 'replace' && isSymbol(cellAt(rung, row, col))) insertColumn(rung, row, col);
+    if (row === 0 && col === cols - 2) delete rung.cut;
+    // A line connects it to what is on its left.
+    let from = col;
+    while (from > 0 && !hasJoin(rung, row, from) && !cellAt(rung, row, from - 1)) from--;
+    setCell(rung, row, col, el);
+    for (let c = from; c < col; c++) setCell(rung, row, c, 1);
+    tidyRung(rung, true);
+    row = rung.rows.findIndex(line => line.includes(el));
+    col = rung.rows[row].indexOf(el) + 1;
   } else {
     // Outputs only replace the one under the cursor; otherwise they join the column.
     const replace = mode === 'replace' && at.col === cols - 1 && at.row < rung.elements.length;
@@ -2576,40 +2804,34 @@ function placeElement(el, at, mode) {
   cursor = { row, col: Math.min(col, ladderCols() - 1) };
 }
 
-function removeElement(rung, el) {
-  for (const list of [...rung.branches, rung.elements]) {
-    const i = list.indexOf(el);
-    if (i >= 0) list.splice(i, 1);
-  }
-}
-
+// Delete the symbol, line or blank row at the cursor.
 function deleteAtCursor() {
-  const el = elementAtCell(cursorCell());
   if (pickedRungs().length) return deleteRungs();
-  if (!el || isLocked()) return;
+  const r = program[selectedRung], { row, col } = cursor, cols = ladderCols(), el = elementAtCell(cursorCell());
+  const blank = row > 0 && row < r.rows.length && !r.rows[row].some(Boolean), line = col < cols - 1 && lineAt(r, row, col, cols);
+  if (!(el || line || blank) || isLocked()) return;
   rememberForUndo();
-  removeElement(program[selectedRung], el);
-  dropEmptyBranches(program[selectedRung]);
+  if (el && col === cols - 1) r.elements.splice(row, 1);
+  else if (el) eraseContact(r, row, col);
+  else if (line) setLine(r, row, col, cols, false);
+  else dropRow(r, row);
+  tidyRung(r, true);
   finishEdit();
 }
 
 function moveElement(from, at, mode) {
-  const el = elementAtCell(from), target = program[at.rungIdx];
-  if (!el) return;
+  const el = elementAtCell(from), source = program[from.rungIdx];
+  if (!el || ['rungIdx', 'row', 'col'].every(k => from[k] === at[k])) return;
   rememberForUndo();
   picked.clear();
   let to = at;
-  if (isContact(el.type) && mode !== 'branch') {
-    // Taking the symbol out shifts the cells after it one to the left.
-    const sameLine = from.rungIdx === at.rungIdx && from.row === at.row && from.col < at.col;
-    to = { ...at, col: at.col - (sameLine ? 1 : 0) };
-  } else if (!isContact(el.type) && from.rungIdx === at.rungIdx && from.row <= at.row) {
-    to = { ...at, row: at.row - 1 };   // the outputs below it move up one line
+  if (isContact(el.type)) eraseContact(source, from.row, from.col);
+  else {
+    if (from.rungIdx === at.rungIdx && from.row <= at.row) to = { ...at, row: at.row - 1 };   // the outputs below it move up one line
+    source.elements.splice(from.row, 1);
   }
-  removeElement(program[from.rungIdx], el);
-  placeElement(el, to, mode === 'branch' ? 'branch' : 'insert');
-  dropEmptyBranches(program[from.rungIdx]);
-  dropEmptyBranches(target);
+  placeElement(el, to, mode);
+  if (source !== program[at.rungIdx]) tidyRung(source, true);
   finishEdit();
 }
 
@@ -2731,14 +2953,14 @@ function dropTarget(e) {
   if (e.target.closest('.ld-new')) return { newRung: true };
   const cell = e.target.closest('.ld-cell');
   if (!cell) return null;
-  const at = cell._at, layout = rungLayout(program[at.rungIdx]), lastRow = layout.rows.length - 1;
+  const at = cell._at, { r, outs } = rungLayout(program[at.rungIdx]), lastRow = r.rows.length - 1;
   if (!isContact(type)) {
-    const onOutput = at.col === ladderCols() - 1 && at.row < layout.outs.length;
+    const onOutput = at.col === ladderCols() - 1 && at.row < outs.length;
     return { at, mode: onOutput ? 'branch' : 'insert', mark: onOutput ? 'drop-below' : 'drop-here', cell };
   }
   const box = cell.getBoundingClientRect(), low = e.clientY > box.top + box.height * 0.75;
-  if (at.row > lastRow || (at.row === lastRow && low && layout.join > 0)) return { at, mode: 'branch', mark: 'drop-below', cell };
-  const taken = at.col < layout.rows[at.row].length;
+  if (at.row > lastRow || (at.row === lastRow && low && contactsOf(r).length)) return { at, mode: 'branch', mark: 'drop-below', cell };
+  const taken = isSymbol(cellAt(r, at.row, at.col));
   return { at, mode: 'insert', mark: taken ? 'drop-before' : 'drop-here', cell };
 }
 function clearDropMarks() {
@@ -2812,7 +3034,8 @@ document.addEventListener('keydown', e => {
   if (e.target.closest?.('input, select, textarea')) return;
   if (!ladderEl.contains(e.target)) return;
   const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
-  if (step) stepCursor(...step);
+  if (step && e.altKey && !e.ctrlKey && !e.shiftKey && !e.metaKey) drawLine(...step, e.repeat);
+  else if (step) stepCursor(...step);
   else if (e.key === 'Enter') editCell(cursorCell());
   else return;
   e.preventDefault();
@@ -2899,13 +3122,13 @@ function moveRung(dir) {
 // 7. DEVICE MONITOR — every device used in the ladder, with its live
 //    value, plus those added by hand in earlier versions
 // ================================================================
-function programElements() { return program.flatMap(r => [...r.branches.flat(), ...r.elements]); }
+function programElements() { return program.flatMap(r => [...contactsOf(r), ...r.elements]); }
 
 // addr -> { label, preset, extra }. The comment on an output wins over those on
 // contacts, then the name given by hand. extra: added by hand and not in the ladder.
 function programDevices() {
   const found = new Map(), vars = openProgram().vars;
-  for (const e of [...program.flatMap(r => r.elements), ...program.flatMap(r => r.branches.flat())]) {
+  for (const e of [...program.flatMap(r => r.elements), ...program.flatMap(contactsOf)]) {
     const d = found.get(e.addr);
     if (!d) found.set(e.addr, { label: e.label || '', preset: e.preset });
     else if (!d.label) d.label = e.label || '';
