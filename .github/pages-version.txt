@@ -1,1 +1,1 @@
-3.2.1 + OR branches for outputs (2026-12-27)
+3.2.1 + select, duplicate and drag rungs (2026-12-27)
