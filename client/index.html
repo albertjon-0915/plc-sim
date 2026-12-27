@@ -874,7 +874,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 
 /* ---------- ladder grid ---------- */
 #ladderScroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
-.ld-head, .ld-line { display: grid; grid-template-columns: 62px repeat(var(--cols), minmax(92px, 1fr)) 12px; min-width: min-content; }
+.ld-head, .ld-line, .ld-comment { display: grid; grid-template-columns: 62px repeat(var(--cols), minmax(92px, 1fr)) 12px; min-width: min-content; }
 .ld-head { position: sticky; top: 0; z-index: 2; background: var(--head); color: var(--dim); border-bottom: 1px solid var(--line); font-size: 12px; line-height: 22px; text-align: center; }
 .ld-line { position: relative; height: 78px; border-top: 1px solid transparent; }
 .ld-line.first { border-top-color: var(--line); }
@@ -883,8 +883,17 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 .ld-line.current .ld-num { background: var(--sel); color: var(--ink); }
 .ld-line.picked { background: var(--sel); }
 .ld-line.picked .ld-num { background: var(--onfill); color: var(--ink); font-weight: 600; }
-.ld-line.rung-before::after, .ld-line.rung-after::after { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 5px; background: var(--cur); z-index: 1; pointer-events: none; }
-.ld-line.rung-after::after { top: auto; bottom: -2px; }
+.ld-comment { position: relative; scroll-margin-top: 24px; border-top: 1px solid var(--line); cursor: default; }
+.ld-comment + .ld-line.first { border-top-color: transparent; }
+.ld-comment i { background: var(--head); border-right: 3px solid var(--ink); }
+.live .ld-comment i { border-right-color: var(--on); }
+.ld-comment.picked { background: var(--sel); }
+.ld-comment.picked i { background: var(--onfill); }
+.ld-comment p, #app .ld-comment input { grid-column: 2 / -2; min-width: 0; margin: 0; font: inherit; font-weight: 600; font-size: 13px; line-height: 18px; color: var(--note); }
+.ld-comment p { padding: 6px 8px; overflow-wrap: anywhere; }
+#app .ld-comment input { width: 100%; height: 30px; padding: 0 7px; box-sizing: border-box; }
+.rung-before::after, .rung-after::after { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 5px; background: var(--cur); z-index: 1; pointer-events: none; }
+.rung-after::after { top: auto; bottom: -2px; }
 .ld-rail { border-left: 3px solid var(--ink); }
 .live .ld-num { border-right-color: var(--on); }
 .live .ld-rail { border-left-color: var(--on); }
@@ -1313,6 +1322,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <tr><td>OR branch, outputs</td><td>Click the output, then <span class="help-chip">OR branch</span>. The rung drives every output branch at the same time.</td></tr>
           <tr><td>Other type on a new branch</td><td>While the bar is open, click another instruction, such as NC or Timer.</td></tr>
           <tr><td>Select rungs</td><td>Click a line number on the left. <span class="help-chip">Ctrl</span> + click adds or removes a rung, <span class="help-chip">Shift</span> + click selects all rungs up to that one. On touch screens, tap the numbers. Click any cell to clear the selection.</td></tr>
+          <tr><td>Rung comment</td><td>Select the rung and press <span class="help-chip">Ctrl</span> + <span class="help-chip">Enter</span>, type the text, then press <span class="help-chip">Enter</span>. It shows above the rung and moves with it. Double-click it to change it, or clear the text to remove it. <span class="help-chip">Esc</span> cancels.</td></tr>
           <tr><td>Move rungs</td><td>Hold a line number and drag it to its new place. All selected rungs move together, and the lines are numbered again.</td></tr>
           <tr><td>Duplicate rungs</td><td>Select them, then <span class="help-chip">Duplicate</span>. The copies use the same devices, so change their outputs: when two rungs drive the same output, the last one wins.</td></tr>
           <tr><td>Add, delete or move with buttons</td><td>The toolbar buttons act on the selected rungs, or on the rung with the cursor.</td></tr>
@@ -1896,12 +1906,13 @@ const isReset = e => deviceType(e.addr) === 'RES' && (e.type === 'NO' || e.type 
 //    A program: { id, name, scene, prog, vars, sample, undo, redo }
 //    vars holds devices added by hand in earlier versions: addr -> name
 //    sample marks a preloaded program. Those cannot be changed and are not stored.
-//    prog is an array of rungs: { rows, joins, elements, cut }
+//    prog is an array of rungs: { rows, joins, elements, cut, comment }
 //      rows      lines of cells from the left rail: a contact, 1 for a line, 0 for a gap
 //      joins     joins[i] lists the columns with a vertical line between rows i and i + 1.
 //                Column n is the left edge of cell n
 //      elements  outputs, all driven side by side by the rung
 //      cut       true when the last cell before the outputs has no line
+//      comment   text shown above the rung, if there is one
 //      The first row runs on to the outputs by itself, so that part is not stored.
 //    An instruction: { type, addr, label, preset }
 //      preset is seconds, or a count for CTR
@@ -2326,6 +2337,8 @@ let rungDrag  = false;             // the picked rungs are being dragged
 let picked    = new Set();         // rungs selected by their line number
 let ladderShape = '';              // what the current grid was built for
 let ladderCells = [];              // cell nodes with their position
+let commentRows = [];              // { rungIdx, row, text, input } for rungs that show a comment
+let commentEdit = null;            // the rung whose comment is being typed
 
 const isSymbol = c => !!c && c !== 1;
 const contactsOf = r => r.rows.flat().filter(isSymbol);
@@ -2402,6 +2415,7 @@ function buildLadderGrid(layouts, cols) {
   ladderEl.replaceChildren();
   ladderEl.style.setProperty('--cols', cols);
   ladderCells = [];
+  commentRows = [];
 
   const head = make('div', 'ld-head');
   head.setAttribute('aria-hidden', 'true');
@@ -2410,11 +2424,31 @@ function buildLadderGrid(layouts, cols) {
 
   let number = 0;
   layouts.forEach((layout, rungIdx) => {
+    if (hasCommentRow(layout.r)) {
+      const row = make('div', 'ld-comment'), text = make('p', ''), input = make('input', '');
+      row.title = 'Double-click to change the comment';
+      row.onclick = e => { if (e.target !== input) pickRung(rungIdx, 0, e); };
+      row.ondblclick = e => { if (e.target !== input) openComment(rungIdx); };
+      input.type = 'text';
+      input.maxLength = 300;
+      input.placeholder = 'Comment for this rung';
+      input.setAttribute('aria-label', 'Comment for rung ' + (rungIdx + 1));
+      input.onkeydown = e => {
+        if (e.isComposing || !['Enter', 'Escape'].includes(e.key)) return;
+        e.preventDefault();
+        closeComment(e.key === 'Enter');
+        focusCursor();
+      };
+      input.onblur = () => closeComment(true);
+      row.append(make('i', ''), text, input, make('div', 'ld-rail'));
+      commentRows.push({ rungIdx, row, text, input });
+      ladderEl.append(row);
+    }
     for (let row = 0; row < layout.height; row++) {
       const line = make('div', 'ld-line' + (row === 0 ? ' first' : ''));
       line.setAttribute('role', 'row');
       const num = make('div', 'ld-num', String(++number).padStart(5, '0'));
-      num.title = 'Click to select the rung, drag to move it';
+      num.title = 'Click to select the rung, drag to move it. Ctrl + Enter adds a comment';
       num.draggable = true;
       num._rung = rungIdx;
       num.onclick = e => pickRung(rungIdx, row, e);
@@ -2444,15 +2478,24 @@ function buildLadderGrid(layouts, cols) {
   ladderEl.scrollTop = scrollTop;
 }
 
+const hasCommentRow = r => !!r.comment || r === commentEdit;
+
 function renderLadder() {
   const layouts = program.map(r => rungLayout(r, plcRunning)), cols = ladderCols();
   selectedRung = Math.max(0, Math.min(program.length - 1, selectedRung));
   cursor.row = Math.min(cursor.row, layouts[selectedRung].height - 1);
   cursor.col = Math.min(cursor.col, cols - 1);
 
-  const shape = cols + ':' + layouts.map(l => l.height).join();
+  const shape = cols + ':' + layouts.map(l => l.height + (hasCommentRow(l.r) ? 'c' : '')).join();
   if (shape !== ladderShape) { ladderShape = shape; buildLadderGrid(layouts, cols); }
   ladderEl.classList.toggle('live', plcRunning);
+  for (const c of commentRows) {
+    const r = program[c.rungIdx], editing = r === commentEdit;
+    if (c.text.textContent !== (r.comment || '')) c.text.textContent = r.comment || '';
+    c.text.hidden = editing;
+    c.input.hidden = !editing;
+    c.row.classList.toggle('picked', picked.has(r));
+  }
 
   let line = 1;
   for (const c of ladderCells) {
@@ -2620,6 +2663,34 @@ function finishEdit() {
   renderDevices();
   programsChanged();
   focusCursor();
+}
+
+// ---------------------------------------------------------------- rung comments
+// The comment is part of its rung, so it moves, copies and goes away with it.
+function openComment(rungIdx) {
+  if (isLocked()) return;
+  closeEntry();
+  selectedRung = rungIdx;
+  commentEdit = program[rungIdx];
+  renderLadder();
+  const { row, input } = commentRows.find(c => c.rungIdx === rungIdx);
+  input.value = commentEdit.comment || '';
+  input.focus({ preventScroll: true });
+  row.scrollIntoView({ block: 'nearest' });
+}
+// Also runs when the box loses the focus. It must not rebuild the page around a click that
+// is still going on, so it only stores the text.
+function closeComment(save) {
+  const r = commentEdit, box = commentRows.find(c => program[c.rungIdx] === r);
+  commentEdit = null;
+  if (!r || !box) return;
+  const text = box.input.value.trim();
+  if (save && text !== (r.comment || '')) {
+    rememberForUndo();
+    if (text) r.comment = text; else delete r.comment;
+    storePrograms();
+  }
+  renderLadder();
 }
 
 // ---------------------------------------------------------------- cells and lines
@@ -2936,13 +3007,13 @@ ladderEl.addEventListener('dblclick', e => { const at = cellOf(e); if (at) editC
 
 // Where would the dragged rungs land? Returns { to, line, mark }; "to" is a place between rungs.
 function rungDropTarget(e) {
-  const lines = ladderEl.querySelectorAll('.ld-line'), over = e.target.closest?.('.ld-line');
+  const lines = ladderEl.querySelectorAll('.ld-line'), over = e.target.closest?.('.ld-line') || e.target.closest?.('.ld-comment')?.nextElementSibling;
   if (!over) {   // anywhere below the last rung is the end
     const end = lines[lines.length - 1];
     return e.clientY >= end.getBoundingClientRect().bottom ? { to: program.length, line: end, mark: 'rung-after' } : null;
   }
   const rungOf = l => l.querySelector('.ld-num')._rung, to = rungOf(over), own = [...lines].filter(l => rungOf(l) === to);
-  const first = own[0], last = own[own.length - 1];
+  const above = own[0].previousElementSibling, first = above.matches('.ld-comment') ? above : own[0], last = own[own.length - 1];
   const low = e.clientY > (first.getBoundingClientRect().top + last.getBoundingClientRect().bottom) / 2;
   return low ? { to: to + 1, line: last, mark: 'rung-after' } : { to, line: first, mark: 'rung-before' };
 }
@@ -3036,6 +3107,7 @@ document.addEventListener('keydown', e => {
   const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
   if (step && e.altKey && !e.ctrlKey && !e.shiftKey && !e.metaKey) drawLine(...step, e.repeat);
   else if (step) stepCursor(...step);
+  else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) openComment(selectedRung);
   else if (e.key === 'Enter') editCell(cursorCell());
   else return;
   e.preventDefault();
