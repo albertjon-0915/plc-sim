@@ -1101,8 +1101,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <button type="button" class="kv-tool" title="Move the selected rungs up" onclick="moveRung(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11L12 5L18 11"></path></svg><span>Move up</span></button>
       <button type="button" class="kv-tool" title="Move the selected rungs down" onclick="moveRung(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V19M6 13L12 19L18 13"></path></svg><span>Move down</span></button>
       <button type="button" class="kv-tool" title="Delete the selected symbol, comment or rungs" onclick="if (event.detail < 2) deleteAtCursor()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4H15V7M6.5 7L7.5 20H16.5L17.5 7"></path></svg><span>Delete</span></button>
-      <button type="button" class="kv-tool" title="Undo the last change" onclick="undoEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9L8 13M4 9H14.5A5 5 0 0 1 14.5 19H9"></path></svg><span>Undo</span></button>
-      <button type="button" class="kv-tool" title="Redo the change you undid" onclick="redoEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5L20 9L16 13M20 9H9.5A5 5 0 0 0 9.5 19H15"></path></svg><span>Redo</span></button>
+      <button type="button" class="kv-tool" title="Undo the last change (Ctrl + Z)" onclick="undoEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9L8 13M4 9H14.5A5 5 0 0 1 14.5 19H9"></path></svg><span>Undo</span></button>
+      <button type="button" class="kv-tool" title="Redo the change you undid (Ctrl + R)" onclick="redoEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5L20 9L16 13M20 9H9.5A5 5 0 0 0 9.5 19H15"></path></svg><span>Redo</span></button>
     </div></div>
     <button type="button" id="runIconBtn" onclick="toggleRun()"><svg viewBox="0 0 22 22" aria-hidden="true"><path></path></svg><span></span></button>
   </div>
@@ -1330,7 +1330,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <tr><td>Move rungs</td><td>Hold a line number and drag it to its new place. All selected rungs move together, and the lines are numbered again.</td></tr>
           <tr><td>Duplicate rungs</td><td>Select them, then <span class="help-chip">Duplicate</span>. The copies use the same devices, so change their outputs: when two rungs drive the same output, the last one wins.</td></tr>
           <tr><td>Add, delete or move with buttons</td><td>The toolbar buttons act on the selected rungs, or on the rung with the cursor.</td></tr>
-          <tr><td>Undo, Redo</td><td><span class="help-chip">Undo</span> takes back ladder edits, up to 50 steps. <span class="help-chip">Redo</span> brings them back.</td></tr>
+          <tr><td>Undo, Redo</td><td><span class="help-chip">Undo</span> or <span class="help-chip">Ctrl</span> + <span class="help-chip">Z</span> takes back ladder edits, up to 50 steps. <span class="help-chip">Redo</span> or <span class="help-chip">Ctrl</span> + <span class="help-chip">R</span> brings them back. To reload the page, press <span class="help-chip">F5</span>.</td></tr>
         </tbody></table>
 
         <div class="help-h">Start and Stop with a Seal-In</div>
@@ -3168,6 +3168,20 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') editCell(cursorCell());
   else return;
   e.preventDefault();
+});
+
+// Undo and redo work from anywhere on the page. In a text box they act on the typing there.
+// Ctrl + R never reloads the page here, F5 still does.
+document.addEventListener('keydown', e => {
+  const key = e.key.toLowerCase();
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || !['z', 'r'].includes(key)) return;
+  if (document.querySelector('#help-overlay.show, #fw-overlay.show, #siminfo-overlay.show')) return;
+  const typing = e.target.closest?.('input:not([type="checkbox"]), textarea');
+  if (typing && key === 'z') return;
+  e.preventDefault();
+  if (typing) document.execCommand('redo');
+  else if (key === 'z') undoEdit();
+  else redoEdit();
 });
 
 // ================================================================

@@ -1,1 +1,1 @@
-3.2.1 + light shade on comments (2026-12-27)
+3.2.1 + undo and redo shortcuts (2026-12-27)
