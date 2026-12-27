@@ -1076,7 +1076,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
     <div class="kv-tools" role="group" aria-label="Inputs"><span>Inputs</span><div id="toolInputs"></div></div>
     <div class="kv-tools" role="group" aria-label="Outputs"><span>Outputs</span><div id="toolOutputs"></div></div>
     <div class="kv-tools" role="group" aria-label="Edit"><span>Edit</span><div id="toolEdit">
-      <button type="button" class="kv-tool" title="Add a branch in parallel" onclick="openEntry('NO', cursorCell(), 'branch')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H22M6 7V17H18V7"></path></svg><span>OR branch</span></button>
+      <button type="button" class="kv-tool" title="Add a branch in parallel: an input branch, or an output branch when the cursor is in the output column" onclick="addBranch()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H22M6 7V17H18V7"></path></svg><span>OR branch</span></button>
       <button type="button" class="kv-tool" title="Add a rung below this one" onclick="addRung()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22M12 10V20M7 15H17"></path></svg><span>Add rung</span></button>
       <button type="button" class="kv-tool" title="Delete the selected rung" onclick="deleteSelectedRung()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22M8 11L16 19M16 11L8 19"></path></svg><span>Delete rung</span></button>
       <button type="button" class="kv-tool" title="Move the selected rung up" onclick="moveRung(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11L12 5L18 11"></path></svg><span>Move up</span></button>
@@ -1293,7 +1293,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 
         <div class="help-h">Placing Instructions</div>
         <div class="help-p">Click a cell to put the cursor there, then click an instruction. A bar opens above the ladder: choose the device, type a comment, then press <span class="help-chip">Enter</span>. A contact placed on an existing contact replaces it. Outputs always go to the right-hand column.</div>
-        <div class="help-tip green"><div class="help-tip-icon">✋</div><div class="help-tip-text"><strong>Drag and drop:</strong> drop a contact on a symbol to insert it before that symbol, or on an empty cell to add it to the end of that line. Drop it on the <strong>bottom edge</strong> of a rung to start an OR branch. On touch screens, tap a cell and then tap an instruction.</div></div>
+        <div class="help-tip green"><div class="help-tip-icon">✋</div><div class="help-tip-text"><strong>Drag and drop:</strong> drop a contact on a symbol to insert it before that symbol, or on an empty cell to add it to the end of that line. Drop it on the <strong>bottom edge</strong> of a rung to start an OR branch. Drop an output on another output to add it as a branch below. On touch screens, tap a cell and then tap an instruction.</div></div>
 
         <div class="help-h">Editing</div>
         <table class="help-table"><tbody>
@@ -1301,7 +1301,9 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <tr><td>Edit a symbol</td><td>Double-click it, or press <span class="help-chip">Enter</span> on it.</td></tr>
           <tr><td>Delete a symbol</td><td>Click it, then <span class="help-chip">Delete</span> in the toolbar. A branch disappears with its last contact.</td></tr>
           <tr><td>Move a symbol</td><td>Drag it to its new place, in the same rung or another one.</td></tr>
-          <tr><td>OR branch</td><td>Click a cell in the rung, then <span class="help-chip">OR branch</span>. The rung gets power if any branch passes it.</td></tr>
+          <tr><td>OR branch, inputs</td><td>Click a contact cell in the rung, then <span class="help-chip">OR branch</span>. The rung gets power if any branch passes it.</td></tr>
+          <tr><td>OR branch, outputs</td><td>Click the output, then <span class="help-chip">OR branch</span>. The rung drives every output branch at the same time.</td></tr>
+          <tr><td>Other type on a new branch</td><td>While the bar is open, click another instruction, such as NC or Timer.</td></tr>
           <tr><td>Add, delete or move a rung</td><td>Use the buttons in the toolbar. They act on the rung with the cursor.</td></tr>
           <tr><td>Undo, Redo</td><td><span class="help-chip">Undo</span> takes back ladder edits, up to 50 steps. <span class="help-chip">Redo</span> brings them back.</td></tr>
         </tbody></table>
@@ -2531,7 +2533,8 @@ function dropEmptyBranches(rung) {
   rung.branches = kept.length ? kept : [[]];
 }
 
-// mode: 'replace' (overwrite the cell), 'insert' (before the cell), 'branch' (new OR line)
+// mode: 'replace' (overwrite the cell), 'insert' (before the cell), 'branch' (new OR line,
+// or for an output, a new line under the output in the cell)
 function placeElement(el, at, mode) {
   const rung = program[at.rungIdx], cols = ladderCols();
   let row, col;
@@ -2543,9 +2546,9 @@ function placeElement(el, at, mode) {
   } else {
     // Outputs only replace the one under the cursor; otherwise they join the column.
     const replace = mode === 'replace' && at.col === cols - 1 && at.row < rung.elements.length;
-    row = replace ? at.row : rung.elements.length;
+    row = replace ? at.row : mode === 'branch' ? Math.min(at.row + 1, rung.elements.length) : rung.elements.length;
     col = cols - 1;
-    rung.elements[row] = el;
+    rung.elements.splice(row, replace ? 1 : 0, el);
   }
   selectedRung = at.rungIdx;
   cursor = { row, col: Math.min(col, ladderCols() - 1) };
@@ -2576,6 +2579,8 @@ function moveElement(from, at, mode) {
     // Taking the symbol out shifts the cells after it one to the left.
     const sameLine = from.rungIdx === at.rungIdx && from.row === at.row && from.col < at.col;
     to = { ...at, col: at.col - (sameLine ? 1 : 0) };
+  } else if (!isContact(el.type) && from.rungIdx === at.rungIdx && from.row <= at.row) {
+    to = { ...at, row: at.row - 1 };   // the outputs below it move up one line
   }
   removeElement(program[from.rungIdx], el);
   placeElement(el, to, mode === 'branch' ? 'branch' : 'insert');
@@ -2624,6 +2629,17 @@ function openEntry(type, at, mode = 'replace', editing = null) {
   document.querySelectorAll('.kv-tool').forEach(b => b.classList.toggle('selected', b.dataset.tool === type));
   entryField('Addr').focus();
   entryField('Addr').select();
+}
+// The OR branch button: outputs branch in the output column, contacts everywhere else.
+function addBranch() {
+  const at = cursorCell();
+  openEntry(at.col === ladderCols() - 1 ? 'OUT' : 'NO', at, 'branch');
+}
+// An instruction button. While a new branch is being entered it changes what goes on that branch.
+function pickTool(type) {
+  const at = cursorCell(), same = entry && entry.mode === 'branch' && isContact(entry.type) === isContact(type)
+    && ['rungIdx', 'row', 'col'].every(k => entry.at[k] === at[k]);
+  openEntry(type, at, same ? 'branch' : 'replace');
 }
 // Keep the type buttons and the suggested comment in step with the device box.
 function deviceTyped() {
@@ -2679,7 +2695,10 @@ function dropTarget(e) {
   const cell = e.target.closest('.ld-cell');
   if (!cell) return null;
   const at = cell._at, layout = rungLayout(program[at.rungIdx]), lastRow = layout.rows.length - 1;
-  if (!isContact(type)) return { at, mode: 'insert', mark: 'drop-here', cell };
+  if (!isContact(type)) {
+    const onOutput = at.col === ladderCols() - 1 && at.row < layout.outs.length;
+    return { at, mode: onOutput ? 'branch' : 'insert', mark: onOutput ? 'drop-below' : 'drop-here', cell };
+  }
   const box = cell.getBoundingClientRect(), low = e.clientY > box.top + box.height * 0.75;
   if (at.row > lastRow || (at.row === lastRow && low && layout.join > 0)) return { at, mode: 'branch', mark: 'drop-below', cell };
   const taken = at.col < layout.rows[at.row].length;
@@ -2721,7 +2740,7 @@ document.addEventListener('dragend', endDrag);
     b.title = spec.title + '. Click to place it at the cursor, or drag it onto the ladder.';
     const d = box ? 'M24 20H80V56H24Z' : `M22 38H${edge}M${104 - edge} 38H82${spec.d}`;
     b.innerHTML = `<svg width="50" height="32" viewBox="20 17 64 42" aria-hidden="true"><path d="${d}"></path><text x="52" y="43.5">${spec.mark || ''}</text></svg><span>${spec.name}</span>`;
-    b.addEventListener('click', () => openEntry(type, cursorCell()));
+    b.addEventListener('click', () => pickTool(type));
     b.addEventListener('dragstart', e => { toolDrag = type; e.dataTransfer.setData('text/plain', type); e.dataTransfer.effectAllowed = 'copy'; });
     document.getElementById(isContact(type) ? 'toolInputs' : 'toolOutputs').append(b);
   }
