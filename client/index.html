@@ -864,10 +864,20 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 /* ---------- entry bar ---------- */
 #entryBar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; background: var(--sel); border-bottom: 1px solid var(--line); flex-shrink: 0; }
 #entryTitle { min-width: 104px; }
-#entryAddr { width: 92px; font-family: var(--kv-mono) !important; text-transform: uppercase; }
+#entryAddrBox { position: relative; display: flex; }
+#app #entryAddr { width: 92px; border-radius: 3px 0 0 3px; font-family: var(--kv-mono); text-transform: uppercase; }
+#app #entryListBtn { width: 30px; padding: 0; border-left: 0; border-radius: 0 3px 3px 0; display: flex; align-items: center; justify-content: center; }
+#entryListBtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+#entryList { position: absolute; top: calc(100% + 3px); left: 0; z-index: 5; width: 270px; max-height: 236px; overflow-y: auto; box-sizing: border-box; border: 1px solid var(--line); border-radius: 4px; background: var(--field); box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+#entryList small { display: block; padding: 6px 10px 3px; font-size: 12px; line-height: 16px; color: var(--dim); }
+#entryList div { display: flex; gap: 12px; padding: 5px 10px; line-height: 19px; cursor: pointer; }
+#entryList div:hover { background: var(--grid); }
+#entryList div[aria-selected="true"] { background: var(--sel); }
+#entryList b { flex: 0 0 58px; font: 600 14px/19px var(--kv-mono); }
+#entryList span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--note); }
 #entryLabel { width: 150px; }
 #entryPreset { width: 80px; }
-#entryPresetField { display: flex; align-items: center; gap: 10px; }
+#entryPresetField, #entryAddrField { display: flex; align-items: center; gap: 10px; }
 #entryTypes { display: flex; gap: 4px; }
 #app #entryTypes button { min-width: 36px; padding: 0 6px; font: 600 14px var(--kv-mono); }
 #app #entryTypes button[aria-pressed="true"] { background: var(--onfill); border-color: var(--on); }
@@ -1094,6 +1104,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
     <div class="kv-tools" role="group" aria-label="Outputs"><span>Outputs</span><div id="toolOutputs"></div></div>
     <div class="kv-tools" role="group" aria-label="Edit"><span>Edit</span><div id="toolEdit">
       <button type="button" class="kv-tool" title="Add a branch in parallel to the contact at the cursor, or an output branch when the cursor is in the output column. Alt + arrow keys draw or remove lines." onclick="addBranch()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H22M6 7V17H18V7"></path></svg><span>OR branch</span></button>
+      <button type="button" class="kv-tool" title="Draw a horizontal line in the cursor cell, or remove the one that is there (Alt + left or right arrow)" onclick="lineButton(this, 0, 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M3 8V16M21 8V16"></path></svg><span>Horizontal</span></button>
+      <button type="button" class="kv-tool" title="Draw a vertical line down from the left edge of the cursor cell, or remove the one that is there (Alt + up or down arrow)" onclick="lineButton(this, 1, 0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V21M8 3H16M8 21H16"></path></svg><span>Vertical</span></button>
       <button type="button" class="kv-tool" title="Add a rung below this one" onclick="addRung()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22M12 10V20M7 15H17"></path></svg><span>Add rung</span></button>
       <button type="button" class="kv-tool" title="Add a comment above this rung, or change the one that is there (Ctrl + Enter)" onclick="openComment(selectedComment)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V16H11L6 20.5V16H3ZM12 7V13M9 10H15"></path></svg><span>Add comment</span></button>
       <button type="button" class="kv-tool" title="Copy the selected rungs and put the copies below them" onclick="duplicateRungs()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9H20V20H9ZM5.5 15H4V4H15V5.5"></path></svg><span>Duplicate</span></button>
@@ -1145,9 +1157,11 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <form id="entryBar" novalidate hidden>
         <strong id="entryTitle"></strong>
         <span id="entryTypes" role="group" aria-label="Device type"></span>
-        <label for="entryAddr">Device</label>
-        <input id="entryAddr" list="entryDevices" maxlength="8" spellcheck="false" autocomplete="off">
-        <datalist id="entryDevices"></datalist>
+        <span id="entryAddrField"><label for="entryAddr">Device</label><span id="entryAddrBox">
+          <input id="entryAddr" maxlength="8" spellcheck="false" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="entryList">
+          <button type="button" id="entryListBtn" tabindex="-1" aria-label="Show the devices" title="Show the devices"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8L10 13L15 8"></path></svg></button>
+          <div id="entryList" role="listbox" aria-label="Devices" hidden></div>
+        </span></span>
         <label for="entryLabel">Comment</label>
         <input id="entryLabel" maxlength="24" autocomplete="off">
         <span id="entryPresetField">
@@ -1311,7 +1325,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <div class="help-p">Programs are stored on this computer, for this Windows user. They are not in the project folder or online.</div>
 
         <div class="help-h">Placing Instructions</div>
-        <div class="help-p">Click a cell to put the cursor there, then click an instruction. A bar opens above the ladder: choose the device, type a comment, then press <span class="help-chip">Enter</span>. A contact goes in the cell you clicked, and a line connects it to what is on its left. Placed on an existing contact, it replaces it. Outputs always go to the right-hand column.</div>
+        <div class="help-p">Click a cell to put the cursor there, then click an instruction. A bar opens above the ladder: choose the device, type a comment, then press <span class="help-chip">Enter</span>. The arrow in the Device box lists the devices. Type there to find the nearest address or a comment: <strong>q1</strong> finds Q0.1. A device has one comment, so changing it changes every symbol with that address. A contact goes in the cell you clicked, and a line connects it to what is on its left. Placed on an existing contact, it replaces it. Outputs always go to the right-hand column.</div>
         <div class="help-tip green"><div class="help-tip-icon">✋</div><div class="help-tip-text"><strong>Drag and drop:</strong> drop a contact on a symbol to insert it before that symbol, or on an empty cell or a line to put it there. Drop it on the <strong>bottom edge</strong> of a rung to start an OR branch. Drop an output on another output to add it as a branch below. On touch screens, tap a cell and then tap an instruction.</div></div>
 
         <div class="help-h">Editing</div>
@@ -1319,8 +1333,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <tr><th>Action</th><th>How</th></tr>
           <tr><td>Edit a symbol</td><td>Double-click it, or press <span class="help-chip">Enter</span> on it.</td></tr>
           <tr><td>Delete a symbol</td><td>Click it, then <span class="help-chip">Delete</span> in the toolbar. A line closes the hole. In a parallel branch the path is removed instead, so that nothing is bypassed.</td></tr>
-          <tr><td>Draw a line</td><td>Hold <span class="help-chip">Alt</span> and press an arrow key. The line starts at the left edge of the cursor cell and follows the cursor. <span class="help-chip">Alt</span> + <span class="help-chip">↓</span> on the last line of a rung adds a line below it.</td></tr>
-          <tr><td>Remove a line</td><td>The same keys, along a line that is already there. Contacts are not changed.</td></tr>
+          <tr><td>Draw a line</td><td>Hold <span class="help-chip">Alt</span> and press an arrow key. The line starts at the left edge of the cursor cell and follows the cursor. <span class="help-chip">Alt</span> + <span class="help-chip">↓</span> on the last line of a rung adds a line below it. The <span class="help-chip">Horizontal</span> and <span class="help-chip">Vertical</span> buttons do the same as <span class="help-chip">Alt</span> + <span class="help-chip">→</span> and <span class="help-chip">Alt</span> + <span class="help-chip">↓</span>.</td></tr>
+          <tr><td>Remove a line</td><td>The same keys or buttons, along a line that is already there. Contacts are not changed.</td></tr>
           <tr><td>Move a symbol</td><td>Drag it to its new place, in the same rung or another one.</td></tr>
           <tr><td>OR branch, inputs</td><td>Click a contact, then <span class="help-chip">OR branch</span>: the branch goes around that contact only. After the last contact, it goes around the whole line. To join it somewhere else, move its lines with <span class="help-chip">Alt</span> + arrow keys.</td></tr>
           <tr><td>OR branch, outputs</td><td>Click the output, then <span class="help-chip">OR branch</span>. The rung drives every output branch at the same time.</td></tr>
@@ -2053,6 +2067,7 @@ function loadPrograms() {
         if (data.version < 3) p.prog = p.prog.map(wiredRung);
         for (const r of p.prog) if (r.comment) { r.comments = [{ text: r.comment }]; delete r.comment; }   // 2026-12-27, first version
         programs.push({ ...p, name: twin ? freeName(p.name + ' (mine)') : p.name, vars: p.vars || {}, scene: SCENES[p.scene] ? p.scene : 'leds', undo: [], redo: [] });
+        shareComments(programs[programs.length - 1]);   // earlier versions kept a comment per symbol
       }
       return open;
     }
@@ -2900,6 +2915,16 @@ function drawLine(down, right, held) {
   else { renderLadder(); focusCursor(); }
 }
 
+// The Horizontal and Vertical buttons do the same as Alt + right and Alt + down.
+function lineButton(btn, down, right) {
+  if (isLocked()) return;
+  selectedComment = null;
+  if (down && cursor.col === 0) cursor.col = 1;   // the left rail is there already
+  const { row, col } = cursor;
+  drawLine(down, right);
+  if (!pen.saved && cursor.row === row && cursor.col === col) showTooltip(btn, 'No line can go here. Click a cell further left first');
+}
+
 // mode: 'replace' (overwrite the cell), 'insert' (before the contact in the cell), 'branch'
 // (new OR line, or for an output, a new line under the output in the cell)
 function placeElement(el, at, mode) {
@@ -2985,13 +3010,9 @@ function openEntry(type, at, mode = 'replace', editing = null) {
     b.onclick = () => { entryField('Addr').value = isContact(type) ? DEVICES[kind].eg : suggestDevice(kind); deviceTyped(); entryField('Addr').focus(); entryField('Addr').select(); };
     return b;
   }));
-  entryField('Devices').replaceChildren(...[...programDevices()].filter(([addr]) => kinds.includes(deviceType(addr))).map(([addr, d]) => {
-    const o = document.createElement('option'); o.value = addr; o.label = addr + '  ' + d.label; return o;
-  }));
   entryField('Title').textContent = INSTRUCTIONS[type].name + (mode === 'branch' ? ', OR branch' : '');
   entryField('Addr').value = editing ? editing.addr : suggestDevice(kinds[0]);
-  entryField('Label').value = editing ? editing.label || '' : '';
-  entryField('Label').dataset.typed = editing ? '1' : '';
+  entryField('Label').dataset.typed = '';
   entryField('PresetField').hidden = !isBox(type);
   entryField('PresetName').textContent = count ? 'Count' : 'Seconds';
   Object.assign(entryField('Preset'), count ? { min: '1', max: '9999', step: '1' } : { min: '0.1', max: '3600', step: '0.1' });
@@ -3018,10 +3039,97 @@ function deviceTyped() {
   const addr = entryField('Addr').value.trim().toUpperCase(), kind = addr && deviceType(addr);
   entryField('Error').textContent = '';
   for (const b of entryField('Types').children) b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
-  if (!entryField('Label').dataset.typed) entryField('Label').value = deviceComment(addr);
+  if (!entryField('Label').dataset.typed) entryField('Label').value = deviceComment(addr) || entry.editing?.label || '';
 }
+
+// ---------------------------------------------------------------- device list
+// Sort key of an address: its number in bits, so that neighbours are close together.
+function deviceNumber(addr) {
+  const kind = deviceType(addr), digits = addr.slice(kind.length);
+  if (kind === 'I' || kind === 'Q') { const [byte, bit] = digits.split('.'); return byte * 8 + +bit; }
+  return kind === 'MR' ? digits.slice(0, -2) * 16 + +digits.slice(-2) : +digits;
+}
+// The addresses that typed digits can stand for, best first: Q "1" is Q0.1, MR "5" is MR005.
+function guessAddresses(kind, digits) {
+  if (!/^\d*\.?\d*$/.test(digits) || (digits.includes('.') && kind !== 'I' && kind !== 'Q')) return [];
+  if (!digits || digits === '.') return [DEVICES[kind].eg];
+  if (kind === 'MR') {
+    const n = digits.slice(-5).padStart(3, '0'), channel = String(+n.slice(0, -2));
+    return ['MR' + channel + String(Math.min(15, n.slice(-2))).padStart(2, '0')];
+  }
+  if (kind !== 'I' && kind !== 'Q') return [kind + +digits];
+  if (digits.includes('.')) { const [byte, bit] = digits.split('.'); return [kind + +byte + '.' + Math.min(7, bit.slice(0, 1))]; }
+  const last = digits.slice(-1), split = last < 8 && [kind + +digits.slice(0, -1) + '.' + last];
+  return [...(split || []), kind + +digits + '.0'];
+}
+// Devices for the list: { addr, label, used }. Without text, those of the program and then
+// free ones. With text, the nearest addresses and the comments that match.
+function listDevices(kinds, text) {
+  const inUse = programDevices(), free = kind => Array.from({ length: kind === 'MR' ? 16 : 8 }, (_, n) => (kind === 'I' || kind === 'Q' ? kind + '0.' + n : kind === 'MR' ? 'MR0' + String(n).padStart(2, '0') : kind + n));
+  const item = addr => ({ addr, label: inUse.get(addr)?.label || '', used: inUse.has(addr) });
+  const byKind = (a, b) => kinds.indexOf(deviceType(a)) - kinds.indexOf(deviceType(b)) || deviceNumber(a) - deviceNumber(b);
+  const used = [...inUse.keys()].filter(a => kinds.includes(deviceType(a))).sort(byKind), all = [...new Set([...used, ...kinds.flatMap(free)])];
+  if (!text) return all.map(item);
+
+  const [, letters, digits] = text.match(/^([A-Z]*)(.*)$/), typed = kinds.filter(k => k === letters), near = typed.length ? typed : kinds.filter(k => k.startsWith(letters));
+  const guesses = near.flatMap(k => guessAddresses(k, digits)), found = [];
+  if (guesses.length) {
+    const target = new Map([...guesses].reverse().map(a => [deviceType(a), deviceNumber(a)])), off = a => Math.abs(deviceNumber(a) - target.get(deviceType(a)));
+    if (inUse.has(text)) found.push(text);
+    found.push(...guesses, ...all.filter(a => target.has(deviceType(a))).sort((a, b) => b.startsWith(text) - a.startsWith(text) || off(a) - off(b) || byKind(a, b)));
+  }
+  const named = text.length > 1 ? used.filter(a => inUse.get(a).label.toUpperCase().includes(text)) : [];
+  return [...new Set(typed.length || digits ? [...found, ...named] : [...named, ...found])].slice(0, 24).map(item);
+}
+
+let listAt = -1;   // the marked line of the open list
+const listLines = () => [...entryField('List').querySelectorAll('[role="option"]')];
+const listOpen = () => !entryField('List').hidden;
+function markLine(i) {
+  const lines = listLines();
+  listAt = lines.length ? Math.max(0, Math.min(lines.length - 1, i)) : -1;
+  lines.forEach((n, at) => n.setAttribute('aria-selected', String(at === listAt)));
+  if (listAt < 0) return entryField('Addr').removeAttribute('aria-activedescendant');
+  entryField('Addr').setAttribute('aria-activedescendant', lines[listAt].id);
+  lines[listAt].scrollIntoView({ block: 'nearest' });
+}
+function openList(text) {
+  if (!entry) return;
+  const list = entryField('List'), found = listDevices(devicesFor(entry.type), text), rows = [];
+  const make = (tag, value) => { const n = document.createElement(tag); n.textContent = value; return n; };
+  found.forEach((d, i) => {
+    if (!text && (!i || d.used !== found[i - 1].used)) rows.push(make('small', d.used ? 'In this program' : 'Not used yet'));
+    const row = make('div', '');
+    row.id = 'entryLine' + i;
+    row.setAttribute('role', 'option');
+    row.dataset.addr = d.addr;
+    row.append(make('b', d.addr), make('span', d.label));
+    rows.push(row);
+  });
+  if (!found.length) rows.push(make('small', 'No device matches'));
+  list.replaceChildren(...rows);
+  list.hidden = false;
+  list.style.left = '0px';
+  list.style.left = Math.min(0, document.getElementById('ladderPanel').getBoundingClientRect().right - 6 - list.getBoundingClientRect().right) + 'px';
+  entryField('Addr').setAttribute('aria-expanded', 'true');
+  list.scrollTop = 0;
+  markLine(text ? 0 : Math.max(0, found.findIndex(d => d.addr === entryField('Addr').value.trim().toUpperCase())));
+}
+function closeList() {
+  entryField('List').hidden = true;
+  entryField('Addr').setAttribute('aria-expanded', 'false');
+  entryField('Addr').removeAttribute('aria-activedescendant');
+}
+function pickLine(line) {
+  entryField('Addr').value = line.dataset.addr;
+  closeList();
+  deviceTyped();
+  entryField('Addr').focus();
+}
+
 function closeEntry(backToLadder) {
   entry = null;
+  closeList();
   entryField('Bar').hidden = true;
   document.querySelectorAll('.kv-tool.selected').forEach(b => b.classList.remove('selected'));
   if (backToLadder) focusCursor();
@@ -3032,7 +3140,9 @@ function commitEntry() {
   const { type, at, mode, editing } = entry, kinds = devicesFor(type), count = type === 'CTR';
   const read = id => entryField(id).value.trim().toUpperCase();
   const fail = (id, text) => { entryField('Error').textContent = text; entryField(id).focus(); };
-  const addr = read('Addr'), label = entryField('Label').value.trim() || deviceComment(read('Addr')), preset = Number(entryField('Preset').value);
+  const addr = read('Addr'), preset = Number(entryField('Preset').value);
+  // An emptied box removes the comment of the device that is being edited.
+  const emptied = editing?.addr === addr && entryField('Label').dataset.typed, label = entryField('Label').value.trim() || (emptied ? '' : deviceComment(addr));
 
   if (!kinds.some(k => DEVICES[k].re.test(addr))) return fail('Addr', 'Use ' + kinds.map(k => DEVICES[k].eg).join(', ').replace(/, ([^,]*)$/, ' or $1'));
   if (count && !(Number.isInteger(preset) && preset >= 1 && preset <= 9999)) return fail('Preset', 'Use a whole number, 1 to 9999');
@@ -3043,13 +3153,36 @@ function commitEntry() {
   picked.clear();
   if (editing) Object.assign(editing, next);
   else placeElement(next, at, mode);
+  nameDevice(addr, label);
   finishEdit();
 }
 
 entryField('Bar').addEventListener('submit', e => { e.preventDefault(); commitEntry(); });
 entryField('Bar').addEventListener('keydown', e => { if (e.key === 'Escape') closeEntry(true); });
 entryField('Label').addEventListener('input', () => { entryField('Label').dataset.typed = '1'; });
-entryField('Addr').addEventListener('input', deviceTyped);
+entryField('Addr').addEventListener('input', () => { deviceTyped(); openList(entryField('Addr').value.trim().toUpperCase()); });
+entryField('Addr').addEventListener('click', () => { if (!listOpen()) openList(''); });
+entryField('Addr').addEventListener('blur', closeList);
+entryField('Addr').addEventListener('keydown', e => {
+  if (e.isComposing || e.ctrlKey || e.metaKey) return;
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (step) { if (listOpen()) markLine(listAt + step); else openList(''); }
+  else if (!listOpen()) return;
+  else if (e.key === 'Escape') { e.stopPropagation(); closeList(); }
+  // Enter takes the marked device. When that is what the box says already, it goes on to OK.
+  else if (e.key === 'Enter' && listAt >= 0 && listLines()[listAt].dataset.addr !== e.target.value.trim().toUpperCase()) pickLine(listLines()[listAt]);
+  else return;
+  e.preventDefault();
+});
+// The box keeps the focus while the list is used with the mouse.
+for (const id of ['List', 'ListBtn']) entryField(id).addEventListener('mousedown', e => e.preventDefault());
+entryField('ListBtn').addEventListener('click', () => {
+  if (listOpen()) return closeList();
+  entryField('Addr').focus();
+  entryField('Addr').select();
+  openList('');
+});
+entryField('List').addEventListener('click', e => { const line = e.target.closest('[role="option"]'); if (line) pickLine(line); });
 
 // ================================================================
 // 5. MOUSE, DRAG AND DROP, KEYBOARD
@@ -3278,9 +3411,9 @@ function programElements() { return program.flatMap(r => [...contactsOf(r), ...r
 
 // addr -> { label, preset, extra }. The comment on an output wins over those on
 // contacts, then the name given by hand. extra: added by hand and not in the ladder.
-function programDevices() {
-  const found = new Map(), vars = openProgram().vars;
-  for (const e of [...program.flatMap(r => r.elements), ...program.flatMap(contactsOf)]) {
+function programDevices({ prog, vars } = openProgram()) {
+  const found = new Map();
+  for (const e of [...prog.flatMap(r => r.elements), ...prog.flatMap(contactsOf)]) {
     const d = found.get(e.addr);
     if (!d) found.set(e.addr, { label: e.label || '', preset: e.preset });
     else if (!d.label) d.label = e.label || '';
@@ -3291,6 +3424,16 @@ function programDevices() {
     else if (!d.label) d.label = name;
   }
   return found;
+}
+
+// A device has one comment, so every symbol of it shows the same text.
+function shareComments(p) {
+  const found = programDevices(p);
+  for (const e of p.prog.flatMap(r => [...contactsOf(r), ...r.elements])) if ((e.label || '') !== found.get(e.addr).label) e.label = found.get(e.addr).label;
+}
+function nameDevice(addr, label) {
+  for (const e of programElements()) if (e.addr === addr) e.label = label;
+  if (addr in openProgram().vars) openProgram().vars[addr] = label;
 }
 
 function removeDevice(addr) {
@@ -4274,8 +4417,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFWModal
 let _tooltipTimer = null;
 
 function showRunTooltip(btn) {
-  if (plcRunning) return;
+  if (!plcRunning) showTooltip(btn, 'Press Run first to activate the PLC');
+}
+function showTooltip(btn, text) {
   const tooltip = document.getElementById('runTooltip');
+  tooltip.textContent = text;
   const bRect = btn.getBoundingClientRect();
   const margin = 8;
 
