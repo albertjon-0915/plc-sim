@@ -1,1 +1,1 @@
-3.2.1 + only the last column is reserved for outputs (2026-12-28)
+3.2.1 + smaller toolbar buttons, all the same size (2026-12-28)

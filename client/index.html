@@ -811,11 +811,11 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 #esp32-ip, #esp32-port { font-family: var(--kv-mono) !important; }
 #esp32-ip { width: 130px; }
 #esp32-port { width: 54px; }
-#app #runIconBtn { margin-left: auto; align-self: flex-end; width: 76px; height: 60px; padding: 0; border: 0; border-radius: 4px; background: #146c38; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#app #runIconBtn { margin-left: auto; align-self: flex-end; width: 68px; height: 56px; padding: 0; border: 0; border-radius: 4px; background: #146c38; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 #app #runIconBtn.running { background: #b3261e; }
 #app #runIconBtn:hover { filter: brightness(1.12); }
-#runIconBtn svg { width: 26px; height: 26px; fill: currentColor; }
-#runIconBtn span { font-size: 12px; line-height: 14px; font-weight: 600; }
+#runIconBtn svg { width: 22px; height: 22px; fill: currentColor; }
+#runIconBtn span { font-size: 11px; line-height: 14px; font-weight: 600; }
 #themeBtn { width: 38px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
 #themeBtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 #installBtn { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--field); color: var(--ink); text-decoration: none; white-space: nowrap; }
@@ -836,17 +836,17 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 
 /* ---------- instruction toolbar ---------- */
 #toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 14px; padding: 6px 14px 8px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
-.kv-tools > span { display: block; margin-bottom: 3px; font-size: 12px; line-height: 15px; color: var(--dim); }
-.kv-tools > div { display: flex; flex-wrap: wrap; gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--line); }
-#app .kv-tool { flex: 1 0 60px; height: 58px; padding: 3px 2px; border: 0; border-radius: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-#app #toolEdit .kv-tool { flex-basis: 52px; }
+.kv-tools > span { display: block; margin-bottom: 2px; font-size: 11px; line-height: 14px; color: var(--dim); }
+.kv-tools > div { display: flex; flex-wrap: wrap; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--field); }
+/* All the same size. Long names take two lines; the icons stay level. */
+#app .kv-tool { flex: none; box-sizing: border-box; width: 58px; height: 55px; margin: -1px 0 0 -1px; padding: 2px 1px 0; border: 0 solid var(--line); border-width: 1px 0 0 1px; border-radius: 0; box-shadow: 1px 1px 0 var(--line); display: flex; flex-direction: column; align-items: center; white-space: normal; }
 #app .kv-tool[draggable] { cursor: grab; }
 #app .kv-tool:focus-visible { outline-offset: -3px; }
-.kv-tool span { font-size: 12px; line-height: 15px; }
+.kv-tool span { height: 26px; display: flex; align-items: center; text-align: center; font-size: 11px; line-height: 13px; }
 #app .kv-tool.selected { background: var(--sel); box-shadow: inset 0 0 0 2px var(--on); }
-.kv-tool svg { fill: none; stroke: currentColor; stroke-width: 2.6; }
+.kv-tool svg { flex: none; width: 36px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; }
 .kv-tool svg text { fill: currentColor; stroke: none; font-size: 16px; font-weight: 600; text-anchor: middle; }
-#toolEdit svg { width: 24px; height: 32px; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#toolEdit svg { width: 20px; height: 24px; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- workspace ---------- */
 #workspace { flex: 1 1 0; min-width: 0; display: flex; --split: 74%; }
