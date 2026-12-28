@@ -811,11 +811,12 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 #esp32-ip, #esp32-port { font-family: var(--kv-mono) !important; }
 #esp32-ip { width: 130px; }
 #esp32-port { width: 54px; }
-#app #runIconBtn { margin-left: auto; align-self: flex-end; width: 58px; height: 56px; padding: 3px 0 0; border: 0; border-radius: 4px; background: #146c38; color: #ffffff; display: flex; flex-direction: column; align-items: center; }
+#runTool { margin-left: auto; }
+#app #runIconBtn { background: #146c38; color: #ffffff; }
 #app #runIconBtn.running { background: #b3261e; }
 #app #runIconBtn:hover { filter: brightness(1.12); }
-#runIconBtn svg { width: 24px; height: 24px; fill: currentColor; }
-#runIconBtn span { font-size: 11px; line-height: 26px; font-weight: 600; }
+#runIconBtn svg { fill: currentColor; stroke: none; }
+#runIconBtn span { font-weight: 600; }
 #themeBtn { width: 38px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
 #themeBtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 #installBtn { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--field); color: var(--ink); text-decoration: none; white-space: nowrap; }
@@ -1115,7 +1116,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <button type="button" class="kv-tool" title="Undo the last change (Ctrl + Z)" onclick="undoEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9L8 13M4 9H14.5A5 5 0 0 1 14.5 19H9"></path></svg><span>Undo</span></button>
       <button type="button" class="kv-tool" title="Redo the change you undid (Ctrl + R)" onclick="redoEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5L20 9L16 13M20 9H9.5A5 5 0 0 0 9.5 19H15"></path></svg><span>Redo</span></button>
     </div></div>
-    <button type="button" id="runIconBtn" onclick="toggleRun()"><svg viewBox="0 0 22 22" aria-hidden="true"><path></path></svg><span></span></button>
+    <div class="kv-tools" id="runTool"><div><button type="button" id="runIconBtn" class="kv-tool" onclick="toggleRun()"><svg viewBox="0 0 22 22" aria-hidden="true"><path></path></svg><span></span></button></div></div>
   </div>
 
   <!-- ===================== PROGRAMS + WORKSPACE ===================== -->
