@@ -1103,10 +1103,11 @@ body.resizing-split { cursor: col-resize; user-select: none; }
     <div class="kv-tools" role="group" aria-label="Outputs"><span>Outputs</span><div id="toolOutputs"></div></div>
     <div class="kv-tools" role="group" aria-label="Edit"><span>Edit</span><div id="toolEdit">
       <button type="button" class="kv-tool" title="Draw a horizontal line in the cursor cell, or remove the one that is there (Alt + left or right arrow)" onclick="lineButton(this, 0, 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M3 8V16M21 8V16"></path></svg><span>Horizontal</span></button>
-      <button type="button" class="kv-tool" title="Draw a vertical line down from the left edge of the cursor cell, or remove the one that is there (Alt + up or down arrow)" onclick="lineButton(this, 1, 0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V21M8 3H16M8 21H16"></path></svg><span>Vertical</span></button>
+      <button type="button" class="kv-tool" title="Draw a vertical line up from the left edge of the cursor cell, or remove the one that is there. From the first line of a rung it joins the rung above (Alt + up arrow)" onclick="lineButton(this, -1, 0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M6 10L12 4L18 10M7 21H17"></path></svg><span>Vertical up</span></button>
+      <button type="button" class="kv-tool" title="Draw a vertical line down from the left edge of the cursor cell, or remove the one that is there. On the last line of a rung it adds a line below (Alt + down arrow)" onclick="lineButton(this, 1, 0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V20M6 14L12 20L18 14M7 3H17"></path></svg><span>Vertical down</span></button>
       <button type="button" class="kv-tool" title="Add a rung below this one" onclick="addRung()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22M12 10V20M7 15H17"></path></svg><span>Add rung</span></button>
       <button type="button" class="kv-tool" title="Add a comment above this rung, or change the one that is there (Ctrl + Enter)" onclick="openComment(selectedComment)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V16H11L6 20.5V16H3ZM12 7V13M9 10H15"></path></svg><span>Add comment</span></button>
-      <button type="button" class="kv-tool" title="Copy the selected rungs and put the copies below them" onclick="duplicateRungs()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9H20V20H9ZM5.5 15H4V4H15V5.5"></path></svg><span>Duplicate</span></button>
+      <button type="button" class="kv-tool" title="Copy the selected rungs and put the copies below them" onclick="duplicateRungs()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9H20V20H9ZM5.5 15H4V4H15V5.5"></path></svg><span>Duplicate rung</span></button>
       <button type="button" class="kv-tool" title="Delete the selected rungs" onclick="deleteRungs()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22M8 11L16 19M16 11L8 19"></path></svg><span>Delete rung</span></button>
       <button type="button" class="kv-tool" title="Move the selected rungs up" onclick="moveRung(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11L12 5L18 11"></path></svg><span>Move up</span></button>
       <button type="button" class="kv-tool" title="Move the selected rungs down" onclick="moveRung(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V19M6 13L12 19L18 13"></path></svg><span>Move down</span></button>
@@ -1323,7 +1324,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <div class="help-p">Programs are stored on this computer, for this Windows user. They are not in the project folder or online.</div>
 
         <div class="help-h">Placing Instructions</div>
-        <div class="help-p">Click a cell to put the cursor there, then click an instruction. A bar opens above the ladder: choose the device, type a comment, then press <span class="help-chip">Enter</span>. The arrow in the Device box lists the devices. Type there to find the nearest address or a comment: <strong>q1</strong> finds Q0.1. A device has one comment, so changing it changes every symbol with that address. A contact goes in the cell you clicked, in any line and column except the output column. It is not connected by itself: draw the lines to the left rail, to other contacts and to the output with <span class="help-chip">Horizontal</span> and <span class="help-chip">Vertical</span>, or with <span class="help-chip">Alt</span> + arrow keys. <span class="help-chip">Vertical</span> on the last line of a rung adds a line below it. Placed on an existing contact, it replaces it. An output goes in the right-hand column, on the line where the cursor is. It follows the lines that reach it, so every output can have its own condition. When that line has an output already, it goes to the next free one.</div>
+        <div class="help-p">Click a cell to put the cursor there, then click an instruction. A bar opens above the ladder: choose the device, type a comment, then press <span class="help-chip">Enter</span>. The arrow in the Device box lists the devices. Type there to find the nearest address or a comment: <strong>q1</strong> finds Q0.1. A device has one comment, so changing it changes every symbol with that address. A contact goes in the cell you clicked, in any line and column except the output column. It is not connected by itself: draw the lines to the left rail, to other contacts and to the output with <span class="help-chip">Horizontal</span>, <span class="help-chip">Vertical up</span> and <span class="help-chip">Vertical down</span>, or with <span class="help-chip">Alt</span> + arrow keys. <span class="help-chip">Vertical down</span> on the last line of a rung adds a line below it. Placed on an existing contact, it replaces it. An output goes in the right-hand column, on the line where the cursor is. It follows the lines that reach it, so every output can have its own condition. When that line has an output already, it goes to the next free one.</div>
         <div class="help-tip green"><div class="help-tip-icon">✋</div><div class="help-tip-text"><strong>Drag and drop:</strong> drop a contact on a symbol to insert it before that symbol, or on an empty cell or a line to put it there. Drop an output on a line to put it at the end of that line, or on the next free line when that one has an output. On touch screens, tap a cell and then tap an instruction.</div></div>
 
         <div class="help-h">Editing</div>
@@ -1331,15 +1332,15 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <tr><th>Action</th><th>How</th></tr>
           <tr><td>Edit a symbol</td><td>Double-click it, or press <span class="help-chip">Enter</span> on it.</td></tr>
           <tr><td>Delete a symbol</td><td>Click it, then <span class="help-chip">Delete</span> in the toolbar. A line closes the hole if the contact was connected. On a parallel line the path is removed instead, so that nothing is bypassed. After the only contact of a rung, the hole stays open.</td></tr>
-          <tr><td>Draw a line</td><td>Hold <span class="help-chip">Alt</span> and press an arrow key. The line starts at the left edge of the cursor cell and follows the cursor. <span class="help-chip">Alt</span> + <span class="help-chip">↓</span> on the last line of a rung adds a line below it. The <span class="help-chip">Horizontal</span> and <span class="help-chip">Vertical</span> buttons do the same as <span class="help-chip">Alt</span> + <span class="help-chip">→</span> and <span class="help-chip">Alt</span> + <span class="help-chip">↓</span>.</td></tr>
+          <tr><td>Draw a line</td><td>Hold <span class="help-chip">Alt</span> and press an arrow key. The line starts at the left edge of the cursor cell and follows the cursor. <span class="help-chip">Alt</span> + <span class="help-chip">↓</span> on the last line of a rung adds a line below it. On the first line, <span class="help-chip">Alt</span> + <span class="help-chip">↑</span> draws a line into the rung above, and the two become one rung. The <span class="help-chip">Horizontal</span>, <span class="help-chip">Vertical up</span> and <span class="help-chip">Vertical down</span> buttons do the same as <span class="help-chip">Alt</span> + <span class="help-chip">→</span>, <span class="help-chip">↑</span> and <span class="help-chip">↓</span>.</td></tr>
           <tr><td>Remove a line</td><td>The same keys or buttons, along a line that is already there. Contacts are not changed.</td></tr>
           <tr><td>Move a symbol</td><td>Drag it to its new place, in the same rung or another one.</td></tr>
-          <tr><td>Inputs in parallel (OR)</td><td>Click the cell to the right of the input, then <span class="help-chip">Vertical</span>. That draws a line down, and adds a line below when there is none. Click the cell under the input and place the other input there. Draw what is missing with <span class="help-chip">Horizontal</span>.</td></tr>
-          <tr><td>Outputs in parallel</td><td>Click the output, then <span class="help-chip">Vertical</span> or <span class="help-chip">Alt</span> + <span class="help-chip">↓</span>. Place the other output on the line below: both switch together. The same keys on that vertical line remove it.</td></tr>
+          <tr><td>Inputs in parallel (OR)</td><td>Click the cell to the right of the input, then <span class="help-chip">Vertical down</span>. That draws a line down, and adds a line below when there is none. Click the cell under the input and place the other input there. Draw what is missing with <span class="help-chip">Horizontal</span>.</td></tr>
+          <tr><td>Outputs in parallel</td><td>Click the output, then <span class="help-chip">Vertical down</span> or <span class="help-chip">Alt</span> + <span class="help-chip">↓</span>. Place the other output on the line below: both switch together. The same keys on that vertical line remove it.</td></tr>
           <tr><td>Select rungs</td><td>Click a line number on the left. <span class="help-chip">Ctrl</span> + click adds or removes a rung, <span class="help-chip">Shift</span> + click selects all rungs up to that one. On touch screens, tap the numbers. Click any cell to clear the selection.</td></tr>
           <tr><td>Comment</td><td>Select the rung and click Add comment or press <span class="help-chip">Ctrl</span> + <span class="help-chip">Enter</span>, type the text, then press <span class="help-chip">Enter</span>. It shows above the rung as a line of its own, so it stays where it is when you move, duplicate or delete rungs. Double-click it to change it. To remove it, click it once and press <span class="help-chip">Delete</span> in the toolbar. <span class="help-chip">Esc</span> cancels.</td></tr>
           <tr><td>Move rungs</td><td>Hold a line number and drag it to its new place. All selected rungs move together, and the lines are numbered again.</td></tr>
-          <tr><td>Duplicate rungs</td><td>Select them, then <span class="help-chip">Duplicate</span>. The copies use the same devices, so change their outputs: when two rungs drive the same output, the last one wins.</td></tr>
+          <tr><td>Duplicate rungs</td><td>Select them, then <span class="help-chip">Duplicate rung</span>. The copies use the same devices, so change their outputs: when two rungs drive the same output, the last one wins.</td></tr>
           <tr><td>Add, delete or move with buttons</td><td>The toolbar buttons act on the selected rungs, or on the rung with the cursor.</td></tr>
           <tr><td>Undo, Redo</td><td><span class="help-chip">Undo</span> or <span class="help-chip">Ctrl</span> + <span class="help-chip">Z</span> takes back ladder edits, up to 50 steps. <span class="help-chip">Redo</span> or <span class="help-chip">Ctrl</span> + <span class="help-chip">R</span> brings them back. To reload the page, press <span class="help-chip">F5</span>.</td></tr>
         </tbody></table>
@@ -1423,7 +1424,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <table class="help-table"><tbody>
           <tr><th>Problem</th><th>Likely cause</th><th>Fix</th></tr>
           <tr><td>Nothing happens when you press an input</td><td>The PLC is stopped</td><td>Press <span class="help-chip">Run</span></td></tr>
-          <tr><td>The motor stops when you release Start</td><td>No seal-in branch</td><td>Put the relay's own NO contact on the line below Start and join both with <span class="help-chip">Vertical</span></td></tr>
+          <tr><td>The motor stops when you release Start</td><td>No seal-in branch</td><td>Put the relay's own NO contact on the line below Start and join both with <span class="help-chip">Vertical down</span></td></tr>
           <tr><td>An output behaves strangely</td><td>Two rungs drive the same output, so the last one wins</td><td>Use one rung with the inputs in parallel</td></tr>
           <tr><td>A timer never finishes</td><td>The rung loses power before the time is up</td><td>Hold the rung on with a relay</td></tr>
           <tr><td>A counter stays at 0</td><td>Its reset is on</td><td>Check the reset, such as RES0, in the monitor</td></tr>
@@ -2618,7 +2619,7 @@ function explainRung(r, live) {
   // Outputs that are connected to each other are explained together.
   const groups = net.ends.map(end => ({ end, rows: r.rows.map((_, row) => row).filter(row => r.elements[row] && net.out(row) === end), routes: rungRoutes(net, end) }));
   if (!groups.length) groups.push({ rows: [], routes: [] });
-  const several = groups.length > 1, noLine = 'No line goes from the left rail to the output. Draw it with Horizontal and Vertical, or hold Alt and press an arrow key.';
+  const several = groups.length > 1, noLine = 'No line goes from the left rail to the output. Draw it with the line buttons, or hold Alt and press an arrow key.';
   for (const { end, rows, routes } of groups) {
     const own = rows.map(row => r.elements[row]), who = list(own.map(drives), 'and'), passing = live && powered.has(end);
     // One explanation starts with a capital, several start with the names of the outputs.
@@ -2636,7 +2637,7 @@ function explainRung(r, live) {
   // Contacts that make no difference: a line is missing, or one goes around them.
   const fed = reach(net.contacts, net.rail), back = net.contacts.map(c => ({ from: c.to, to: c.from })), leads = new Set(net.ends.flatMap(end => [...reach(back, end)]));
   const idle = net.contacts.filter(c => c.from === c.to || !fed.has(c.from) || !leads.has(c.to)).map(c => name(c.el));
-  if (groups.some(g => g.routes.length) && idle.length) say('Not used:', list(idle, 'and') + '. A line is missing, or a line goes around it. Change lines with Horizontal and Vertical, or hold Alt and press an arrow key.', 'blocked');
+  if (groups.some(g => g.routes.length) && idle.length) say('Not used:', list(idle, 'and') + '. A line is missing, or a line goes around it. Change lines with the line buttons, or hold Alt and press an arrow key.', 'blocked');
 
   if (!outs.length) { say('No output yet.', 'Add an output so this rung does something.', 'blocked'); return notes; }
   if (!live) { if (!several) say('It drives', list(outs.map(drives), 'and') + '.'); return notes; }
@@ -2906,6 +2907,7 @@ function drawLine(down, right, held) {
     }
   } else {
     const top = Math.min(row, row + down);
+    if (top < 0 && selectedRung > 0 && col > 0 && !held) return joinRungAbove(col === cols - 1 ? OUT : col);
     if (top < 0 || (row + down >= height && (held || col === 0))) return;
     if (col > 0) {
       const place = col === cols - 1 ? OUT : col;
@@ -2927,14 +2929,31 @@ function drawLine(down, right, held) {
   else { renderLadder(); focusCursor(); }
 }
 
-// The Horizontal and Vertical buttons do the same as Alt + right and Alt + down.
+// A vertical line from the first line of a rung to the rung above makes them one rung.
+// Comments that were between them go above it.
+function joinRungAbove(place) {
+  const lower = program[selectedRung], upper = program[selectedRung - 1], row = upper.rows.length - 1;
+  rememberForUndo();
+  pen = { erase: false, saved: true };
+  upper.joins.push([place], ...lower.joins);
+  for (const part of ['rows', 'elements', 'tails']) upper[part].push(...lower[part]);
+  const comments = [...(upper.comments || []), ...(lower.comments || [])];
+  if (comments.length) upper.comments = comments;
+  if (lower.after) upper.after = lower.after;
+  program.splice(selectedRung--, 1);
+  cursor = { ...cursor, row };
+  picked.clear();
+  finishEdit();
+}
+
+// The line buttons do the same as Alt + right, Alt + up and Alt + down.
 function lineButton(btn, down, right) {
   if (isLocked()) return;
   selectedComment = null;
   if (down && cursor.col === 0) cursor.col = 1;   // the left rail is there already
   const { row, col } = cursor;
   drawLine(down, right);
-  if (!pen.saved && cursor.row === row && cursor.col === col) showTooltip(btn, 'No line can go here. Click a cell further left first');
+  if (!pen.saved && cursor.row === row && cursor.col === col) showTooltip(btn, down < 0 ? 'There is no line above this one' : 'No line can go here. Click a cell further left first');
 }
 
 // mode: 'replace' (overwrite the cell) or 'insert' (before the contact in the cell)
