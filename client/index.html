@@ -1324,7 +1324,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <div class="help-p">Programs are stored on this computer, for this Windows user. They are not in the project folder or online.</div>
 
         <div class="help-h">Placing Instructions</div>
-        <div class="help-p">Click a cell to put the cursor there, then click an instruction. A bar opens above the ladder: choose the device, type a comment, then press <span class="help-chip">Enter</span>. The arrow in the Device box lists the devices. Type there to find the nearest address or a comment: <strong>q1</strong> finds Q0.1. A device has one comment, so changing it changes every symbol with that address. A contact goes in the cell you clicked, in any line and column except the output column. It is not connected by itself: draw the lines to the left rail, to other contacts and to the output with <span class="help-chip">Horizontal</span>, <span class="help-chip">Vertical up</span> and <span class="help-chip">Vertical down</span>, or with <span class="help-chip">Alt</span> + arrow keys. <span class="help-chip">Vertical down</span> on the last line of a rung adds a line below it. Placed on an existing contact, it replaces it. An output goes in the right-hand column, on the line where the cursor is. It follows the lines that reach it, so every output can have its own condition. When that line has an output already, it goes to the next free one.</div>
+        <div class="help-p">Click a cell to put the cursor there, then click an instruction. A bar opens above the ladder: choose the device, type a comment, then press <span class="help-chip">Enter</span>. The arrow in the Device box lists the devices. Type there to find the nearest address or a comment: <strong>q1</strong> finds Q0.1. A device has one comment, so changing it changes every symbol with that address. A contact goes in the cell you clicked, in any line and column except the last one, which is only for outputs. Next to another contact or the output it is connected, because they touch. Otherwise draw the lines to the left rail, to other contacts and to the output with <span class="help-chip">Horizontal</span>, <span class="help-chip">Vertical up</span> and <span class="help-chip">Vertical down</span>, or with <span class="help-chip">Alt</span> + arrow keys. <span class="help-chip">Vertical down</span> on the last line of a rung adds a line below it. Placed on an existing contact, it replaces it. An output goes in the right-hand column, on the line where the cursor is. It follows the lines that reach it, so every output can have its own condition. When that line has an output already, it goes to the next free one.</div>
         <div class="help-tip green"><div class="help-tip-icon">✋</div><div class="help-tip-text"><strong>Drag and drop:</strong> drop a contact on a symbol to insert it before that symbol, or on an empty cell or a line to put it there. Drop an output on a line to put it at the end of that line, or on the next free line when that one has an output. On touch screens, tap a cell and then tap an instruction.</div></div>
 
         <div class="help-h">Editing</div>
@@ -2397,7 +2397,6 @@ const isSymbol = c => !!c && c !== 1;
 const contactsOf = r => r.rows.flat().filter(isSymbol);
 const outputsOf = r => r.elements.filter(Boolean);
 const OUT = -1;                    // the "column" in joins for a vertical line at the outputs
-const hasJoin = (r, row, col) => !!((r.joins[row - 1] || []).includes(col) || (r.joins[row] || []).includes(col));
 // Number of columns that contacts and lines take up.
 const rungWidth = r => Math.max(...r.rows.map(line => line.length), ...r.joins.flat());
 function cellAt(r, row, col) {
@@ -2410,8 +2409,10 @@ function rungLayout(r, live) {
   return { r, height: r.rows.length, power: live ? rungPower(r, plcState, timerState) : null };
 }
 
-// Always leaves one free column after the widest rung, to add a contact.
-function ladderCols() { return Math.max(MIN_COLS, ...program.map(r => rungWidth(r) + 2)); }
+// An input can be right next to the outputs. Anything else that ends there keeps one more cell
+// before them, so that it does not look connected when it is not.
+const rungCols = r => Math.max(...r.rows.map((line, row) => line.length + (r.tails[row] && isSymbol(line[line.length - 1]) ? 1 : 2)), ...r.joins.flat().map(col => col + 2));
+function ladderCols() { return Math.max(MIN_COLS, ...program.map(rungCols)); }
 
 function elementAt(layout, row, col, cols) {
   if (col === cols - 1) return layout.r.elements[row] || undefined;
@@ -2819,6 +2820,7 @@ function setLine(r, row, col, cols, on) {
   if (col < cols - 2) setCell(r, row, col, on ? 1 : 0);
   else {   // the last cell before the outputs: store what is before it, then switch the tail
     setCell(r, row, cols - 3, cellAt(r, row, cols - 3));
+    r.rows[row].length = cols - 2;
     r.tails[row] = on ? 1 : 0;
   }
 }
@@ -2852,15 +2854,18 @@ function tidyRung(r, emptied = []) {
 // Take a contact out. A line closes the hole, unless that line would bypass a parallel
 // branch: then the path ends here, and lines that now lead nowhere go too. The hole stays
 // open when this is the only contact, or when no line led through it.
-function eraseContact(r, row, col) {
+function eraseContact(r, row, col, cols) {
+  const clear = () => { setCell(r, row, col, 0); if (col === cols - 2) r.tails[row] = 0; };
   const el = cellAt(r, row, col), net = wiring(r), own = net.contacts.find(c => c.el === el), rest = net.contacts.filter(c => c !== own);
   const used = reach(rest, net.rail).has(own.from) && net.ends.some(end => reach(rest, own.to).has(end));
-  if (!rest.length || !used) return setCell(r, row, col, 0);
-  setCell(r, row, col, reach(rest, own.from).has(own.to) ? 0 : 1);
+  if (!rest.length || !used || reach(rest, own.from).has(own.to)) clear();
+  else setCell(r, row, col, 1);
+  if (!rest.length || !used) return;
   const after = wiring(r);
-  if (after.ends.includes(after.rail) && !net.ends.includes(net.rail)) setCell(r, row, col, 0);
+  if (after.ends.includes(after.rail) && !net.ends.includes(net.rail)) clear();
   if (cellAt(r, row, col)) return;
   for (const end of [col, col + 1]) dropLooseLine(r, row, end);
+  dropLooseLink(r, row);
 }
 function dropLooseLine(r, row, col) {
   while (row > 0 && col > 0) {
@@ -2885,11 +2890,6 @@ function dropLooseLink(r, row) {
 }
 const hasLink = (r, row) => (r.joins[row] || []).includes(OUT);   // between this row and the next one
 
-// Where the contacts and vertical lines of a row end, at or before a column.
-function rowEnd(r, row, col) {
-  while (col > 0 && !isSymbol(cellAt(r, row, col - 1)) && !hasJoin(r, row, col)) col--;
-  return col;
-}
 // Alt + arrow draws a line from the left edge of the cursor cell, or removes the line
 // that is there. While the key is held down it keeps doing what it did first.
 let pen = { erase: null, saved: false };
@@ -2962,9 +2962,9 @@ function placeElement(el, at, mode, cols = ladderCols()) {
   let row, col;
   if (isContact(el.type)) {
     ({ row, col } = at);
-    if (col > cols - 2) col = rowEnd(rung, row, rungWidth(rung));   // from the output column: after the last contact
     if (mode !== 'replace' && isSymbol(cellAt(rung, row, col))) insertColumn(rung, row, col);
     setCell(rung, row, col, el);   // only the contact: lines are drawn by hand
+    if (col === cols - 2) rung.tails[row] = 1;   // it touches the output, like contacts next to each other
     tidyRung(rung);
     row = rung.rows.findIndex(line => line.includes(el));
     col = rung.rows[row].indexOf(el) + 1;
@@ -2992,7 +2992,7 @@ function deleteAtCursor() {
   const filled = filledRows(r);
   rememberForUndo();
   if (el && col === cols - 1) { r.elements[row] = null; dropLooseLink(r, row); }
-  else if (el) eraseContact(r, row, col);
+  else if (el) eraseContact(r, row, col, cols);
   else if (line) setLine(r, row, col, cols, false);
   else dropRow(r, row);
   tidyRung(r, filled);
@@ -3007,7 +3007,7 @@ function moveElement(from, at, mode) {
   // In its own rung only rows below the new place may go, or the symbol would move up with them.
   const sameRung = source === program[at.rungIdx], filled = filledRows(source, sameRung ? at.row + 1 : 0);
   const cols = ladderCols();   // taking the symbol out can make the grid narrower
-  if (isContact(el.type)) eraseContact(source, from.row, from.col);
+  if (isContact(el.type)) eraseContact(source, from.row, from.col, cols);
   else { source.elements[from.row] = null; dropLooseLink(source, from.row); }
   placeElement(el, at, mode, cols);
   tidyRung(source, filled);
@@ -3052,7 +3052,14 @@ function openEntry(type, at, mode = 'replace', editing = null) {
   entryField('Addr').select();
 }
 // An instruction button.
-function pickTool(type) { openEntry(type, cursorCell()); }
+function pickTool(type, btn) {
+  const at = cursorCell();
+  if (isContact(type) && at.col === ladderCols() - 1 && !isLocked()) {
+    closeEntry();
+    return showTooltip(btn, 'This column is only for outputs. Click a cell further left first');
+  }
+  openEntry(type, at);
+}
 // Keep the type buttons and the suggested comment in step with the device box.
 function deviceTyped() {
   const addr = entryField('Addr').value.trim().toUpperCase(), kind = addr && deviceType(addr);
@@ -3232,7 +3239,9 @@ function dropTarget(e) {
   if (e.target.closest('.ld-new')) return { newRung: true };
   const cell = e.target.closest('.ld-cell');
   if (!cell) return null;
-  const at = cell._at, taken = isContact(type) && isSymbol(cellAt(program[at.rungIdx], at.row, at.col));
+  const at = cell._at;
+  if (isContact(type) && at.col === ladderCols() - 1) return null;   // only for outputs
+  const taken = isContact(type) && isSymbol(cellAt(program[at.rungIdx], at.row, at.col));
   return { at, mode: 'insert', mark: taken ? 'drop-before' : 'drop-here', cell };
 }
 function clearDropMarks() {
@@ -3296,7 +3305,7 @@ document.addEventListener('dragend', endDrag);
     b.title = spec.title + '. Click to place it at the cursor, or drag it onto the ladder.';
     const d = box ? 'M24 20H80V56H24Z' : `M22 38H${edge}M${104 - edge} 38H82${spec.d}`;
     b.innerHTML = `<svg width="50" height="32" viewBox="20 17 64 42" aria-hidden="true"><path d="${d}"></path><text x="52" y="43.5">${spec.mark || ''}</text></svg><span>${spec.name}</span>`;
-    b.addEventListener('click', () => pickTool(type));
+    b.addEventListener('click', () => pickTool(type, b));
     b.addEventListener('dragstart', e => { toolDrag = type; e.dataTransfer.setData('text/plain', type); e.dataTransfer.effectAllowed = 'copy'; });
     document.getElementById(isContact(type) ? 'toolInputs' : 'toolOutputs').append(b);
   }
