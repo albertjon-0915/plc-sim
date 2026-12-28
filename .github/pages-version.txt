@@ -1,1 +1,1 @@
-3.2.1 + smaller toolbar buttons, all the same size (2026-12-28)
+3.2.1 + Run button the same size as the others (2026-12-29)
