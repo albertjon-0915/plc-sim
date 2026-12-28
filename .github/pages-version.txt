@@ -1,1 +1,1 @@
-3.2.1 + shared device names, line buttons and device list (2026-12-28)
+3.2.1 + manual lines, free placement and separate outputs (2026-12-28)
