@@ -88,196 +88,92 @@ html, body {
 }
 
 /* ================================================================
-   HELP MODAL
+   HELP AND FIRMWARE — in the colors of the app (see APP LOOK), on a faint breadboard
 ================================================================ */
-#help-overlay {
-  display: none;
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,0.80);
-  z-index: 200;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(6px);
+#help-overlay, #fw-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 200; align-items: center; justify-content: center; }
+#help-overlay.show, #fw-overlay.show { display: flex; }
+#help-modal, #fw-modal {
+  --board: #eef6f0; --hole: rgba(10,80,40,0.04); --leaf: #146c38; --leaf-head: #dcebe0;
+  width: min(900px, 96vw); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bar); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  font: 15px/1.6 'Segoe UI', system-ui, sans-serif;
 }
-#help-overlay.show { display: flex; }
+body.dark-mode #help-modal, body.dark-mode #fw-modal { --board: #17211c; --hole: rgba(190,255,215,0.018); --leaf-head: #22362b; }
+#help-modal-header, #fw-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 8px 18px; background: var(--brand); flex-shrink: 0; }
+#help-modal-header h2, #fw-modal-header h2 { font-size: 17px; line-height: 24px; font-weight: 600; color: #ffffff; }
+#help-close-btn, #fw-close-btn { font: inherit; min-height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 3px; background: var(--field); color: var(--ink); cursor: pointer; }
+#help-close-btn:hover, #fw-close-btn:hover { background: var(--sel); }
+#help-tabs { display: flex; flex-wrap: wrap; padding: 0 8px; border-bottom: 1px solid var(--line); background: var(--bar); flex-shrink: 0; }
+.help-tab { font: 600 13px/18px 'Segoe UI', system-ui, sans-serif; padding: 9px 11px 8px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--dim); cursor: pointer; white-space: nowrap; }
+.help-tab:hover { color: var(--ink); }
+.help-tab.active { color: var(--on); border-bottom-color: var(--on); }
+#help-modal :focus-visible, #fw-modal :focus-visible { outline: 2px solid var(--on); outline-offset: -2px; }
 
-#help-modal {
-  background: #faf8f3;
-  border: 1px solid #d4c8b0;
-  border-radius: 20px;
-  padding: 0;
-  width: min(700px, 94vw);
-  max-height: 86vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 0 40px rgba(0,0,0,0.35), 0 30px 80px rgba(0,0,0,0.25);
-  overflow: hidden;
+/* Faint breadboard holes that scroll along with the text. Text never lies on them: every
+   block below has its own plain background. */
+#help-body, #fw-body {
+  flex: 1; overflow-y: auto; padding: 18px 26px 26px; background: var(--board) radial-gradient(circle at 50% 50%, var(--hole) 2.2px, transparent 2.8px) 0 0 / 14px 14px local;
 }
-#help-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 22px;
-  background: #f0ebe0;
-  border-bottom: 1px solid #d4c8b0;
-  flex-shrink: 0;
+.help-section, .fw-section { display: none; }
+.help-section.active, .fw-section.active { display: block; }
+.help-h, .fw-h { display: table; margin: 22px 0 8px; padding: 4px 12px; border-radius: 3px; background: var(--leaf); color: #ffffff; font-size: 15px; line-height: 21px; font-weight: 600; }
+.help-section > .help-h:first-child, .fw-section > .fw-h:first-child { margin-top: 0; }
+.help-p, .help-steps, #fw-body p, .fw-steps { margin: 0 0 10px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+.help-steps, .fw-steps { padding-left: 34px; }
+.help-steps li, .fw-steps li { padding: 2px 0; }
+.help-steps li::marker, .fw-steps li::marker { color: var(--note); font-weight: 600; }
+.help-scroll { overflow-x: auto; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+.help-table, .fw-pin-table { width: 100%; border-collapse: collapse; }
+.help-section > .help-table, .fw-pin-table { margin-bottom: 12px; outline: 1px solid var(--line); }
+.help-table th, .fw-pin-table th { padding: 7px 12px; background: var(--leaf-head); font-size: 14px; font-weight: 600; text-align: left; }
+.help-table td, .fw-pin-table td { padding: 7px 12px; border-top: 1px solid var(--line); background: var(--panel); vertical-align: top; }
+.help-table td:first-child, .fw-pin-table td:first-child { color: var(--on); font-weight: 600; }
+.help-table .state-on { color: var(--on); font-weight: 600; }
+.help-table .state-off { color: var(--danger); font-weight: 600; }
+.help-chip { display: inline-block; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--field); color: var(--ink); font-size: 13px; line-height: 19px; white-space: nowrap; }
+.help-flow { display: flex; align-items: stretch; margin: 0 0 12px; overflow-x: auto; }
+.help-flow-step { flex: 1 0 120px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); text-align: center; }
+.help-flow-step-num { font-size: 12px; font-weight: 600; color: var(--note); }
+.help-flow-arrow { align-self: center; margin: 0 3px; padding: 0 5px; border-radius: 3px; background: var(--panel); color: var(--note); font-weight: 600; }
+.help-tip, .fw-tip { display: flex; gap: 10px; margin: 0 0 12px; padding: 9px 14px; border: 1px solid var(--line); border-left: 4px solid var(--cur); border-radius: 4px; background: var(--panel); }
+.help-tip.blue { border-left-color: var(--on); }
+.help-tip.green, .fw-tip.green { border-left-color: var(--note); }
+.help-concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.help-concept-card { padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+.help-concept-title { font-weight: 600; color: var(--note); }
+/* Firmware window: numbered steps, board choice, code */
+#fw-modal { --green: var(--note); }
+#fw-tabs, #fw-board-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 14px; border-bottom: 1px solid var(--line); background: var(--bar); flex-shrink: 0; }
+#fw-tabs { padding-bottom: 0; }
+.fw-tabs-hint { flex-basis: 100%; font-size: 13px; color: var(--dim); }
+.fw-tab { display: flex; align-items: center; gap: 7px; padding: 6px 10px 7px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--dim); font: 600 13px/20px 'Segoe UI', system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.fw-tab:hover { color: var(--ink); }
+.fw-tab.active { color: var(--on); border-bottom-color: var(--on); }
+.fw-tab-n { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--head); color: var(--ink); font-size: 12px; }
+.fw-tab.active .fw-tab-n { background: var(--brand); color: #ffffff; }
+.fw-board-label { margin-right: 4px; font-weight: 600; }
+.fw-board-btn, .fw-copy-btn, .fw-nav-btn { min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 3px; background: var(--field); color: var(--ink); font: 600 13px/30px 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
+.fw-board-btn small { font-weight: 400; }
+.fw-board-btn:hover, .fw-copy-btn:hover, .fw-nav-btn:hover { background: var(--sel); }
+.fw-board-btn[aria-pressed="true"], .fw-nav-btn.primary { border-color: var(--brand); background: var(--brand); color: #ffffff; }
+.fw-copy-btn { display: inline-block; margin: 0 6px 8px 0; text-decoration: none; }
+.fw-copy-btn.copied { border-color: var(--note); color: var(--note); }
+.fw-chip { padding: 1px 6px; border: 1px solid var(--line); border-radius: 3px; background: var(--field); color: var(--ink); font: 13px var(--kv-mono); overflow-wrap: anywhere; }
+pre.fw-code { margin: 0 0 12px; padding: 12px 14px; overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); color: var(--ink); font: 13px/1.5 var(--kv-mono); white-space: pre; }
+#fw-body a:not(.fw-copy-btn) { color: var(--on) !important; }
+#fw-wiring .fw-pin-table td:nth-child(2) { white-space: nowrap; }
+.fw-next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+#fw-modal[data-board="c3"] .fb:not([data-show~="c3"]),
+#fw-modal[data-board="esp32"] .fb:not([data-show~="esp32"]),
+#fw-modal[data-board="s3"] .fb:not([data-show~="s3"]) { display: none !important; }
+/* Ladder pictures, drawn with the symbols of the editor */
+.help-ladder { margin: 0 0 10px; padding: 8px 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); }
+.help-ladder svg { display: block; min-width: 400px; fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.help-ladder text { fill: var(--ink); stroke: none; text-anchor: middle; font: 600 14px var(--kv-mono); }
+.help-ladder .note { fill: var(--note); font: 13px 'Segoe UI', system-ui, sans-serif; }
+@media (max-width: 760px) {
+  #help-body, #fw-body { padding: 14px 12px 22px; }
 }
-#help-modal-header h2 {
-  font-family: var(--mono);
-  font-size: 0.9rem;
-  color: #1a3a6a;
-  letter-spacing: 2px;
-}
-#help-close-btn {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  padding: 5px 14px;
-  border: 1px solid #b0a890;
-  border-radius: 20px;
-  background: #ffffff;
-  color: #5a4a3a;
-  cursor: pointer;
-  transition: all 0.18s;
-}
-#help-close-btn:hover { border-color: var(--red); color: var(--red); background: #fff5f5; }
-
-#help-tabs {
-  display: flex;
-  gap: 0;
-  border-bottom: 1px solid #d4c8b0;
-  background: #f0ebe0;
-  flex-shrink: 0;
-}
-.help-tab {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 1px;
-  padding: 9px 16px;
-  cursor: pointer;
-  color: #7a6a5a;
-  border-bottom: 2px solid transparent;
-  transition: color 0.18s, border-color 0.18s;
-  white-space: nowrap;
-}
-.help-tab:hover { color: #1a3a6a; }
-.help-tab.active { color: #1a5fa8; border-bottom-color: #1a5fa8; font-weight: 600; }
-
-#help-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 22px 24px;
-  background: #faf8f3;
-}
-#help-body::-webkit-scrollbar { width: 6px; }
-#help-body::-webkit-scrollbar-thumb { background: #c8b89a; border-radius: 3px; }
-
-.help-section { display: none; }
-.help-section.active { display: block; }
-
-/* Help headings */
-.help-h {
-  font-family: var(--mono); font-size: 0.70rem; color: #1a5fa8;
-  letter-spacing: 2px; margin-bottom: 10px; margin-top: 22px;
-  text-transform: uppercase;
-  display: flex; align-items: center; gap: 8px;
-}
-.help-h::before { content:''; flex:1; height:1px; background: linear-gradient(to right, rgba(26,95,168,0.35), transparent); }
-.help-h::after  { content:''; width:6px; height:6px; border-radius:50%; background:#1a5fa8; flex-shrink:0; }
-.help-h:first-child { margin-top: 0; }
-
-/* Body text */
-.help-p { font-family: var(--sans); font-size: 0.84rem; color: #2a2a2a; line-height: 1.70; margin-bottom: 10px; }
-
-/* Instruction symbol card */
-.help-instr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-.help-instr-card {
-  background: #ffffff; border: 1px solid #d0c4b0;
-  border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
-  transition: border-color 0.15s, background 0.15s;
-}
-.help-instr-card:hover { border-color: #1a5fa8; background: #f0f5ff; }
-.help-instr-sym { font-family: var(--mono); font-size: 1.0rem; color: #1a5fa8; letter-spacing: 2px; }
-.help-instr-name { font-family: var(--mono); font-size: 0.70rem; font-weight:700; color: #1a2a3a; letter-spacing: 0.5px; }
-.help-instr-tag  { display:inline-block; font-family:var(--mono); font-size:0.58rem; padding:1px 6px; border-radius:4px; background:rgba(26,95,168,0.10); color:#1a5fa8; border:1px solid rgba(26,95,168,0.25); margin-bottom:2px; }
-.help-instr-tag.g { background:rgba(0,120,60,0.10); color:#006a30; border-color:rgba(0,120,60,0.25); }
-.help-instr-tag.y { background:rgba(160,100,0,0.10); color:#8a5500; border-color:rgba(160,100,0,0.25); }
-.help-instr-tag.r { background:rgba(180,0,0,0.10); color:#aa0000; border-color:rgba(180,0,0,0.25); }
-.help-instr-desc { font-family: var(--sans); font-size: 0.76rem; color: #3a3a3a; line-height: 1.5; }
-
-/* Table */
-.help-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; border-radius:8px; overflow:hidden; }
-.help-table th {
-  font-family: var(--mono); font-size: 0.63rem; color: #4a4a4a;
-  text-align: left; padding: 8px 12px;
-  background: #e8e0d0;
-  border-bottom: 1px solid #c8b89a;
-  letter-spacing: 1px; text-transform: uppercase;
-}
-.help-table td {
-  font-family: var(--mono); font-size: 0.74rem; color: #2a2a2a;
-  padding: 8px 12px; border-bottom: 1px solid #e0d8c8; vertical-align: top;
-  background: #ffffff;
-}
-.help-table td:first-child { color: #1a5fa8; white-space: nowrap; font-weight:600; }
-.help-table tr:last-child td { border-bottom: none; }
-.help-table tr:hover td { background: #f0f5ff; }
-
-/* Chips */
-.help-chip {
-  display: inline-block; font-family: var(--mono); font-size: 0.68rem;
-  background: rgba(26,95,168,0.10); color: #1a5fa8;
-  border: 1px solid rgba(26,95,168,0.30); border-radius: 20px;
-  padding: 2px 8px; margin: 2px 2px;
-}
-.help-chip.g { background: rgba(0,120,60,0.10); color: #006a30; border-color: rgba(0,120,60,0.25); }
-.help-chip.y { background: rgba(160,100,0,0.10); color: #8a5500; border-color: rgba(160,100,0,0.25); }
-.help-chip.r { background: rgba(180,0,0,0.10); color: #aa0000; border-color: rgba(180,0,0,0.25); }
-
-/* Quick start flow */
-.help-flow {
-  display: flex; align-items: center; gap: 0; flex-wrap: nowrap;
-  margin: 10px 0 16px; overflow-x: auto;
-}
-.help-flow-step {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  background: #ffffff; border: 1px solid #d0c4b0;
-  border-radius: 8px; padding: 10px 14px; flex-shrink:0; min-width:90px;
-  font-family: var(--mono);
-}
-.help-flow-step-num { font-size:0.58rem; color:#1a5fa8; letter-spacing:1px; }
-.help-flow-step-label { font-size:0.70rem; color:#3a3a3a; text-align:center; line-height:1.35; }
-.help-flow-arrow { color: #1a5fa8; font-size:1.1rem; flex-shrink:0; padding:0 4px; }
-
-/* Tip / warning box */
-.help-tip {
-  display: flex; gap: 10px; align-items: flex-start;
-  border-left: 3px solid #c07800; padding: 10px 14px;
-  background: rgba(192,120,0,0.06); border-radius: 0 8px 8px 0;
-  margin: 10px 0 14px;
-}
-.help-tip-icon { font-size: 1rem; flex-shrink:0; line-height:1.4; }
-.help-tip-text { font-family: var(--sans); font-size: 0.80rem; color: #2a2a2a; line-height: 1.60; }
-.help-tip.blue { border-left-color: #1a5fa8; background: rgba(26,95,168,0.06); }
-.help-tip.green { border-left-color: #007a40; background: rgba(0,122,64,0.05); }
-
-/* Anim card */
-.help-anim-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px; }
-.help-anim-card {
-  background:#ffffff; border:1px solid #d0c4b0;
-  border-radius:8px; padding:12px; text-align:center;
-}
-.help-anim-icon { font-size:1.6rem; margin-bottom:6px; }
-.help-anim-name { font-family:var(--mono); font-size:0.70rem; color:#1a2a3a; font-weight:700; margin-bottom:4px; }
-.help-anim-desc { font-family:var(--sans); font-size:0.74rem; color:#3a3a3a; line-height:1.45; }
-
-/* Key concept cards */
-.help-concept-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
-.help-concept-card {
-  background:#ffffff; border:1px solid #d0c4b0;
-  border-radius:8px; padding:12px 14px;
-}
-.help-concept-title { font-family:var(--mono); font-size:0.72rem; color:#1a5fa8; font-weight:700; margin-bottom:5px; letter-spacing:0.5px; }
-.help-concept-body  { font-family:var(--sans); font-size:0.78rem; color:#3a3a3a; line-height:1.55; }
 
 /* Coming Soon banner inside the ESP32 bar */
 
@@ -285,192 +181,6 @@ html, body {
   0%,100% { opacity: 1; }
   50%      { opacity: 0.3; }
 }
-
-/* ESP32 firmware modal */
-#fw-overlay {
-  display: none;
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,0.82);
-  z-index: 300;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(6px);
-}
-#fw-overlay.show { display: flex; }
-#fw-modal {
-  background: rgba(0, 16, 48, 0.96);
-  border: 1px solid var(--border-lit);
-  border-radius: var(--radius);
-  width: min(680px, 94vw);
-  max-height: 88vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: 0 0 60px rgba(0,198,255,0.12), 0 30px 80px rgba(0,0,0,0.8);
-  backdrop-filter: var(--glass-blur);
-}
-#fw-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 22px;
-  background: rgba(0, 10, 35, 0.98);
-  border-bottom: 1px solid var(--border-lit);
-  flex-shrink: 0;
-}
-#fw-modal-header h2 {
-  font-family: var(--mono);
-  font-size: 0.88rem;
-  color: var(--green);
-  letter-spacing: 2px;
-  text-shadow: 0 0 14px var(--green-glow);
-}
-#fw-close-btn {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  padding: 5px 14px;
-  border: 1px solid var(--border-lit);
-  border-radius: 20px;
-  background: transparent;
-  color: var(--text-dim);
-  cursor: pointer;
-  transition: all 0.18s;
-}
-#fw-close-btn:hover { border-color: var(--red); color: var(--red); }
-#fw-tabs {
-  display: flex;
-  border-bottom: 1px solid var(--border-lit);
-  background: rgba(0,10,35,0.85);
-  flex-shrink: 0;
-}
-.fw-tab {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 1px;
-  padding: 9px 16px;
-  cursor: pointer;
-  color: var(--text-dim);
-  border-bottom: 2px solid transparent;
-  transition: color 0.18s, border-color 0.18s;
-  white-space: nowrap;
-}
-.fw-tab:hover { color: var(--text); }
-.fw-tab.active { color: var(--green); border-bottom-color: var(--green); }
-#fw-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px 22px;
-  font-family: var(--sans);
-  font-size: 0.84rem;
-  color: var(--text-mid);
-  line-height: 1.65;
-}
-#fw-body::-webkit-scrollbar { width: 6px; }
-#fw-body::-webkit-scrollbar-thumb { background: var(--border-lit); border-radius: 3px; }
-.fw-section { display: none; }
-.fw-section.active { display: block; }
-.fw-h {
-  font-family: var(--mono); font-size: 0.70rem; color: var(--green);
-  letter-spacing: 2px; margin-bottom: 10px; margin-top: 22px;
-  text-transform: uppercase;
-  display: flex; align-items: center; gap: 8px;
-}
-.fw-h::before { content:''; flex:1; height:1px; background: linear-gradient(to right, rgba(0,204,102,0.35), transparent); }
-.fw-h::after  { content:''; width:6px; height:6px; border-radius:50%; background:var(--green); flex-shrink:0; box-shadow:0 0 6px var(--green-glow); }
-.fw-h:first-child { margin-top: 0; }
-pre.fw-code {
-  background: rgba(0,0,0,0.55);
-  border: 1px solid var(--border-lit);
-  border-radius: var(--radius-sm);
-  padding: 14px 16px;
-  font-family: var(--mono);
-  font-size: 0.73rem;
-  color: #a8d8a0;
-  overflow-x: auto;
-  white-space: pre;
-  margin: 10px 0 16px;
-  line-height: 1.55;
-}
-.fw-pin-table { width:100%; border-collapse:collapse; margin-bottom:14px; border-radius:8px; overflow:hidden; }
-.fw-pin-table th {
-  font-family: var(--mono); font-size: 0.63rem; color: var(--text-dim);
-  text-align: left; padding: 8px 12px;
-  background: rgba(0,10,30,0.85);
-  border-bottom: 1px solid var(--border-lit);
-  letter-spacing: 1px; text-transform: uppercase;
-}
-.fw-pin-table td {
-  font-family: var(--mono); font-size: 0.74rem; color: var(--text-mid);
-  padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top;
-  background: rgba(0,12,35,0.55);
-}
-.fw-pin-table td:first-child { color: var(--green); font-weight:600; white-space:nowrap; }
-.fw-pin-table tr:last-child td { border-bottom: none; }
-.fw-pin-table tr:hover td { background: rgba(0,61,40,0.25); }
-.fw-tip {
-  display: flex; gap: 10px; align-items: flex-start;
-  border-left: 3px solid var(--amber); padding: 10px 14px;
-  background: rgba(255,136,0,0.06); border-radius: 0 8px 8px 0;
-  margin: 10px 0 14px; font-size: 0.80rem;
-}
-.fw-tip.green { border-left-color: var(--green); background: rgba(0,204,102,0.06); }
-.fw-tip-icon { font-size:1rem; flex-shrink:0; line-height:1.4; }
-.fw-chip {
-  display:inline-block; font-family:var(--mono); font-size:0.68rem;
-  background:rgba(0,204,102,0.12); color:var(--green);
-  border:1px solid rgba(0,204,102,0.3); border-radius:20px;
-  padding:2px 8px; margin:2px 2px;
-}
-/* Copy button for code blocks */
-.fw-code-wrap { position: relative; }
-.fw-copy-btn {
-  position: absolute; top: 8px; right: 8px;
-  font-family: var(--mono); font-size: 0.60rem;
-  padding: 3px 10px;
-  border: 1px solid var(--border-lit);
-  border-radius: 20px;
-  background: rgba(0,20,50,0.8);
-  color: var(--text-dim);
-  cursor: pointer;
-  transition: all 0.18s;
-  letter-spacing: 0.5px;
-}
-.fw-copy-btn:hover { border-color: var(--green); color: var(--green); }
-.fw-copy-btn.copied { border-color: var(--green); color: var(--green); }
-
-/* ---------- v2.1 ESP32 I/O module bar (rack style) ---------- */
-
-.fw-steps { margin: 6px 0 12px 20px; line-height: 1.7; font-size: 0.8rem; color: var(--text-mid); }
-.fw-steps li { margin-bottom: 4px; }
-#fw-body p { font-size: 0.82rem; line-height: 1.6; color: var(--text-mid); }
-.fw-dl-btn { right: 86px !important; }
-#fw-modal { width: min(760px, 94vw) !important; }
-
-.fw-gh-btn { right: 196px !important; text-decoration: none; }
-
-@media (max-width: 900px) {
-  
-  
-  
-  .fw-gh-btn, .fw-dl-btn { position: static !important; display: inline-block; margin: 0 6px 8px 0; }
-  .fw-code-wrap .fw-copy-btn { position: static; display: inline-block; margin: 0 6px 8px 0; }
-}
-
-/* v2.3 — clearer setup step tabs */
-#fw-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; background: rgba(0,10,35,0.92); }
-.fw-tabs-hint { flex-basis: 100%; font: 600 0.62rem var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-dim); }
-button.fw-tab { display: inline-flex; align-items: center; gap: 8px; font: 600 0.84rem 'Inter', var(--sans); letter-spacing: 0; color: var(--text); padding: 7px 14px 7px 7px;
-  border: 1px solid var(--border-lit); border-radius: 999px; background: rgba(255,255,255,0.05); cursor: pointer; white-space: nowrap; }
-button.fw-tab:hover { border-color: var(--green); background: rgba(0,204,102,0.10); }
-button.fw-tab em { font-style: normal; font-weight: 500; font-size: 0.72rem; color: var(--text-dim); }
-.fw-tab-n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 0.72rem var(--mono); background: rgba(255,255,255,0.12); color: var(--text); }
-button.fw-tab.active { background: var(--green); border-color: var(--green); color: #04160c; }
-button.fw-tab.active em { color: #0b3a20; }
-button.fw-tab.active .fw-tab-n { background: #04160c; color: var(--green); }
-.fw-next { display: flex; gap: 8px; align-items: center; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border-lit); flex-wrap: wrap; }
-.fw-nav-btn { font: 600 0.84rem 'Inter', var(--sans); padding: 9px 14px; border-radius: 9px; border: 1px solid var(--border-lit); background: rgba(255,255,255,0.05); color: var(--text); cursor: pointer; }
-.fw-nav-btn:hover { border-color: var(--green); }
-.fw-nav-btn.primary { background: var(--green); border-color: var(--green); color: #04160c; }
 
 /* ================================================================
    RUN-FIRST TOOLTIP on PRESS buttons
@@ -723,55 +433,6 @@ body { background: transparent; font-family: var(--pt-sans); -webkit-font-smooth
 
 @media (prefers-reduced-motion: reduce) {  html { scroll-behavior: auto; } }
 
-/* setup modal in the same style as the Help modal */
-#fw-overlay { background: rgba(0,0,0,0.80); }
-#fw-modal { background: #faf8f3 !important; border: 1px solid #d4c8b0 !important; border-radius: 20px !important; box-shadow: 0 0 40px rgba(0,0,0,0.35), 0 30px 80px rgba(0,0,0,0.25) !important; backdrop-filter: none !important; }
-#fw-modal-header { background: #f0ebe0 !important; border-bottom: 1px solid #d4c8b0 !important; padding: 16px 22px !important; }
-#fw-modal-header h2 { font-family: var(--mono) !important; font-size: 0.9rem !important; color: #1a3a6a !important; letter-spacing: 2px !important; text-shadow: none !important; }
-#fw-close-btn { font-family: var(--mono); font-size: 0.78rem; padding: 5px 14px; border: 1px solid #b0a890 !important; border-radius: 20px; background: #ffffff !important; color: #5a4a3a !important; cursor: pointer; }
-#fw-close-btn:hover { border-color: var(--red) !important; color: var(--red) !important; background: #fff5f5 !important; }
-#fw-tabs { background: #f0ebe0 !important; border-bottom: 1px solid #d4c8b0 !important; }
-.fw-tabs-hint { color: #7a6a5a !important; }
-button.fw-tab { background: #ffffff !important; border: 1px solid #d0c4b0 !important; color: #3a3a3a !important; }
-button.fw-tab:hover { border-color: #1a5fa8 !important; background: #f0f5ff !important; }
-button.fw-tab em { color: #8a7a6a !important; }
-.fw-tab-n { background: rgba(26,95,168,0.12) !important; color: #1a5fa8 !important; }
-button.fw-tab.active { background: #1a5fa8 !important; border-color: #1a5fa8 !important; color: #fff !important; }
-button.fw-tab.active em { color: rgba(255,255,255,0.8) !important; }
-button.fw-tab.active .fw-tab-n { background: #fff !important; color: #1a5fa8 !important; }
-#fw-body { background: #faf8f3 !important; color: #2a2a2a !important; padding: 22px 24px !important; }
-#fw-body p, .fw-steps, .fw-steps li { color: #2a2a2a !important; }
-#fw-body strong { color: #1a2a3a; }
-.fw-h { font-family: var(--mono) !important; font-size: 0.70rem !important; color: #1a5fa8 !important; letter-spacing: 2px !important; margin: 22px 0 10px !important; text-transform: uppercase; display: flex !important; align-items: center; gap: 8px; }
-.fw-h::before { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, rgba(26,95,168,0.35), transparent) !important; }
-.fw-h::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #1a5fa8 !important; flex-shrink: 0; box-shadow: none !important; }
-.fw-section > .fw-h:first-child { margin-top: 0 !important; }
-.fw-chip { display: inline-block; font-family: var(--mono); font-size: 0.68rem !important; background: rgba(26,95,168,0.10) !important; color: #1a5fa8 !important; border: 1px solid rgba(26,95,168,0.30) !important; border-radius: 20px; padding: 2px 8px; margin: 2px; word-break: break-all; }
-.fw-pin-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; border-radius: 8px; overflow: hidden; }
-.fw-pin-table th { font-family: var(--mono); font-size: 0.63rem !important; color: #4a4a4a !important; text-align: left; padding: 8px 12px !important; background: #e8e0d0 !important; border-bottom: 1px solid #c8b89a !important; letter-spacing: 1px; text-transform: uppercase; }
-.fw-pin-table td { font-family: var(--mono); font-size: 0.74rem !important; color: #2a2a2a !important; padding: 8px 12px !important; border-bottom: 1px solid #e0d8c8 !important; background: #ffffff !important; vertical-align: top; }
-.fw-pin-table td:first-child { color: #1a5fa8 !important; white-space: nowrap; font-weight: 600; }
-.fw-tip { display: flex; gap: 10px; align-items: flex-start; border-left: 3px solid #c07800 !important; padding: 10px 14px !important; background: rgba(192,120,0,0.06) !important; border-radius: 0 8px 8px 0; margin: 10px 0 14px; color: #2a2a2a !important; font-size: 0.80rem; line-height: 1.6; }
-.fw-tip.green { border-left-color: #007a40 !important; background: rgba(0,122,64,0.05) !important; }
-.fw-copy-btn { background: #ffffff !important; border: 1px solid #b0a890 !important; color: #5a4a3a !important; }
-.fw-copy-btn:hover { border-color: #1a5fa8 !important; color: #1a5fa8 !important; }
-.fw-next { border-top: 1px solid #d4c8b0 !important; }
-.fw-nav-btn { background: #ffffff !important; border: 1px solid #d0c4b0 !important; color: #1a2a3a !important; }
-.fw-nav-btn:hover { border-color: #1a5fa8 !important; }
-.fw-nav-btn.primary { background: #1a5fa8 !important; border-color: #1a5fa8 !important; color: #fff !important; }
-/* v2.6 board picker: guide text and pin tables follow the chosen board */
-#fw-board-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; background: #f0ebe0; border-bottom: 1px solid #d4c8b0; flex-shrink: 0; }
-#fw-board-bar .fw-board-label { font: 600 0.72rem var(--mono); color: #5a4a3a; margin-right: 4px; }
-.fw-board-btn { font: 600 0.74rem var(--mono); padding: 6px 12px; border-radius: 20px; border: 1px solid #d0c4b0; background: #ffffff; color: #3a3a3a; cursor: pointer; }
-.fw-board-btn:hover { border-color: #1a5fa8; background: #f0f5ff; }
-.fw-board-btn:focus-visible { outline: 2px solid #1a5fa8; outline-offset: 2px; }
-.fw-board-btn[aria-pressed="true"] { background: #1a5fa8; border-color: #1a5fa8; color: #fff; }
-.fw-board-btn small { font-weight: 400; opacity: .8; }
-#fw-wiring .fw-pin-table td:nth-child(2) { white-space: nowrap; }
-#fw-modal[data-board="c3"] .fb:not([data-show~="c3"]),
-#fw-modal[data-board="esp32"] .fb:not([data-show~="esp32"]),
-#fw-modal[data-board="s3"] .fb:not([data-show~="s3"]) { display: none !important; }
-#fw-body a { color: #1a5fa8 !important; }
 </style>
 
 <style>
@@ -812,6 +473,8 @@ body { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
 #esp32-ip { width: 130px; }
 #esp32-port { width: 54px; }
 #runTool { margin-left: auto; }
+/* Just too narrow for one row: make the buttons a little narrower, so that Run does not end up alone. */
+@media (min-width: 1340px) and (max-width: 1450px) { #app #toolbar { column-gap: 8px; } #app #toolbar .kv-tool { width: 54px; } }
 #app #runIconBtn { background: #146c38; color: #ffffff; }
 #app #runIconBtn.running { background: #b3261e; }
 #app #runIconBtn:hover { filter: brightness(1.12); }
@@ -1233,19 +896,20 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 
 <!-- ===================== HELP MODAL ===================== -->
 <div id="help-overlay" onclick="closeHelp()">
-  <div id="help-modal" onclick="event.stopPropagation()">
+  <div id="help-modal" role="dialog" aria-label="Help" onclick="event.stopPropagation()">
     <div id="help-modal-header">
-      <h2>// PLC Sim HELP</h2>
-      <button id="help-close-btn" onclick="closeHelp()">✕ CLOSE</button>
+      <h2>PLC Simulation Help</h2>
+      <button type="button" id="help-close-btn" onclick="closeHelp()">Close</button>
     </div>
     <div id="help-tabs">
-      <div class="help-tab active" onclick="switchHelpTab('overview', event)">OVERVIEW</div>
-      <div class="help-tab" onclick="switchHelpTab('instructions', event)">INSTRUCTIONS</div>
-      <div class="help-tab" onclick="switchHelpTab('workflow', event)">WORKFLOW</div>
-      <div class="help-tab" onclick="switchHelpTab('simulations', event)">SIMULATIONS</div>
-      <div class="help-tab" onclick="switchHelpTab('io', event)">DEVICES</div>
-      <div class="help-tab" onclick="switchHelpTab('esp32', event)">ESP32</div>
-      <div class="help-tab" onclick="switchHelpTab('tips', event)">TIPS</div>
+      <button type="button" class="help-tab active" onclick="switchHelpTab('overview', event)">OVERVIEW</button>
+      <button type="button" class="help-tab" onclick="switchHelpTab('programming', event)">PLC PROGRAMMING</button>
+      <button type="button" class="help-tab" onclick="switchHelpTab('instructions', event)">INSTRUCTIONS</button>
+      <button type="button" class="help-tab" onclick="switchHelpTab('workflow', event)">WORKFLOW</button>
+      <button type="button" class="help-tab" onclick="switchHelpTab('simulations', event)">SIMULATIONS</button>
+      <button type="button" class="help-tab" onclick="switchHelpTab('io', event)">DEVICES</button>
+      <button type="button" class="help-tab" onclick="switchHelpTab('esp32', event)">ESP32</button>
+      <button type="button" class="help-tab" onclick="switchHelpTab('tips', event)">KEYS &amp; TIPS</button>
     </div>
     <div id="help-body">
 
@@ -1258,7 +922,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <div class="help-concept-grid">
           <div class="help-concept-card"><div class="help-concept-title">Rung</div><div class="help-concept-body">One rule. Power flows from left to right, and reaches the outputs when the contacts on the way pass it. Live wires turn blue.</div></div>
           <div class="help-concept-card"><div class="help-concept-title">Contact (input)</div><div class="help-concept-body">A condition. It passes power when its device is on (NO) or off (NC).</div></div>
-          <div class="help-concept-card"><div class="help-concept-title">Output</div><div class="help-concept-body">What the rung does: switch a device, run a timer or count. A rung can drive several outputs, all at the same time.</div></div>
+          <div class="help-concept-card"><div class="help-concept-title">Output</div><div class="help-concept-body">What the rung does: switch a device, run a timer or count. A rung can have several outputs, and each one follows the lines that reach it.</div></div>
           <div class="help-concept-card"><div class="help-concept-title">Scan</div><div class="help-concept-body">Every 100 ms the PLC reads all inputs, solves every rung from top to bottom, then writes all outputs.</div></div>
         </div>
 
@@ -1275,6 +939,64 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <div class="help-tip green"><div class="help-tip-icon">💡</div><div class="help-tip-text">Press <strong>I0.1 (Stop)</strong> to end the sequence. To build your own, press <span class="help-chip">+ Add new program</span> under Personal Programs.</div></div>
       </div>
 
+      <!-- ═══════════════════ PLC PROGRAMMING ═══════════════════ -->
+      <div class="help-section" id="help-programming">
+        <div class="help-h">How a PLC runs a program</div>
+        <div class="help-p">A PLC repeats the same three steps, over and over. One round is called a <strong>scan</strong>. In this simulator a scan runs every 100 ms.</div>
+        <div class="help-flow">
+          <div class="help-flow-step"><div class="help-flow-step-num">1. READ</div>Look at every input: buttons and sensors</div>
+          <div class="help-flow-arrow">›</div>
+          <div class="help-flow-step"><div class="help-flow-step-num">2. SOLVE</div>Work out every rung, from top to bottom</div>
+          <div class="help-flow-arrow">›</div>
+          <div class="help-flow-step"><div class="help-flow-step-num">3. WRITE</div>Switch the outputs: motors, valves and lights</div>
+          <div class="help-flow-arrow">›</div>
+          <div class="help-flow-step"><div class="help-flow-step-num">AGAIN</div>Start over with the next scan</div>
+        </div>
+        <div class="help-p">So a program is not a list that runs once. Every rung is a rule that is checked all the time: “this output is on <strong>while</strong> this condition is true”.</div>
+        <div class="help-h">AND and OR</div>
+        <div class="help-p">Read a rung from left to right, as if power flows through it. Inputs <strong>one after the other</strong> must all pass power: that is AND. Here the lamp needs both switches.</div>
+        <div class="help-ladder" data-ladder="and"></div>
+        <div class="help-p">Inputs <strong>below each other</strong> are separate ways to the output: that is OR. Here either switch is enough.</div>
+        <div class="help-ladder" data-ladder="or"></div>
+        <div class="help-h">Latching (seal-in)</div>
+        <div class="help-p">A push button is on only while you hold it. To keep a motor running after you let go, the motor holds <strong>itself</strong> on, with its own contact next to Start. This is the most used circuit in PLC programming.</div>
+        <div class="help-ladder" data-ladder="latch"></div>
+        <ol class="help-steps"><li>You press <strong>Start</strong>. Power goes through Start and Stop, and the motor turns on.</li><li>Now the <strong>Motor</strong> contact under Start passes power too.</li><li>You let go of Start. Power still gets through the Motor contact, so the motor stays on.</li><li>You press <strong>Stop</strong>. The NC contact blocks both ways, the motor turns off, and its own contact opens.</li><li>You let go of Stop. Nothing happens, because nothing passes power any more. The motor waits for Start.</li></ol>
+        <div class="help-tip green"><div class="help-tip-icon">💡</div><div class="help-tip-text">Stop is after the point where both ways meet, so it always wins, even when Start is held. After a power cut the motor does not start again by itself. That is safer than a switch that stays on.</div></div>
+        <div class="help-h">Interlocks</div>
+        <div class="help-p">An interlock stops two things from being on at the same time, such as a motor that turns forward and in reverse. Each rung has an <strong>NC contact of the other output</strong>, so the first one that is on blocks the other.</div>
+        <div class="help-ladder" data-ladder="interlock"></div>
+        <ol class="help-steps"><li>Press <strong>Forward</strong>. Q0.0 turns on and latches.</li><li>Its NC contact in the second rung now blocks Q0.1. Pressing <strong>Reverse</strong> does nothing.</li><li>Press <strong>Stop</strong> first. After that, Reverse works, and it blocks Forward in the same way.</li></ol>
+        <div class="help-p">The NC contacts of the <strong>buttons</strong> are a second interlock: when somebody presses Forward and Reverse together, neither one starts.</div>
+        <div class="help-tip "><div class="help-tip-icon">⚠️</div><div class="help-tip-text">On a real machine an interlock in the program is not enough. A contactor can stick, so the two contactors are also wired or mechanically linked so that they can never close together.</div></div>
+        <div class="help-h">Permissives</div>
+        <div class="help-p">A permissive is a condition that must be true before something may run, such as “guard closed”. Put it in series after the latch: when it goes away, the motor stops, and it needs a new Start.</div>
+        <div class="help-ladder" data-ladder="permissive"></div>
+        <div class="help-h">Timers</div>
+        <div class="help-p">A timer counts while its rung has power. When the time is up, its contact turns on. Losing power sets it back to 0. Here the pump starts after the switch has been on for 3 seconds.</div>
+        <div class="help-ladder" data-ladder="timer"></div>
+        <div class="help-p">Two timers that start each other make a <strong>flasher</strong>: the lamp is off for 1 second, then on for 1 second.</div>
+        <div class="help-ladder" data-ladder="flash"></div>
+        <div class="help-h">Counters</div>
+        <div class="help-p">A counter adds 1 each time its rung <strong>gets</strong> power, and its contact turns on at the set count. It keeps the count until a reset. Here the lamp turns on after 3 boxes, and the button clears the count.</div>
+        <div class="help-ladder" data-ladder="counter"></div>
+        <div class="help-h">One button for on and off</div>
+        <div class="help-p">A rising contact passes power for one scan only, however long you hold the button. MR000 uses that one scan to change the lamp: off becomes on, and on becomes off.</div>
+        <div class="help-ladder" data-ladder="toggle"></div>
+        <div class="help-h">Sequences</div>
+        <div class="help-p">Machines work in steps: fill, mix, drain. Give each step its own relay (MR). A step starts when the step before it is done, and an NC contact of the next step ends it. <strong>Batch Mixer</strong> works this way, and <strong>Traffic Light</strong> does it with timers. Run them and watch the lines turn blue.</div>
+        <div class="help-h">Common mistakes</div>
+        <div class="help-scroll"><table class="help-table"><tbody>
+          <tr><th>Mistake</th><th>What happens</th><th>Do this</th></tr>
+          <tr><td>The same output in two rungs</td><td>Only the last rung counts. The first one seems to do nothing.</td><td>Use one rung for each output, and put the inputs below each other.</td></tr>
+          <tr><td>No latch</td><td>The motor stops as soon as you let go of Start.</td><td>Add the output’s own contact under Start.</td></tr>
+          <tr><td>Stop next to Start, not after it</td><td>Stop cannot stop the motor.</td><td>Put Stop after the point where the lines meet.</td></tr>
+          <tr><td>No interlock</td><td>Forward and reverse can be on together.</td><td>Add an NC contact of the other output to each rung.</td></tr>
+          <tr><td>A sensor that flickers on a counter</td><td>It counts too much.</td><td>Use a timer or a second sensor to make sure that the box is really there.</td></tr>
+        </tbody></table></div>
+        <div class="help-tip "><div class="help-tip-icon">⚠️</div><div class="help-tip-text"><strong>Safety:</strong> an emergency stop never depends on the program alone. It cuts the power to the machine with its own wiring or a safety relay. This simulator is for training only.</div></div>
+      </div>
+
       <!-- ═══════════════════ INSTRUCTIONS ═══════════════════ -->
       <div class="help-section" id="help-instructions">
         <div class="help-h">Inputs (Contacts)</div>
@@ -1285,6 +1007,24 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <tr><td>Rising</td><td>For one scan, when its device turns on. Good for counting.</td></tr>
           <tr><td>Falling</td><td>For one scan, when its device turns off.</td></tr>
         </tbody></table>
+
+        <div class="help-h">NO and NC in real life</div>
+        <div class="help-p"><strong>Normally</strong> means “when nobody touches it”. <strong>NO</strong> (normally open) has a gap, so no power gets through until you press it. <strong>NC</strong> (normally closed) lets power through until you press it.</div>
+        <div class="help-scroll"><table class="help-table"><tbody>
+          <tr><th>In real life</th><th>Type</th><th>Why</th></tr>
+          <tr><td>Doorbell</td><td>NO</td><td>It rings only while you press it.</td></tr>
+          <tr><td>Start button of a machine</td><td>NO</td><td>Nothing happens until you press it.</td></tr>
+          <tr><td>Light switch in a fridge door</td><td>NC</td><td>The closed door presses it, and the light is off. Open the door and the light turns on.</td></tr>
+          <tr><td>Stop button and emergency stop</td><td>NC</td><td>Pressing it breaks the circuit. A broken wire does the same, so the machine stops and does not get stuck on.</td></tr>
+        </tbody></table></div>
+        <div class="help-p">In a ladder, the same words say what the program <strong>checks</strong>, not which button you bought. An <strong>NO contact</strong> asks “is this input ON?”. An <strong>NC contact</strong> asks “is it OFF?”. So look at the real button and the contact together:</div>
+        <div class="help-scroll"><table class="help-table"><tbody>
+          <tr><th>Real button</th><th>Input at rest</th><th>Input when pressed</th><th>To act when pressed</th><th>To stop when pressed</th></tr>
+          <tr><td>NO button</td><td><span class="state-off">OFF</span></td><td><span class="state-on">ON</span></td><td>NO contact</td><td>NC contact</td></tr>
+          <tr><td>NC button</td><td><span class="state-on">ON</span></td><td><span class="state-off">OFF</span></td><td>NC contact</td><td><strong>NO contact</strong></td></tr>
+        </tbody></table></div>
+        <div class="help-tip blue"><div class="help-tip-icon">💡</div><div class="help-tip-text">The <span class="help-chip">Press</span> buttons in this simulator work like <strong>NO buttons</strong>: OFF until you press them. That is why the examples use an NC contact for Stop. With a real NC stop button on an ESP32, the input is ON at rest, so use an <strong>NO contact</strong> for Stop.</div></div>
+        <div class="help-p">The outputs compare in the same way. An <strong>NO output</strong> is like a lamp or a relay coil: on while it gets power. Contacts with the address of that output are like the contacts on that relay: the NO contact closes when it turns on, and the NC contact opens. An <strong>NC output</strong> works the other way round: on while it gets no power.</div>
 
         <div class="help-h">Outputs</div>
         <table class="help-table"><tbody>
@@ -1413,13 +1153,43 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 
       <!-- ═══════════════════ TIPS ═══════════════════ -->
       <div class="help-section" id="help-tips">
-        <div class="help-h">Keyboard</div>
-        <table class="help-table"><tbody>
-          <tr><th>Key</th><th>Action</th></tr>
-          <tr><td>Arrow keys</td><td>Move the cursor in the ladder</td></tr>
-          <tr><td>Enter</td><td>Edit the symbol at the cursor, or place the one you are typing</td></tr>
-          <tr><td>Escape</td><td>Cancel, or close a window</td></tr>
-        </tbody></table>
+        <div class="help-h">Keyboard: ladder</div>
+        <div class="help-p">Click a cell in the ladder first. The keys work on the cell with the orange frame.</div>
+        <div class="help-scroll"><table class="help-table"><tbody>
+          <tr><th>Key</th><th>What it does</th></tr>
+          <tr><td><span class="help-chip">↑</span> <span class="help-chip">↓</span> <span class="help-chip">←</span> <span class="help-chip">→</span></td><td>Move the cursor.</td></tr>
+          <tr><td><span class="help-chip">Enter</span></td><td>Edit the symbol at the cursor, or the selected comment.</td></tr>
+          <tr><td><span class="help-chip">Alt</span> + <span class="help-chip">←</span> <span class="help-chip">→</span></td><td>Draw a horizontal line, or remove the one that is there. Hold the keys to go on.</td></tr>
+          <tr><td><span class="help-chip">Alt</span> + <span class="help-chip">↓</span></td><td>Draw or remove a vertical line down. On the last line of a rung it adds a line below.</td></tr>
+          <tr><td><span class="help-chip">Alt</span> + <span class="help-chip">↑</span></td><td>Draw or remove a vertical line up. On the first line of a rung it joins the rung above.</td></tr>
+          <tr><td><span class="help-chip">Ctrl</span> + <span class="help-chip">Enter</span></td><td>Add a comment above the rung, or change the one that is there.</td></tr>
+          <tr><td><span class="help-chip">Ctrl</span> + <span class="help-chip">Z</span></td><td>Undo, up to 50 steps.</td></tr>
+          <tr><td><span class="help-chip">Ctrl</span> + <span class="help-chip">R</span></td><td>Redo. It does not reload the page.</td></tr>
+        </tbody></table></div>
+        <div class="help-h">Keyboard: while typing</div>
+        <div class="help-scroll"><table class="help-table"><tbody>
+          <tr><th>Key</th><th>What it does</th></tr>
+          <tr><td><span class="help-chip">↓</span> <span class="help-chip">↑</span></td><td>In the Device box: open the list and go through it.</td></tr>
+          <tr><td><span class="help-chip">Enter</span></td><td>Take the marked device. Press it again to place the symbol. In a comment: save it.</td></tr>
+          <tr><td><span class="help-chip">Esc</span></td><td>Close the list, then the bar. In a comment: cancel.</td></tr>
+          <tr><td><span class="help-chip">Ctrl</span> + <span class="help-chip">Z</span> <span class="help-chip">Ctrl</span> + <span class="help-chip">R</span></td><td>Undo and redo what you typed.</td></tr>
+        </tbody></table></div>
+        <div class="help-h">Keyboard: everywhere</div>
+        <div class="help-scroll"><table class="help-table"><tbody>
+          <tr><th>Key</th><th>What it does</th></tr>
+          <tr><td><span class="help-chip">F5</span></td><td>Reload the page. Your programs are kept.</td></tr>
+          <tr><td><span class="help-chip">Tab</span></td><td>Go to the next button or box.</td></tr>
+          <tr><td><span class="help-chip">Space</span> <span class="help-chip">Enter</span></td><td>On a <strong>Press</strong> button of the device monitor: hold the key to hold the input on.</td></tr>
+          <tr><td><span class="help-chip">Esc</span></td><td>Close this window.</td></tr>
+        </tbody></table></div>
+        <div class="help-h">Mouse</div>
+        <div class="help-scroll"><table class="help-table"><tbody>
+          <tr><th>Action</th><th>What it does</th></tr>
+          <tr><td>Double-click a symbol or comment</td><td>Change it.</td></tr>
+          <tr><td>Drag a symbol</td><td>Move it. Dropped on an input, it goes in front of that input.</td></tr>
+          <tr><td>Click a line number</td><td>Select the rung. <span class="help-chip">Ctrl</span> + click adds or removes one, <span class="help-chip">Shift</span> + click selects all rungs up to there.</td></tr>
+          <tr><td>Drag a line number</td><td>Move the selected rungs.</td></tr>
+        </tbody></table></div>
 
         <div class="help-h">If Something Doesn't Work</div>
         <table class="help-table"><tbody>
@@ -1439,8 +1209,8 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 <div id="fw-overlay" onclick="closeFWModal()">
   <div id="fw-modal" data-board="c3" onclick="event.stopPropagation()" role="dialog" aria-label="ESP32 setup guide">
     <div id="fw-modal-header">
-      <h2>// ESP32 SETUP · FIRMWARE v3.1</h2>
-      <button id="fw-close-btn" onclick="closeFWModal()">✕ CLOSE</button>
+      <h2>ESP32 Setup · Firmware v3.1</h2>
+      <button type="button" id="fw-close-btn" onclick="closeFWModal()">Close</button>
     </div>
     <div id="fw-tabs" role="tablist" aria-label="Setup steps">
       <span class="fw-tabs-hint">Follow the steps in order</span>
@@ -3913,6 +3683,7 @@ function setSimHeight(height) {
 // HELP MODAL
 // ================================================================
 function openHelp() {
+  document.querySelectorAll('.help-ladder:empty').forEach(drawHelpLadder);
   document.getElementById('help-overlay').classList.add('show');
 }
 function closeHelp() {
@@ -3923,7 +3694,44 @@ function switchHelpTab(tab, ev) {
   document.querySelectorAll('.help-section').forEach(s => s.classList.remove('active'));
   if (ev && ev.currentTarget) ev.currentTarget.classList.add('active');
   document.getElementById('help-' + tab).classList.add('active');
+  document.getElementById('help-body').scrollTop = 0;
 }
+
+// The ladders in Help. They are real rungs, drawn with the symbols of the editor.
+const helpRung = (rows, joins, ...outputs) => ({ rows, joins, elements: rows.map((_, i) => outputs[i] || null), tails: rows.map((_, i) => (outputs[i] ? 1 : 0)) });
+const HELP_LADDERS = {
+  and: () => [helpRung([[no('I0.0', 'Switch 1'), no('I0.1', 'Switch 2')]], [], coil('Q0.0', 'Lamp'))],
+  or: () => [helpRung([[no('I0.0', 'Switch 1')], [no('I0.1', 'Switch 2')]], [[1]], coil('Q0.0', 'Lamp'))],
+  latch: () => [helpRung([[no('I0.0', 'Start'), nc('I0.1', 'Stop')], [no('Q0.0', 'Motor')]], [[1]], coil('Q0.0', 'Motor'))],
+  interlock: () => [['I0.0', 'Forward', 'I0.1', 'Reverse', 'Q0.0', 'Motor fwd', 'Q0.1', 'Motor rev'], ['I0.1', 'Reverse', 'I0.0', 'Forward', 'Q0.1', 'Motor rev', 'Q0.0', 'Motor fwd']]
+    .map(([own, ownName, other, otherName, out, outName, block, blockName]) =>
+      helpRung([[no(own, ownName), nc(other, otherName), nc('I0.2', 'Stop'), nc(block, blockName)], [no(out, outName), 1]], [[2]], coil(out, outName))),
+  permissive: () => [helpRung([[no('I0.0', 'Start'), nc('I0.1', 'Stop'), no('I0.2', 'Guard closed')], [no('Q0.0', 'Motor')]], [[1]], coil('Q0.0', 'Motor'))],
+  timer: () => [helpRung([[no('I0.0', 'Switch')]], [], el('TMR', 'T0', 'Wait', 3)), helpRung([[no('T0', 'Wait')]], [], coil('Q0.0', 'Pump'))],
+  flash: () => [helpRung([[nc('T1', 'On time')]], [], el('TMR', 'T0', 'Off time', 1)), helpRung([[no('T0', 'Off time')], []], [[OUT]], el('TMR', 'T1', 'On time', 1), coil('Q0.0', 'Lamp'))]
+    .map(r => { if (r.rows.length > 1) r.tails[1] = 0; return r; }),
+  counter: () => [helpRung([[el('POS', 'I0.0', 'Box sensor')], [no('RES0', 'Clear')]], [[1]], el('CTR', 'C0', 'Boxes', 3)), helpRung([[no('I0.1', 'Button')]], [], el('RES', 'RES0', 'Clear')),
+    helpRung([[no('C0', 'Boxes')]], [], coil('Q0.0', 'Lamp'))],
+  toggle: () => [helpRung([[el('POS', 'I0.0', 'Button')]], [], coil('MR000', 'Change')),
+    helpRung([[no('MR000', 'Change'), nc('Q0.0', 'Lamp')], [nc('MR000', 'Change'), no('Q0.0', 'Lamp')]], [[2]], coil('Q0.0', 'Lamp'))]
+};
+function drawHelpLadder(box) {
+  const rungs = HELP_LADDERS[box.dataset.ladder](), cols = Math.max(4, ...rungs.map(r => rungCols(r) + 1)), escape = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  let y = 0, body = '';
+  for (const r of rungs) {
+    const layout = rungLayout(r, false);
+    for (let row = 0; row < layout.height; row++, y += 77) for (let col = 0; col < cols; col++) {
+      const v = cellView(layout, row, col, cols, false), [mark, preset] = v.mark.split('\n');
+      body += `<g transform="translate(${col * 104 + 3} ${y})"><path d="${v.wireIn}${v.wireOut}${v.link}${v.symbol}"></path>`
+        + (v.addr ? `<text x="52" y="16">${escape(v.addr)}</text><text class="note" x="52" y="70">${escape(v.note)}</text>` : '')
+        + (preset ? `<text x="52" y="36">${mark}</text><text x="52" y="50">${preset}</text>` : mark ? `<text x="52" y="43">${mark}</text>` : '') + '</g>';
+    }
+    y += 6;
+  }
+  const width = cols * 104 + 6;
+  box.innerHTML = `<svg viewBox="0 0 ${width} ${y}" style="width:${width}px;max-width:100%" role="img" aria-label="Ladder: ${escape(rungs.flatMap(programTexts).join(', '))}"><path stroke-width="3" d="M2 0V${y}M${width - 2} 0V${y}"></path>${body}</svg>`;
+}
+const programTexts = r => [...contactsOf(r), ...outputsOf(r)].map(e => INSTRUCTIONS[e.type].title + ' ' + e.addr + ' ' + e.label);
 
 // Close help on Escape
 document.addEventListener('keydown', e => {
