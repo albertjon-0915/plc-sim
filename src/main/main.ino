@@ -1,5 +1,5 @@
 /*
- * PLC Sim ESP32 Bridge — firmware v3.1
+ * PLC Sim ESP32 Bridge — firmware v3.2
  * PLC SIM · https://plc-sim.dev
  * Source: https://github.com/albertjon-0915/plc-sim
  *
@@ -9,12 +9,17 @@
  * FEATURES
  *   - WiFiManager captive portal  – configure/change WiFi on any phone or laptop
  *   - Static IP  OR  DHCP        – pick your preference
- *   - Serial monitor (115200 baud) prints the board's IP after connecting
+ *   - Serial monitor (115200 baud) prints the board's IP after connecting, and every
+ *     input that changes, to check the wiring of the buttons
  *
  * BOARD
  *   ESP32 (classic DevKit, WROOM-32)  8 inputs / 8 outputs
  *   ESP32-C3 (SuperMini, DevKitM-1)   4 inputs / 8 outputs
  *   ESP32-S3 (DevKitC-1)              8 inputs / 8 outputs
+ *
+ * WIRING
+ *   Button between the input pin and GND. Pressed = 1. Never wire it to 3.3 V:
+ *   the input then always reads 0.
  *
  * WIFI CONFIGURATION
  *   1. Power on the ESP32 without wired connection.
@@ -56,11 +61,19 @@ const unsigned long RESET_HOLD_MS = 5000;
 
 // ===========================================================================
 
-#define FW_VERSION "3.1"
+#define FW_VERSION "3.2"
 
 #include <WiFi.h>
 #include <WebSocketsServer.h>
 #include <WiFiManager.h>
+
+// Debug text goes over the USB cable. On the C3, "Serial" is not that cable when Tools →
+// "USB CDC On Boot" is off: it is a port on GPIO 20 and 21, the pins of I0.2 and I0.3.
+#if defined(CONFIG_IDF_TARGET_ESP32C3) && !ARDUINO_USB_CDC_ON_BOOT
+  HWCDC DebugPort;
+#else
+  #define DebugPort Serial
+#endif
 
 // ---------------------------------------------------------------------------
 // Pin maps — safe for each ESP32 variant
@@ -72,11 +85,7 @@ const int NUM_IO = 8;
 
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
   const char* BOARD_NAME = "ESP32-C3";
-  #if ARDUINO_USB_CDC_ON_BOOT
-    const int IN_PINS[NUM_IO]  = { 9, 2, 20, 21, -1, -1, -1, -1 };
-  #else
-    const int IN_PINS[NUM_IO]  = { 9, 2, -1, -1, -1, -1, -1, -1 };
-  #endif
+  const int IN_PINS[NUM_IO]   = { 9, 2, 20, 21, -1, -1, -1, -1 };
   const int OUT_PINS[NUM_IO]  = { 0, 1, 3, 4, 5, 6, 7, 10 };
   const int ONBOARD_LED    = 8;
   const int ONBOARD_LED_ON = LOW;
@@ -153,6 +162,18 @@ void sendWsText(String msg) {
   if (wsClient >= 0) ws.sendTXT(wsClient, msg);
 }
 
+// Print each input that changed, to check the wiring without PLC Sim.
+void printInputChanges() {
+  static int last[NUM_IO] = { 0 };
+  for (int i = 0; i < NUM_IO; i++) {
+    if (IN_PINS[i] < 0) continue;
+    int on = digitalRead(IN_PINS[i]) == LOW;
+    if (on == last[i]) continue;
+    last[i] = on;
+    DebugPort.printf("%s (GPIO %d) = %d\n", IN_ADDR[i], IN_PINS[i], on);
+  }
+}
+
 void handleMessage(const String& msg) {
   if (msg.indexOf("\"hello\"") >= 0) sendWsText(helloJson());
   if (msg.indexOf("\"outputs\"") < 0) return;
@@ -204,14 +225,14 @@ void applyStaticIp() {
   if (((uint32_t)WiFi.gatewayIP() & mask) == ((uint32_t)STATIC_GW & mask)) {
     WiFi.config(STATIC_IP, STATIC_GW, STATIC_SUBNET, STATIC_DNS);
   } else {
-    Serial.println("Router uses another address range: keeping the DHCP address.");
+    DebugPort.println("Router uses another address range: keeping the DHCP address.");
   }
 #endif
 }
 
 void printAddress() {
-  Serial.print("Ready. Enter this IP in PLC Sim: ");
-  Serial.println(WiFi.localIP());
+  DebugPort.print("Ready. Enter this IP in PLC Sim: ");
+  DebugPort.println(WiFi.localIP());
 }
 
 // Hold BOOT for RESET_HOLD_MS to erase the saved WiFi. Ignored while PLC Sim is
@@ -220,8 +241,8 @@ void checkWifiReset(unsigned long now) {
   if (wsClient >= 0 || digitalRead(BOOT_BUTTON) != LOW) { bootHeldSince = 0; return; }
   if (bootHeldSince == 0) bootHeldSince = now;
   if (now - bootHeldSince < RESET_HOLD_MS) return;
-  Serial.println("BOOT held: erasing the saved WiFi and restarting.");
-  WiFiManager wm;
+  DebugPort.println("BOOT held: erasing the saved WiFi and restarting.");
+  WiFiManager wm(DebugPort);
   wm.resetSettings();
   delay(500);
   ESP.restart();
@@ -232,7 +253,7 @@ void checkWifiReset(unsigned long now) {
 // ===========================================================================
 
 void setup() {
-  Serial.begin(115200);   // debug output only; no serial PLC data bridge
+  DebugPort.begin(115200);   // debug output only; no serial PLC data bridge
 
   pinMode(BOOT_BUTTON, INPUT_PULLUP);
   for (int i = 0; i < NUM_IO; i++) {
@@ -243,13 +264,13 @@ void setup() {
   allOutputsOff();
   delay(200);
 
-  Serial.println();
-  Serial.print("PLC Sim firmware "); Serial.print(FW_VERSION);
-  Serial.print(" on "); Serial.println(BOARD_NAME);
+  DebugPort.println();
+  DebugPort.print("PLC Sim firmware "); DebugPort.print(FW_VERSION);
+  DebugPort.print(" on "); DebugPort.println(BOARD_NAME);
 
   // ---- Connect to the saved network, or open the setup portal --------------
   WiFi.onEvent(limitTxPower);
-  WiFiManager wm;
+  WiFiManager wm(DebugPort);
   wm.setConnectTimeout(20);             // try the saved network for 20 s
   wm.setConfigPortalTimeout(WM_TIMEOUT_S);
   wm.setAPClientCheck(true);            // no timeout while a phone is in the portal
@@ -258,7 +279,7 @@ void setup() {
   wm.setDebugOutput(true);              // debug messages go to Serial
 
   if (!wm.autoConnect("PLC-SIM-Setup")) {
-    Serial.println("Not connected. Restarting to try again.");
+    DebugPort.println("Not connected. Restarting to try again.");
     delay(1000);
     ESP.restart();
   }
@@ -287,6 +308,7 @@ void loop() {
   if (now - lastReport >= INPUT_REPORT_MS) {
     lastReport = now;
     sendWsText(inputsJson());
+    printInputChanges();
   }
 
   // Safety timeout — cut outputs if browser goes silent

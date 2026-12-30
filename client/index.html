@@ -1209,7 +1209,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
 <div id="fw-overlay" onclick="closeFWModal()">
   <div id="fw-modal" data-board="c3" onclick="event.stopPropagation()" role="dialog" aria-label="ESP32 setup guide">
     <div id="fw-modal-header">
-      <h2>ESP32 Setup · Firmware v3.1</h2>
+      <h2>ESP32 Setup · Firmware v3.2</h2>
       <button type="button" id="fw-close-btn" onclick="closeFWModal()">Close</button>
     </div>
     <div id="fw-tabs" role="tablist" aria-label="Setup steps">
@@ -1269,7 +1269,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
         <table class="fw-pin-table fb" data-show="c3"><tbody><tr><th>Address</th><th>C3 pin</th><th>Suggested use</th></tr><tr><td>Q0.0</td><td>GPIO 0</td><td>Motor / LED (also the blue on-board LED)</td></tr><tr><td>Q0.1</td><td>GPIO 1</td><td>Lamp</td></tr><tr><td>Q0.2</td><td>GPIO 3</td><td>Lamp</td></tr><tr><td>Q0.3</td><td>GPIO 4</td><td>Spare</td></tr><tr><td>Q0.4</td><td>GPIO 5</td><td>Spare</td></tr><tr><td>Q0.5</td><td>GPIO 6</td><td>Spare</td></tr><tr><td>Q0.6</td><td>GPIO 7</td><td>Spare</td></tr><tr><td>Q0.7</td><td>GPIO 10</td><td>Spare</td></tr></tbody></table>
         <table class="fw-pin-table fb" data-show="esp32"><tbody><tr><th>Address</th><th>ESP32 pin</th><th>Suggested use</th></tr><tr><td>Q0.0</td><td>GPIO 23</td><td>Motor / LED (also on-board LED)</td></tr><tr><td>Q0.1</td><td>GPIO 22</td><td>Lamp</td></tr><tr><td>Q0.2</td><td>GPIO 21</td><td>Lamp</td></tr><tr><td>Q0.3</td><td>GPIO 19</td><td>Spare</td></tr><tr><td>Q0.4</td><td>GPIO 18</td><td>Spare</td></tr><tr><td>Q0.5</td><td>GPIO 17</td><td>Spare (not on WROVER)</td></tr><tr><td>Q0.6</td><td>GPIO 16</td><td>Spare (not on WROVER)</td></tr><tr><td>Q0.7</td><td>GPIO 15</td><td>Spare</td></tr></tbody></table>
         <table class="fw-pin-table fb" data-show="s3"><tbody><tr><th>Address</th><th>S3 pin</th><th>Suggested use</th></tr><tr><td>Q0.0</td><td>GPIO 8</td><td>Motor / LED</td></tr><tr><td>Q0.1</td><td>GPIO 9</td><td>Lamp</td></tr><tr><td>Q0.2</td><td>GPIO 10</td><td>Lamp</td></tr><tr><td>Q0.3</td><td>GPIO 11</td><td>Spare</td></tr><tr><td>Q0.4</td><td>GPIO 12</td><td>Spare</td></tr><tr><td>Q0.5</td><td>GPIO 13</td><td>Spare</td></tr><tr><td>Q0.6</td><td>GPIO 14</td><td>Spare</td></tr><tr><td>Q0.7</td><td>GPIO 21</td><td>Spare</td></tr></tbody></table>
-        <div class="fw-tip fb" data-show="c3"><div class="fw-tip-icon">⚠</div><div>The C3 has fewer pins than a classic ESP32, so it gets 8 outputs and 4 inputs. I0.2 and I0.3 need <strong>USB CDC On Boot → Enabled</strong>. Don't hold BOOT or a button on GPIO 2 while powering up: those pins decide how the C3 starts.</div></div>
+        <div class="fw-tip fb" data-show="c3"><div class="fw-tip-icon">⚠</div><div>The C3 has fewer pins than a classic ESP32, so it gets 8 outputs and 4 inputs. With firmware older than v3.2, I0.2 and I0.3 only work if it was uploaded with <strong>USB CDC On Boot → Enabled</strong>. Don't hold BOOT or a button on GPIO 2 while powering up: those pins decide how the C3 starts.</div></div>
         <div class="fw-h">How to wire them</div>
         <ul class="fw-steps">
           <li><strong>Push-button:</strong> one leg to the GPIO, the other to <strong>GND</strong>. The firmware uses the internal pull-up, so pressed = 1 in PLC Sim.</li>
@@ -1281,7 +1281,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
       <div class="fw-next"><button type="button" class="fw-nav-btn" onclick="switchFWTab('start')">← Quick start</button><span style="flex:1"></span><button type="button" class="fw-nav-btn primary" onclick="switchFWTab('firmware')">Next: Firmware →</button></div></div>
 
       <div class="fw-section" id="fw-firmware">
-        <div class="fw-h">PLC Sim ESP32 Bridge · v3.1 (Wi-Fi only)</div>
+        <div class="fw-h">PLC Sim ESP32 Bridge · v3.2 (Wi-Fi only)</div>
         <p style="margin-bottom:10px;">This is the firmware in <span class="fw-chip">src/main/main.ino</span>. It needs the <strong>WebSockets</strong> and <strong>WiFiManager</strong> libraries, and picks the right pins from <strong>Tools → Board</strong>. Edit <span class="fw-chip">USE_STATIC_IP</span> only if you want DHCP instead of the default fixed address. There is no USB/serial mode.</p>
         <div class="fw-code-wrap">
           <button class="fw-copy-btn" onclick="copyFW()">COPY</button>
@@ -1289,7 +1289,7 @@ body.resizing-split { cursor: col-resize; user-select: none; }
           <a class="fw-copy-btn fw-gh-btn" href="https://github.com/albertjon-0915/plc-sim" target="_blank" rel="noopener">GITHUB ↗</a>
           <!-- Snapshot of src/main/main.ino — keep in sync when the sketch changes. -->
 <pre class="fw-code" id="fw-code-block">/*
- * PLC Sim ESP32 Bridge — firmware v3.1
+ * PLC Sim ESP32 Bridge — firmware v3.2
  * PLC SIM · https://plc-sim.dev
  * Source: https://github.com/albertjon-0915/plc-sim
  *
@@ -1299,12 +1299,17 @@ body.resizing-split { cursor: col-resize; user-select: none; }
  * FEATURES
  *   - WiFiManager captive portal  – configure/change WiFi on any phone or laptop
  *   - Static IP  OR  DHCP        – pick your preference
- *   - Serial monitor (115200 baud) prints the board's IP after connecting
+ *   - Serial monitor (115200 baud) prints the board's IP after connecting, and every
+ *     input that changes, to check the wiring of the buttons
  *
  * BOARD
  *   ESP32 (classic DevKit, WROOM-32)  8 inputs / 8 outputs
  *   ESP32-C3 (SuperMini, DevKitM-1)   4 inputs / 8 outputs
  *   ESP32-S3 (DevKitC-1)              8 inputs / 8 outputs
+ *
+ * WIRING
+ *   Button between the input pin and GND. Pressed = 1. Never wire it to 3.3 V:
+ *   the input then always reads 0.
  *
  * WIFI CONFIGURATION
  *   1. Power on the ESP32 without wired connection.
@@ -1346,11 +1351,19 @@ const unsigned long RESET_HOLD_MS = 5000;
 
 // ===========================================================================
 
-#define FW_VERSION "3.1"
+#define FW_VERSION "3.2"
 
 #include &lt;WiFi.h&gt;
 #include &lt;WebSocketsServer.h&gt;
 #include &lt;WiFiManager.h&gt;
+
+// Debug text goes over the USB cable. On the C3, "Serial" is not that cable when Tools →
+// "USB CDC On Boot" is off: it is a port on GPIO 20 and 21, the pins of I0.2 and I0.3.
+#if defined(CONFIG_IDF_TARGET_ESP32C3) &amp;&amp; !ARDUINO_USB_CDC_ON_BOOT
+  HWCDC DebugPort;
+#else
+  #define DebugPort Serial
+#endif
 
 // ---------------------------------------------------------------------------
 // Pin maps — safe for each ESP32 variant
@@ -1362,11 +1375,7 @@ const int NUM_IO = 8;
 
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
   const char* BOARD_NAME = "ESP32-C3";
-  #if ARDUINO_USB_CDC_ON_BOOT
-    const int IN_PINS[NUM_IO]  = { 9, 2, 20, 21, -1, -1, -1, -1 };
-  #else
-    const int IN_PINS[NUM_IO]  = { 9, 2, -1, -1, -1, -1, -1, -1 };
-  #endif
+  const int IN_PINS[NUM_IO]   = { 9, 2, 20, 21, -1, -1, -1, -1 };
   const int OUT_PINS[NUM_IO]  = { 0, 1, 3, 4, 5, 6, 7, 10 };
   const int ONBOARD_LED    = 8;
   const int ONBOARD_LED_ON = LOW;
@@ -1443,6 +1452,18 @@ void sendWsText(String msg) {
   if (wsClient &gt;= 0) ws.sendTXT(wsClient, msg);
 }
 
+// Print each input that changed, to check the wiring without PLC Sim.
+void printInputChanges() {
+  static int last[NUM_IO] = { 0 };
+  for (int i = 0; i &lt; NUM_IO; i++) {
+    if (IN_PINS[i] &lt; 0) continue;
+    int on = digitalRead(IN_PINS[i]) == LOW;
+    if (on == last[i]) continue;
+    last[i] = on;
+    DebugPort.printf("%s (GPIO %d) = %d\n", IN_ADDR[i], IN_PINS[i], on);
+  }
+}
+
 void handleMessage(const String&amp; msg) {
   if (msg.indexOf("\"hello\"") &gt;= 0) sendWsText(helloJson());
   if (msg.indexOf("\"outputs\"") &lt; 0) return;
@@ -1494,14 +1515,14 @@ void applyStaticIp() {
   if (((uint32_t)WiFi.gatewayIP() &amp; mask) == ((uint32_t)STATIC_GW &amp; mask)) {
     WiFi.config(STATIC_IP, STATIC_GW, STATIC_SUBNET, STATIC_DNS);
   } else {
-    Serial.println("Router uses another address range: keeping the DHCP address.");
+    DebugPort.println("Router uses another address range: keeping the DHCP address.");
   }
 #endif
 }
 
 void printAddress() {
-  Serial.print("Ready. Enter this IP in PLC Sim: ");
-  Serial.println(WiFi.localIP());
+  DebugPort.print("Ready. Enter this IP in PLC Sim: ");
+  DebugPort.println(WiFi.localIP());
 }
 
 // Hold BOOT for RESET_HOLD_MS to erase the saved WiFi. Ignored while PLC Sim is
@@ -1510,8 +1531,8 @@ void checkWifiReset(unsigned long now) {
   if (wsClient &gt;= 0 || digitalRead(BOOT_BUTTON) != LOW) { bootHeldSince = 0; return; }
   if (bootHeldSince == 0) bootHeldSince = now;
   if (now - bootHeldSince &lt; RESET_HOLD_MS) return;
-  Serial.println("BOOT held: erasing the saved WiFi and restarting.");
-  WiFiManager wm;
+  DebugPort.println("BOOT held: erasing the saved WiFi and restarting.");
+  WiFiManager wm(DebugPort);
   wm.resetSettings();
   delay(500);
   ESP.restart();
@@ -1522,7 +1543,7 @@ void checkWifiReset(unsigned long now) {
 // ===========================================================================
 
 void setup() {
-  Serial.begin(115200);   // debug output only; no serial PLC data bridge
+  DebugPort.begin(115200);   // debug output only; no serial PLC data bridge
 
   pinMode(BOOT_BUTTON, INPUT_PULLUP);
   for (int i = 0; i &lt; NUM_IO; i++) {
@@ -1533,13 +1554,13 @@ void setup() {
   allOutputsOff();
   delay(200);
 
-  Serial.println();
-  Serial.print("PLC Sim firmware "); Serial.print(FW_VERSION);
-  Serial.print(" on "); Serial.println(BOARD_NAME);
+  DebugPort.println();
+  DebugPort.print("PLC Sim firmware "); DebugPort.print(FW_VERSION);
+  DebugPort.print(" on "); DebugPort.println(BOARD_NAME);
 
   // ---- Connect to the saved network, or open the setup portal --------------
   WiFi.onEvent(limitTxPower);
-  WiFiManager wm;
+  WiFiManager wm(DebugPort);
   wm.setConnectTimeout(20);             // try the saved network for 20 s
   wm.setConfigPortalTimeout(WM_TIMEOUT_S);
   wm.setAPClientCheck(true);            // no timeout while a phone is in the portal
@@ -1548,7 +1569,7 @@ void setup() {
   wm.setDebugOutput(true);              // debug messages go to Serial
 
   if (!wm.autoConnect("PLC-SIM-Setup")) {
-    Serial.println("Not connected. Restarting to try again.");
+    DebugPort.println("Not connected. Restarting to try again.");
     delay(1000);
     ESP.restart();
   }
@@ -1577,6 +1598,7 @@ void loop() {
   if (now - lastReport &gt;= INPUT_REPORT_MS) {
     lastReport = now;
     sendWsText(inputsJson());
+    printInputChanges();
   }
 
   // Safety timeout — cut outputs if browser goes silent
@@ -1622,13 +1644,14 @@ void loop() {
         <div class="fw-h">Troubleshooting</div>
         <table class="fw-pin-table">
           <tbody><tr><th>Problem</th><th>Fix</th></tr>
-          <tr><td>Can't reach the board</td><td>Check the IP, that both devices are on the same network, and that the board runs the v3.1 firmware.</td></tr>
+          <tr><td>Can't reach the board</td><td>Check the IP, that both devices are on the same network, and that the board runs the v3.2 firmware.</td></tr>
           <tr><td>No reply from board</td><td>Open Serial Monitor (115200 baud): it prints the IP after WiFi connects. Check that port 81 is free.</td></tr>
           <tr><td>WiFi setup won't open</td><td>Disconnect PLC Sim, then hold BOOT on the running board for 5 s to erase the saved WiFi and open the portal again.</td></tr>
-          <tr><td>"No reply" in the app</td><td>Re-upload the v3.1 firmware from step 3 and check the IP and port in the ESP32 bar.</td></tr>
+          <tr><td>"No reply" in the app</td><td>Re-upload the v3.2 firmware from step 3 and check the IP and port in the ESP32 bar.</td></tr>
           <tr><td>Board keeps rebooting</td><td>Wrong pin map for your chip: select the matching board in Tools → Board before uploading. See the <a href="https://github.com/albertjon-0915/plc-sim" target="_blank" rel="noopener" style="color:#1a5fa8">project on GitHub ↗</a>.</td></tr>
           <tr><td>Outputs flicker off</td><td>The tab went into the background, or the safety timeout tripped. Keep the page visible.</td></tr>
-          <tr><td>Input always 1</td><td>The button is wired to 3.3 V instead of GND, or the pin is shorted to GND.</td></tr>
+          <tr><td>Input always 0</td><td>The button must go between the pin and <strong>GND</strong>, not 3.3 V. To test the pin, touch it to GND with a wire: the input must turn on. The Serial Monitor (115200 baud) prints every input that changes.</td></tr>
+          <tr><td>Input always 1</td><td>The pin is connected to GND all the time, or it is an NC button. On a push-button with 4 legs, use two legs diagonally across.</td></tr>
           <tr><td>Board resets on connect</td><td>Normal on many boards. It reboots in about a second and then connects.</td></tr>
         </tbody></table>
       <div class="fw-next"><button type="button" class="fw-nav-btn" onclick="switchFWTab('wifi')">← Wi-Fi (optional)</button><span style="flex:1"></span></div></div>
@@ -3531,7 +3554,7 @@ const ESP_BOARDS = {
              inPins:  [9, 2, 20, 21, -1, -1, -1, -1],
              outPins: [0, 1, 3, 4, 5, 6, 7, 10],
              led: 8, boot: 'I0.0',
-             note: 'I0.0 is the BOOT button. The blue LED (GPIO 8) copies Q0.0. I0.2/I0.3 need Tools → USB CDC On Boot → Enabled.' },
+             note: 'I0.0 is the BOOT button. The blue LED (GPIO 8) copies Q0.0. I0.2/I0.3 need firmware 3.2.' },
   s3:      { name: 'ESP32-S3 DevKit', chip: 'ESP32-S3', cls: 's3',
              inPins:  [4, 5, 6, 7, 15, 16, 17, 18],
              outPins: [8, 9, 10, 11, 12, 13, 14, 21],
@@ -3595,7 +3618,7 @@ function renderEspPanel() {
       <div class="esp-board ${b.cls}">
         <div class="esp-usb"></div>
         <div class="esp-name">${b.name}</div>
-        <div class="esp-chip">${b.chip}<br>PLC Sim<br>fw 3.1</div>
+        <div class="esp-chip">${b.chip}<br>PLC Sim<br>fw 3.2</div>
         <div class="esp-onboard"><div class="esp-smd pwr"><i></i>PWR</div>${blue}${bootBtn}</div>
       </div>
       <div class="esp-io">
@@ -3904,7 +3927,7 @@ function flashScanDot() {
 // v3.0 — real ESP32 I/O over Wi-Fi (WebSocket) only.
 // Single-line JSON objects per WebSocket frame:
 //   browser → ESP32  {"hello":1}   {"outputs":{"Q0.0":1,...}}
-//   ESP32 → browser  {"hello":"PLC-SIM-ESP32","fw":"3.1","board":"ESP32-C3"}  {"inputs":{"I0.0":0,...}}  {"log":"..."}
+//   ESP32 → browser  {"hello":"PLC-SIM-ESP32","fw":"3.2","board":"ESP32-C3"}  {"inputs":{"I0.0":0,...}}  {"log":"..."}
 // The ladder logic always runs in the browser; the ESP32 is remote I/O.
 // ----------------------------------------------------------------
 let hwMode          = 'wifi';

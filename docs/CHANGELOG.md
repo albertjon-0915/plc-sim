@@ -1,5 +1,18 @@
 # Changelog — PLC Sim ESP32 Bridge
 
+## v3.2 (2026-12-30)
+
+### Fixed
+- **ESP32-C3 never read I0.2 and I0.3 (GPIO 20 and 21)** when uploaded with
+  "USB CDC On Boot" disabled, the default setting. They now work with either
+  setting: debug text always goes over the USB cable, so the pins stay free
+
+### Added
+- The Serial Monitor prints every input that changes, such as `I0.1 (GPIO 2) = 1`,
+  to check the wiring without PLC Sim
+
+---
+
 ## v3.1 (2026-12-26)
 
 ### Fixed
