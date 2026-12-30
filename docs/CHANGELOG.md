@@ -1,5 +1,20 @@
 # Changelog — PLC Sim ESP32 Bridge
 
+## v3.3 (2026-12-30)
+
+### Changed
+- **Inputs now turn on with 3.3 V instead of GND.** Move the buttons from GND to
+  3.3 V, or set `INPUT_ON_3V3` to 0 to keep the old wiring. The BOOT button still
+  switches to GND, because it is wired that way on the board
+
+### Fixed
+- After a second page connected and closed again, the board ignored the first page
+  until it was reconnected by hand. The board now goes back to a page that is still
+  connected as soon as the newest one is gone or silent for 1.5 s. Still only one
+  page at a time drives the outputs
+
+---
+
 ## v3.2 (2026-12-30)
 
 ### Fixed

@@ -1,5 +1,5 @@
 /*
- * PLC Sim ESP32 Bridge — firmware v3.2
+ * PLC Sim ESP32 Bridge — firmware v3.3
  * PLC SIM · https://plc-sim.dev
  * Source: https://github.com/albertjon-0915/plc-sim
  *
@@ -18,8 +18,9 @@
  *   ESP32-S3 (DevKitC-1)              8 inputs / 8 outputs
  *
  * WIRING
- *   Button between the input pin and GND. Pressed = 1. Never wire it to 3.3 V:
- *   the input then always reads 0.
+ *   Button between the input pin and 3.3 V (the pin marked 3V3 or 3.3). 3.3 V = 1.
+ *   Only 3.3 V: 5 V or 24 V on a pin destroys the chip. To use buttons to GND instead,
+ *   set INPUT_ON_3V3 to 0. The BOOT button always switches to GND, on the board itself.
  *
  * WIFI CONFIGURATION
  *   1. Power on the ESP32 without wired connection.
@@ -43,6 +44,9 @@
                               // If the router uses another range than STATIC_GW, the board
                               // keeps its DHCP address: read it in the Serial Monitor.
 
+// --- Inputs ----------------------------------------------------------------
+#define INPUT_ON_3V3      1   // 1 = button to 3.3 V turns the input on, 0 = button to GND
+
 // --- Static IP settings (only used when USE_STATIC_IP == 1) ---------------
 const IPAddress STATIC_IP    = IPAddress(192, 168, 1, 100);
 const IPAddress STATIC_GW    = IPAddress(192, 168, 1, 1);
@@ -61,7 +65,7 @@ const unsigned long RESET_HOLD_MS = 5000;
 
 // ===========================================================================
 
-#define FW_VERSION "3.2"
+#define FW_VERSION "3.3"
 
 #include <WiFi.h>
 #include <WebSocketsServer.h>
@@ -116,7 +120,8 @@ const char* IN_ADDR[NUM_IO] = { "I0.0", "I0.1", "I0.2", "I0.3", "I0.4", "I0.5", 
 // ===========================================================================
 
 WebSocketsServer ws(WS_PORT);
-int wsClient     = -1;
+int wsClient     = -1;           // the page that drives the outputs, -1 = none
+unsigned long clientSeen = 0;    // when that page connected or last sent something
 
 unsigned long lastRx     = 0;
 unsigned long lastReport = 0;
@@ -131,6 +136,16 @@ const unsigned long IP_PRINT_MS     = 10000;
 // Helpers
 // ===========================================================================
 
+// Which level means "on". BOOT is wired to GND on the board, also where it is an input.
+bool onIsLow(int pin) {
+  return pin == BOOT_BUTTON || !INPUT_ON_3V3;
+}
+
+bool inputOn(int i) {
+  if (IN_PINS[i] < 0) return false;
+  return digitalRead(IN_PINS[i]) == (onIsLow(IN_PINS[i]) ? LOW : HIGH);
+}
+
 void setOutput(int i, bool on) {
   if (OUT_PINS[i] >= 0) digitalWrite(OUT_PINS[i], on ? HIGH : LOW);
   if (i == 0 && ONBOARD_LED >= 0)
@@ -144,7 +159,7 @@ void allOutputsOff() {
 String helloJson() {
   return "{\"hello\":\"PLC-SIM-ESP32\",\"fw\":\"" + String(FW_VERSION) +
          "\",\"board\":\"" + BOARD_NAME + "\",\"inputs\":" + String(NUM_IO) +
-         ",\"outputs\":" + String(NUM_IO) + "}";
+         ",\"outputs\":" + String(NUM_IO) + ",\"inputOn\":\"" + (INPUT_ON_3V3 ? "3V3" : "GND") + "\"}";
 }
 
 String inputsJson() {
@@ -152,7 +167,7 @@ String inputsJson() {
   for (int i = 0; i < NUM_IO; i++) {
     if (i) s += ",";
     s += "\"" + String(IN_ADDR[i]) + "\":";
-    s += (IN_PINS[i] >= 0 && digitalRead(IN_PINS[i]) == LOW) ? "1" : "0";
+    s += inputOn(i) ? "1" : "0";
   }
   return s + "}}";
 }
@@ -167,7 +182,7 @@ void printInputChanges() {
   static int last[NUM_IO] = { 0 };
   for (int i = 0; i < NUM_IO; i++) {
     if (IN_PINS[i] < 0) continue;
-    int on = digitalRead(IN_PINS[i]) == LOW;
+    int on = inputOn(i);
     if (on == last[i]) continue;
     last[i] = on;
     DebugPort.printf("%s (GPIO %d) = %d\n", IN_ADDR[i], IN_PINS[i], on);
@@ -192,11 +207,16 @@ void handleMessage(const String& msg) {
 void onWsEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
   if (type == WStype_CONNECTED) {
     wsClient = num;
+    clientSeen = millis();
     sendWsText(helloJson());
   } else if (type == WStype_DISCONNECTED) {
     if (num == (uint8_t)wsClient) { wsClient = -1; allOutputsOff(); }
-  } else if (type == WStype_TEXT && num == (uint8_t)wsClient) {
-    // Only the newest connection drives the outputs, never two at once.
+  } else if (type == WStype_TEXT) {
+    // One page drives the outputs, never two at once: the newest one. When it is gone or
+    // silent, the board goes back to a page that is still connected and sending.
+    if (wsClient < 0 || millis() - clientSeen > LINK_TIMEOUT_MS) wsClient = num;
+    if (num != (uint8_t)wsClient) return;
+    clientSeen = millis();
     String msg;
     msg.reserve(length);
     for (size_t i = 0; i < length; i++) msg += (char)payload[i];
@@ -257,7 +277,8 @@ void setup() {
 
   pinMode(BOOT_BUTTON, INPUT_PULLUP);
   for (int i = 0; i < NUM_IO; i++) {
-    if (IN_PINS[i]  >= 0) pinMode(IN_PINS[i],  INPUT_PULLUP);
+    // The weak resistor inside the chip holds a pin without a pressed button at "off".
+    if (IN_PINS[i]  >= 0) pinMode(IN_PINS[i],  onIsLow(IN_PINS[i]) ? INPUT_PULLUP : INPUT_PULLDOWN);
     if (OUT_PINS[i] >= 0) pinMode(OUT_PINS[i], OUTPUT);
   }
   if (ONBOARD_LED >= 0) pinMode(ONBOARD_LED, OUTPUT);

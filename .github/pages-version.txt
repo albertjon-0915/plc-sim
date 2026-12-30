@@ -1,1 +1,1 @@
-3.2.1 + firmware 3.2: all four ESP32-C3 inputs, corrected wiring help (2026-12-30)
+3.2.1 + firmware 3.3: inputs on 3.3 V, live inputs while stopped (2026-12-30)
