@@ -1,5 +1,16 @@
 # Changelog — PLC Sim ESP32 Bridge
 
+## v3.4 (2026-12-30)
+
+### Changed
+- **ESP32-C3: I0.1 moved from GPIO 2 to GPIO 10, and Q0.7 from GPIO 10 to GPIO 2.**
+  Some C3 boards hold GPIO 2 at 3.3 V with a resistor, so I0.1 was always on.
+  Upload this version before wiring a button to GPIO 10: with older firmware that
+  pin is an output, and 3.3 V on it can damage the board. Q0.7 can be on for a
+  moment while the board starts
+
+---
+
 ## v3.3 (2026-12-30)
 
 ### Changed

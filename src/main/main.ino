@@ -1,5 +1,5 @@
 /*
- * PLC Sim ESP32 Bridge — firmware v3.3
+ * PLC Sim ESP32 Bridge — firmware v3.4
  * PLC SIM · https://plc-sim.dev
  * Source: https://github.com/albertjon-0915/plc-sim
  *
@@ -65,7 +65,7 @@ const unsigned long RESET_HOLD_MS = 5000;
 
 // ===========================================================================
 
-#define FW_VERSION "3.3"
+#define FW_VERSION "3.4"
 
 #include <WiFi.h>
 #include <WebSocketsServer.h>
@@ -89,8 +89,9 @@ const int NUM_IO = 8;
 
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
   const char* BOARD_NAME = "ESP32-C3";
-  const int IN_PINS[NUM_IO]   = { 9, 2, 20, 21, -1, -1, -1, -1 };
-  const int OUT_PINS[NUM_IO]  = { 0, 1, 3, 4, 5, 6, 7, 10 };
+  // Not GPIO 2 as an input: many boards have a resistor that holds it at 3.3 V.
+  const int IN_PINS[NUM_IO]   = { 9, 10, 20, 21, -1, -1, -1, -1 };
+  const int OUT_PINS[NUM_IO]  = { 0, 1, 3, 4, 5, 6, 7, 2 };
   const int ONBOARD_LED    = 8;
   const int ONBOARD_LED_ON = LOW;
   const int BOOT_BUTTON    = 9;     // also I0.0. GPIO 0 is Q0.0 on this chip.
