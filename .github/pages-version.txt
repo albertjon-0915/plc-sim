@@ -1,1 +1,1 @@
-3.2.1 + firmware 3.5: four 3.3 V inputs on the ESP32-C3, page reconnects (2026-12-30)
+3.2.1 + firmware 3.6: 3 inputs and 8 outputs on the ESP32-C3 (2026-12-30)

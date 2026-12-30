@@ -1,5 +1,15 @@
 # Changelog — PLC Sim ESP32 Bridge
 
+## v3.6 (2026-12-30)
+
+### Changed
+- **ESP32-C3: 3 inputs and 8 outputs.** Q0.6 is back on GPIO 7. The inputs are now
+  I0.0 on GPIO 10, I0.1 on GPIO 20 and I0.2 on GPIO 21; I0.3 is gone. BOOT still
+  switches I0.0 too. Take a button off GPIO 7 before uploading: that pin is an
+  output again, and 3.3 V on it can damage the board
+
+---
+
 ## v3.5 (2026-12-30)
 
 ### Changed

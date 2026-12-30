@@ -1,5 +1,5 @@
 /*
- * PLC Sim ESP32 Bridge — firmware v3.5
+ * PLC Sim ESP32 Bridge — firmware v3.6
  * PLC SIM · https://plc-sim.dev
  * Source: https://github.com/albertjon-0915/plc-sim
  *
@@ -14,7 +14,7 @@
  *
  * BOARD
  *   ESP32 (classic DevKit, WROOM-32)  8 inputs / 8 outputs
- *   ESP32-C3 (SuperMini, DevKitM-1)   4 inputs / 7 outputs
+ *   ESP32-C3 (SuperMini, DevKitM-1)   3 inputs / 8 outputs
  *   ESP32-S3 (DevKitC-1)              8 inputs / 8 outputs
  *
  * WIRING
@@ -66,14 +66,14 @@ const unsigned long RESET_HOLD_MS = 5000;
 
 // ===========================================================================
 
-#define FW_VERSION "3.5"
+#define FW_VERSION "3.6"
 
 #include <WiFi.h>
 #include <WebSocketsServer.h>
 #include <WiFiManager.h>
 
 // Debug text goes over the USB cable. On the C3, "Serial" is not that cable when Tools →
-// "USB CDC On Boot" is off: it is a port on GPIO 20 and 21, the pins of I0.2 and I0.3.
+// "USB CDC On Boot" is off: it is a port on GPIO 20 and 21, the pins of I0.1 and I0.2.
 #if defined(CONFIG_IDF_TARGET_ESP32C3) && !ARDUINO_USB_CDC_ON_BOOT
   HWCDC DebugPort;
 #else
@@ -91,8 +91,8 @@ const int NUM_IO = 8;
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
   const char* BOARD_NAME = "ESP32-C3";
   // Not GPIO 2 or 9 as an input: resistors on the board hold them at 3.3 V.
-  const int IN_PINS[NUM_IO]   = { 7, 10, 20, 21, -1, -1, -1, -1 };
-  const int OUT_PINS[NUM_IO]  = { 0, 1, 3, 4, 5, 6, -1, 2 };   // no pin left for Q0.6
+  const int IN_PINS[NUM_IO]   = { 10, 20, 21, -1, -1, -1, -1, -1 };
+  const int OUT_PINS[NUM_IO]  = { 0, 1, 3, 4, 5, 6, 7, 2 };
   const int ONBOARD_LED    = 8;
   const int ONBOARD_LED_ON = LOW;
   const int BOOT_BUTTON    = 9;     // GPIO 0 is Q0.0 on this chip

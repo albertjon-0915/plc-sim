@@ -109,7 +109,7 @@ arduino-cli compile --fqbn esp32:esp32:esp32 src/main
 ## Supported Boards
 
 - **ESP32** (DevKit, WROOM-32) — 8 inputs, 8 outputs
-- **ESP32-C3** (SuperMini) — 4 inputs, 7 outputs
+- **ESP32-C3** (SuperMini) — 3 inputs, 8 outputs
 - **ESP32-S3** (DevKitC-1) — 8 inputs, 8 outputs
 
 ---
