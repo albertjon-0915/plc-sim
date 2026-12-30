@@ -1,5 +1,5 @@
 /*
- * PLC Sim ESP32 Bridge — firmware v3.4
+ * PLC Sim ESP32 Bridge — firmware v3.5
  * PLC SIM · https://plc-sim.dev
  * Source: https://github.com/albertjon-0915/plc-sim
  *
@@ -14,13 +14,14 @@
  *
  * BOARD
  *   ESP32 (classic DevKit, WROOM-32)  8 inputs / 8 outputs
- *   ESP32-C3 (SuperMini, DevKitM-1)   4 inputs / 8 outputs
+ *   ESP32-C3 (SuperMini, DevKitM-1)   4 inputs / 7 outputs
  *   ESP32-S3 (DevKitC-1)              8 inputs / 8 outputs
  *
  * WIRING
  *   Button between the input pin and 3.3 V (the pin marked 3V3 or 3.3). 3.3 V = 1.
  *   Only 3.3 V: 5 V or 24 V on a pin destroys the chip. To use buttons to GND instead,
- *   set INPUT_ON_3V3 to 0. The BOOT button always switches to GND, on the board itself.
+ *   set INPUT_ON_3V3 to 0. On the C3 the BOOT button on the
+ *   board switches I0.0 too, for a test without wires.
  *
  * WIFI CONFIGURATION
  *   1. Power on the ESP32 without wired connection.
@@ -65,7 +66,7 @@ const unsigned long RESET_HOLD_MS = 5000;
 
 // ===========================================================================
 
-#define FW_VERSION "3.4"
+#define FW_VERSION "3.5"
 
 #include <WiFi.h>
 #include <WebSocketsServer.h>
@@ -89,12 +90,13 @@ const int NUM_IO = 8;
 
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
   const char* BOARD_NAME = "ESP32-C3";
-  // Not GPIO 2 as an input: many boards have a resistor that holds it at 3.3 V.
-  const int IN_PINS[NUM_IO]   = { 9, 10, 20, 21, -1, -1, -1, -1 };
-  const int OUT_PINS[NUM_IO]  = { 0, 1, 3, 4, 5, 6, 7, 2 };
+  // Not GPIO 2 or 9 as an input: resistors on the board hold them at 3.3 V.
+  const int IN_PINS[NUM_IO]   = { 7, 10, 20, 21, -1, -1, -1, -1 };
+  const int OUT_PINS[NUM_IO]  = { 0, 1, 3, 4, 5, 6, -1, 2 };   // no pin left for Q0.6
   const int ONBOARD_LED    = 8;
   const int ONBOARD_LED_ON = LOW;
-  const int BOOT_BUTTON    = 9;     // also I0.0. GPIO 0 is Q0.0 on this chip.
+  const int BOOT_BUTTON    = 9;     // GPIO 0 is Q0.0 on this chip
+  const int BOOT_INPUT     = 0;     // BOOT switches I0.0 too
 
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
   const char* BOARD_NAME = "ESP32-S3";
@@ -103,6 +105,7 @@ const int NUM_IO = 8;
   const int ONBOARD_LED    = -1;
   const int ONBOARD_LED_ON = HIGH;
   const int BOOT_BUTTON    = 0;
+  const int BOOT_INPUT     = -1;
 
 #else
   // Classic ESP32 DevKit (WROOM-32)
@@ -112,6 +115,7 @@ const int NUM_IO = 8;
   const int ONBOARD_LED    = 2;
   const int ONBOARD_LED_ON = HIGH;
   const int BOOT_BUTTON    = 0;
+  const int BOOT_INPUT     = -1;
 #endif
 
 const char* IN_ADDR[NUM_IO] = { "I0.0", "I0.1", "I0.2", "I0.3", "I0.4", "I0.5", "I0.6", "I0.7" };
@@ -137,14 +141,10 @@ const unsigned long IP_PRINT_MS     = 10000;
 // Helpers
 // ===========================================================================
 
-// Which level means "on". BOOT is wired to GND on the board, also where it is an input.
-bool onIsLow(int pin) {
-  return pin == BOOT_BUTTON || !INPUT_ON_3V3;
-}
-
 bool inputOn(int i) {
   if (IN_PINS[i] < 0) return false;
-  return digitalRead(IN_PINS[i]) == (onIsLow(IN_PINS[i]) ? LOW : HIGH);
+  if (i == BOOT_INPUT && digitalRead(BOOT_BUTTON) == LOW) return true;   // BOOT switches to GND, on the board
+  return digitalRead(IN_PINS[i]) == (INPUT_ON_3V3 ? HIGH : LOW);
 }
 
 void setOutput(int i, bool on) {
@@ -257,7 +257,7 @@ void printAddress() {
 }
 
 // Hold BOOT for RESET_HOLD_MS to erase the saved WiFi. Ignored while PLC Sim is
-// connected, because on the C3 this button is also input I0.0.
+// connected, because on the C3 this button also switches I0.0.
 void checkWifiReset(unsigned long now) {
   if (wsClient >= 0 || digitalRead(BOOT_BUTTON) != LOW) { bootHeldSince = 0; return; }
   if (bootHeldSince == 0) bootHeldSince = now;
@@ -279,7 +279,7 @@ void setup() {
   pinMode(BOOT_BUTTON, INPUT_PULLUP);
   for (int i = 0; i < NUM_IO; i++) {
     // The weak resistor inside the chip holds a pin without a pressed button at "off".
-    if (IN_PINS[i]  >= 0) pinMode(IN_PINS[i],  onIsLow(IN_PINS[i]) ? INPUT_PULLUP : INPUT_PULLDOWN);
+    if (IN_PINS[i]  >= 0) pinMode(IN_PINS[i],  INPUT_ON_3V3 ? INPUT_PULLDOWN : INPUT_PULLUP);
     if (OUT_PINS[i] >= 0) pinMode(OUT_PINS[i], OUTPUT);
   }
   if (ONBOARD_LED >= 0) pinMode(ONBOARD_LED, OUTPUT);

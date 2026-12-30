@@ -1,5 +1,17 @@
 # Changelog — PLC Sim ESP32 Bridge
 
+## v3.5 (2026-12-30)
+
+### Changed
+- **ESP32-C3: I0.0 moved from GPIO 9 to GPIO 7**, so all four inputs take a button
+  to 3.3 V. GPIO 9 is the BOOT button and is held at 3.3 V by the board. BOOT still
+  switches I0.0 too, for a test without wires
+- **ESP32-C3: Q0.6 is gone**, because it was on GPIO 7. Seven outputs are left.
+  Upload this version before wiring a button to GPIO 7: with older firmware that
+  pin is an output, and 3.3 V on it can damage the board
+
+---
+
 ## v3.4 (2026-12-30)
 
 ### Changed
